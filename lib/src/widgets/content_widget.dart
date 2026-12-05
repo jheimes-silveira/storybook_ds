@@ -11,7 +11,7 @@ import 'custom_chip_selected.dart';
 /// Constants for spacing and layout
 class _ContentWidgetConstants {
   static const double topMargin = 48.0;
-  static const double horizontalMargin = 24.0;
+  static const double horizontalMargin = 16.0;
   static const double titleTopPadding = 24.0;
   static const double buildersTopPadding = 16.0;
   static const double extraAttributesSpacing = 12.0;

@@ -1,0 +1,23 @@
+feature: "tema-painel-device-preview"
+variant: mobile
+source: "recommended"
+source_note: ""
+current_step: scope
+steps:
+  intent:
+    status: completed
+    summary: "Tornar a janela de opções do pré-visualizador customizável por um modelo de tema dedicado, com claro como padrão, seletor de dispositivo recolhível ao clique e documentação no README. Escopo: modelo de tema (cores, bordas, tipografia, cor de fundo, linha divisória) nos dois painéis laterais; default claro; seletor recolhível; README com efeito de cada opção."
+  tech_alignment:
+    status: skipped
+  design:
+    status: skipped
+  scope:
+    status: completed
+    variant: mobile
+    summary: "Novo model público StorybookToolPanelTheme (+ StorybookToolPanelThemeScope) aplicado aos dois painéis via ToolPanel; default claro (DevicePreviewSettingsData.toolbarTheme=light + fix do branch light de asThemeData); item 'Model' recolhível inline; divisórias internas on/off; README com tabela. 5 arquivos novos, ~7 modificados."
+  validation:
+    status: pending
+  task_plan:
+    status: pending
+  execution:
+    status: pending

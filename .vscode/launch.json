@@ -9,6 +9,13 @@
       "cwd": "example",
       "request": "launch",
       "type": "dart"
+    },
+    {
+      "name": "storybook (chrome)",
+      "cwd": "example",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome"
     }
   ]
 }

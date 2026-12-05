@@ -26,9 +26,13 @@ class DevicePreviewLargeLayout extends StatefulWidget {
 class DevicePreviewLargeLayoutState extends State<DevicePreviewLargeLayout> {
   @override
   void initState() {
-    // Forcing rebuild to update absolute postion in `_overlayKey`
+    // Forcing rebuild to update absolute position in `_overlayKey`
     WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) => setState(() {}),
+      (timeStamp) {
+        if (mounted) {
+          setState(() {});
+        }
+      },
     );
     super.initState();
   }
@@ -50,34 +54,24 @@ class DevicePreviewLargeLayoutState extends State<DevicePreviewLargeLayout> {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          child: Stack(
-            children: [
-              Positioned(
-                top: 0,
-                right: widget.isRight ? 0 : null,
-                left: !widget.isRight ? 0 : null,
-                bottom: 0,
-                width: widget.tools.panelWidth,
-                child: MediaQuery(
-                  data: mediaQuery.copyWith(
-                    padding: mediaQuery.padding.copyWith(left: 0) +
-                         EdgeInsets.only(left: widget.isRight ? 40 : 0),
-                  ),
-                  child: Navigator(
-                    onGenerateInitialRoutes: (navigator, initialRoute) {
-                      return [
-                        MaterialPageRoute(
-                          builder: (context) => ToolPanel(
-                            slivers: widget.tools.tools,
-                            isRight: widget.isRight,
-                          ),
-                        ),
-                      ];
-                    },
-                  ),
-                ),
+          child: SizedBox.expand(
+            child: MediaQuery(
+              data: mediaQuery.copyWith(
+                padding: mediaQuery.padding.copyWith(left: 0, right: 0),
               ),
-            ],
+              child: Navigator(
+                onGenerateInitialRoutes: (navigator, initialRoute) {
+                  return [
+                    MaterialPageRoute(
+                      builder: (context) => ToolPanel(
+                        slivers: widget.tools.tools,
+                        isRight: widget.isRight,
+                      ),
+                    ),
+                  ];
+                },
+              ),
+            ),
           ),
         ),
       ),

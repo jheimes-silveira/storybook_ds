@@ -1,0 +1,26 @@
+feature: "paineis-redimensionaveis-device-preview"
+source: "recommended"
+source_note: ""
+current_step: execution
+variant: mobile
+steps:
+  intent:
+    status: completed
+    summary: "Permitir redimensionamento responsivo dos painéis laterais do preview de dispositivo usando o componente interno de redimensionamento, com cache persistente, reset por duplo clique e configuração programática opcional. Escopo: redimensionamento bilateral com mínimos funcionais, convivência com colapsar/expandir, persistência em cache, reset dos painéis visíveis, modelo público + opção de tela completa e documentação."
+  tech_alignment:
+    status: skipped
+  design:
+    status: skipped
+  scope:
+    status: completed
+    variant: mobile
+    summary: "StorybookPanelsConfig (novo model público + export + README), TrResizable/TrResizableController (maxExtents, onHandleDoubleTap, setRatios), DevicePreviewData (leftPanelRatio/rightPanelRatio), DevicePreview/DevicePreviewLargeLayout/ToolPanel/ContentWidget responsivos com TrResizable, 0 endpoints, 0 tabelas."
+  validation:
+    status: skipped
+  task_plan:
+    status: completed
+    summary: "5 tasks, 3 fases, 3 paralelizáveis (T1, T2, T3)"
+  execution:
+    status: completed
+    tasks_total: 5
+    tasks_completed: 5

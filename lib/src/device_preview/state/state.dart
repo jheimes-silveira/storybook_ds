@@ -139,6 +139,8 @@ class DevicePreviewData {
     this.textScaleFactor = 1.0,
     this.settings,
     this.customDevice,
+    this.leftPanelRatio,
+    this.rightPanelRatio,
   });
 
   /// Indicate whether the toolbar is visible.
@@ -195,6 +197,12 @@ class DevicePreviewData {
   /// The custom device configuration
   final CustomDeviceInfoData? customDevice;
 
+  /// The persisted width ratio of the left panel, if resized by the user.
+  final double? leftPanelRatio;
+
+  /// The persisted width ratio of the right panel, if resized by the user.
+  final double? rightPanelRatio;
+
   /// Creates a copy of this object with the given fields replaced.
   DevicePreviewData copyWith({
     bool? isToolbarVisibleLeft,
@@ -215,6 +223,8 @@ class DevicePreviewData {
     double? textScaleFactor,
     DevicePreviewSettingsData? settings,
     CustomDeviceInfoData? customDevice,
+    double? leftPanelRatio,
+    double? rightPanelRatio,
   }) {
     return DevicePreviewData(
       isToolbarVisibleLeft: isToolbarVisibleLeft ?? this.isToolbarVisibleLeft,
@@ -237,6 +247,8 @@ class DevicePreviewData {
       textScaleFactor: textScaleFactor ?? this.textScaleFactor,
       settings: settings ?? this.settings,
       customDevice: customDevice ?? this.customDevice,
+      leftPanelRatio: leftPanelRatio ?? this.leftPanelRatio,
+      rightPanelRatio: rightPanelRatio ?? this.rightPanelRatio,
     );
   }
 
@@ -261,6 +273,8 @@ class DevicePreviewData {
       'textScaleFactor': textScaleFactor,
       'settings': settings?.toJson(),
       'customDevice': customDevice?.toJson(),
+      'leftPanelRatio': leftPanelRatio,
+      'rightPanelRatio': rightPanelRatio,
     };
   }
 
@@ -302,6 +316,8 @@ class DevicePreviewData {
           ? CustomDeviceInfoData.fromJson(
               json['customDevice'] as Map<String, dynamic>)
           : null,
+      leftPanelRatio: (json['leftPanelRatio'] as num?)?.toDouble(),
+      rightPanelRatio: (json['rightPanelRatio'] as num?)?.toDouble(),
     );
   }
 }

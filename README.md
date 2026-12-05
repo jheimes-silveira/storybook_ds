@@ -71,8 +71,53 @@ To make that work, your `State` has to implement:
 | `MultipleThemeSettings? multipleThemeSettings` | optional | Switch themes in the preview |
 | `OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom` | optional | Extra UI in the panel |
 | `StorybookTheme? get storybookTheme` | optional | Colors of the storybook chrome |
+| `StorybookPanelsConfig? get panelsConfig` | optional | Resizable panels behavior on wide screens (`>= 700px`) |
 
 There's no magic: you describe **a list of knobs** and the panel renders the editors automatically (`String`, `bool`, `int`, `double` range, `enum`, `Color`, `Function?`, nested object).
+
+### 2.1. Resizable panels (`panelsConfig`)
+
+On screens `>= 700px`, both side panels (attributes on the left and `DevicePreview` tools on the right) are separated by **draggable dividers**. Dragging a divider resizes the adjacent panels in real time, while the center preview keeps a functional minimum. Below `700px` the compact layout is used unchanged.
+
+By default (omitting `panelsConfig` or `StorybookPanelsConfig(fullScreen: true)`):
+
+- Panels resize **freely** up to what the screen allows, starting from the current proportions.
+- Adjusted proportions are **persisted** (via `DevicePreviewStorage`) across reloads and restarts.
+- A **double-click on a divider** restores the default proportions of the currently visible panels only (collapsed panels stay collapsed).
+- Collapsing a panel redistributes the remaining space into a `64px` strip; reopening it restores the last used proportion.
+
+To constrain the layout programmatically (initial proportions and min/max limits), override `panelsConfig` and set `fullScreen: false`:
+
+```dart
+class _CustomCardStorybookState extends Storybook<CustomCardStorybook> {
+  @override
+  StorybookPanelsConfig? get panelsConfig => const StorybookPanelsConfig(
+        fullScreen: false,
+        leftPanelInitialRatio: 0.30,
+        rightPanelInitialRatio: 0.25,
+        leftPanelMinWidth: 220,
+        centerPreviewMinWidth: 240,
+        rightPanelMinWidth: 210,
+        leftPanelMaxWidth: 420,
+        rightPanelMaxWidth: 360,
+      );
+}
+```
+
+`StorybookPanelsConfig` fields:
+
+| Field | Default | Purpose |
+|-------|---------|---------|
+| `fullScreen` | `true` | `true` = fluid full-screen layout with free resizing (ignores max widths and initial ratios); `false` = applies the configured initial ratios and min/max limits. |
+| `leftPanelInitialRatio` | `null` | Optional initial width ratio (`0 < ratio < 1`) for the left panel when `fullScreen == false`. |
+| `rightPanelInitialRatio` | `null` | Optional initial width ratio (`0 < ratio < 1`) for the right panel when `fullScreen == false`. |
+| `leftPanelMinWidth` | `200.0` | Minimum width in logical pixels for the left panel. |
+| `centerPreviewMinWidth` | `240.0` | Minimum width in logical pixels for the center preview. |
+| `rightPanelMinWidth` | `200.0` | Minimum width in logical pixels for the right panel. |
+| `leftPanelMaxWidth` | `null` | Optional maximum width for the left panel (`fullScreen == false`). |
+| `rightPanelMaxWidth` | `null` | Optional maximum width for the right panel (`fullScreen == false`). |
+
+> **Cache precedence with `fullScreen: false`:** a proportion previously saved in the cache is respected only while it lies within the configured `[minWidth, maxWidth]` range. Values outside that range are clamped to the nearest limit, and invalid values fall back to the configured initial ratio.
 
 ---
 
@@ -632,6 +677,7 @@ onPositive: _knob<dynamic>('onPositive') != null ? () {} : null,
 6. Nested objects: `@StorybookModel()` + `part '*.storybook.g.dart';` + `dart run build_runner build`.
 7. Themes: `initState` (assign `multipleThemeSettings`) + `onUpdateTheme` (forward to the app).
 8. **No `reflectable`**: the `AttributeModel` list is explicit (you write it), no runtime magic.
+9. Resizable panels: override `panelsConfig` with `StorybookPanelsConfig(fullScreen: false, ...)` to set initial ratios and min/max limits; omit it for the fluid full-screen default.
 
 ---
 

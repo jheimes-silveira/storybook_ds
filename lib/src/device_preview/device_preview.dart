@@ -8,6 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:storybook_ds/ds/resizable/tr_resizable.dart';
+import 'package:storybook_ds/ds/resizable/tr_resizable_controller.dart';
+import 'package:storybook_ds/ds/resizable/tr_resizable_style.dart';
+import 'package:storybook_ds/src/models/storybook_panels_config.dart';
 import 'package:storybook_ds/src/device_preview/model/tools_panel_model.dart';
 import 'package:storybook_ds/src/device_preview/state/store.dart';
 import 'package:storybook_ds/src/device_preview/storage/storage.dart';
@@ -68,7 +72,13 @@ class DevicePreview extends StatefulWidget {
     this.storage,
     this.enabled = true,
     this.backgroundColor,
+    this.panelsConfig,
   });
+
+  /// Configuration of the resizable panels (screens >= 700px).
+  ///
+  /// When `null`, `const StorybookPanelsConfig()` is used.
+  final StorybookPanelsConfig? panelsConfig;
 
   /// If not [enabled], the [child] is used directly.
   final bool enabled;
@@ -444,8 +454,15 @@ class _LayoutModel {
       );
 }
 
+const double _kCollapsedPanelWidth = 64.0;
+
 class _DevicePreviewState extends State<DevicePreview> {
   bool _isToolPanelPopOverOpen = false;
+
+  TrResizableController? _controller;
+  ({bool left, bool right, StorybookPanelsConfig config})? _topology;
+  DevicePreviewStore? _store;
+  double _resizableExtent = 0;
 
   late ToolsPanelModel _toolsPanelLeft;
   late ToolsPanelModel _toolsPanelRight;
@@ -496,6 +513,9 @@ class _DevicePreviewState extends State<DevicePreview> {
 
   @override
   void dispose() {
+    _controller?.removeListener(_persistRatios);
+    _controller?.dispose();
+    _controller = null;
     _onScreenshot?.close();
     super.dispose();
   }
@@ -668,26 +688,23 @@ class _DevicePreviewState extends State<DevicePreview> {
                       final mediaQuery = MediaQuery.of(context);
                       final isSmall = constraints.maxWidth < 700;
 
-                      const borderRadius = BorderRadius.zero;
-
-                      // RN-06.1: Corrigido offset - usa padding.left (não .right)
-                      // RN-06.2: Usa collapsiblePanelWidth (64) em vez de mágico
-                      const kCollapsedPanelWidth = 64.0;
-                      final double rightPanelOffset = !isSmall
-                          ? (layoutModel.isToolbarVisibleRight
-                              ? _toolsPanelRight.panelWidth - 10
-                              : (kCollapsedPanelWidth + mediaQuery.padding.left))
-                          : 0;
-                      final double leftPanelOffset = !isSmall
-                          ? (layoutModel.isToolbarVisibleLeft
-                              ? _toolsPanelLeft.panelWidth - 10
-                              : (kCollapsedPanelWidth + mediaQuery.padding.left))
-                          : 0;
-                      final double bottomPanelOffset =
-                          isSmall ? mediaQuery.padding.bottom + 52 : 0;
+                      final bottomPanelOffset =
+                          isSmall ? mediaQuery.padding.bottom + 52 : 0.0;
+                      final previewChild = _buildPreviewContainer(
+                        context,
+                        background: background,
+                        isEnabled: layoutModel.isEnabled,
+                      );
                       return Stack(
                         children: <Widget>[
-                          if (isSmall)
+                          if (isSmall) ...[
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              bottom: bottomPanelOffset,
+                              child: previewChild,
+                            ),
                             Positioned(
                               key: const Key('Small'),
                               bottom: 0,
@@ -699,111 +716,23 @@ class _DevicePreviewState extends State<DevicePreview> {
                                 maxMenuHeight: constraints.maxHeight * 0.5,
                                 scaffoldKey: scaffoldKey,
                                 isRight: true,
-                                onMenuVisibleChanged: (isVisible) => setState(() {
+                                onMenuVisibleChanged: (isVisible) =>
+                                    setState(() {
                                   _isToolPanelPopOverOpen = isVisible;
                                 }),
                               ),
                             ),
-                          // RN-06.2: Painel esquerdo desmontado quando invisível
-                          if (!isSmall &&
-                              _toolsPanelLeft.tools.isNotEmpty &&
-                              layoutModel.isToolbarVisibleLeft)
+                          ] else
                             Positioned.fill(
-                              key: const Key('Large-toolsPanelLeft'),
-                              child: DevicePreviewLargeLayout(
-                                tools: _toolsPanelLeft,
-                                isRight: false,
+                              child: _buildLargeLayout(
+                                context,
+                                layoutModel: layoutModel,
+                                toolbar: toolbar,
+                                topPadding: mediaQuery.padding.top,
+                                preview: previewChild,
                               ),
                             ),
-                          if (!isSmall && _toolsPanelRight.tools.isNotEmpty &&
-                              layoutModel.isToolbarVisibleRight)
-                            Positioned.fill(
-                              key: const Key('Large-toolsPanelRight'),
-                              child: DevicePreviewLargeLayout(
-                                tools: _toolsPanelRight,
-                                isRight: true,
-                              ),
-                            ),
-                          AnimatedPositioned(
-                            key: const Key('preview'),
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeOutCubic,
-                            left: leftPanelOffset,
-                            right: rightPanelOffset,
-                            top: 0,
-                            bottom: bottomPanelOffset,
-                            child: Theme(
-                              data: background,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: borderRadius,
-                                  color: background.scaffoldBackgroundColor,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: borderRadius,
-                                  child: layoutModel.isEnabled
-                                      ? _buildPreview(context)
-                                      : Builder(
-                                          key: _appKeyDisabled,
-                                          builder: widget.builder,
-                                        ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Toggle button for collapsed left panel
-                          if (!isSmall &&
-                              _toolsPanelLeft.tools.isNotEmpty &&
-                              !layoutModel.isToolbarVisibleLeft)
-                            Positioned(
-                              // Fica **dentro** do espaço reservado para o
-                              // menu colapsado (`kCollapsedPanelWidth = 64`),
-                              // alinhado à borda lateral esquerda (canto onde
-                              // o painel costumava ficar), e não solto no
-                              // canto da tela.
-                              left: 0,
-                              top: mediaQuery.padding.top + 8,
-                              width: 64,
-                              child: Align(
-                                alignment: Alignment.center,
-                                child: _CollapseToggleButton(
-                                  isRight: false,
-                                  value: false,
-                                  onChanged: (v) {
-                                    final store = context.read<DevicePreviewStore>();
-                                    store.data = store.data.copyWith(
-                                      isToolbarVisibleLeft: v,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          // Toggle button for collapsed right panel
-                          if (!isSmall &&
-                              _toolsPanelRight.tools.isNotEmpty &&
-                              !layoutModel.isToolbarVisibleRight)
-                            Positioned(
-                              // Fica **dentro** do espaço reservado para o
-                              // menu colapsado (`kCollapsedPanelWidth = 64`),
-                              // alinhado à borda lateral direita.
-                              right: 0,
-                              top: mediaQuery.padding.top + 8,
-                              width: 64,
-                              child: Align(
-                                alignment: Alignment.center,
-                                child: _CollapseToggleButton(
-                                  isRight: true,
-                                  value: false,
-                                  onChanged: (v) {
-                                    final store = context.read<DevicePreviewStore>();
-                                    store.data = store.data.copyWith(
-                                      isToolbarVisibleRight: v,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                            Positioned(
+                          Positioned(
                             left: 0,
                             right: 0,
                             top: 0,
@@ -843,6 +772,274 @@ class _DevicePreviewState extends State<DevicePreview> {
         );
       },
     );
+  }
+
+  /// Container of the preview (theme, background and clipping).
+  Widget _buildPreviewContainer(
+    BuildContext context, {
+    required ThemeData background,
+    required bool isEnabled,
+  }) {
+    return Theme(
+      data: background,
+      child: Container(
+        key: const Key('preview'),
+        decoration: BoxDecoration(
+          color: background.scaffoldBackgroundColor,
+        ),
+        child: ClipRect(
+          child: isEnabled
+              ? _buildPreview(context)
+              : Builder(
+                  key: _appKeyDisabled,
+                  builder: widget.builder,
+                ),
+        ),
+      ),
+    );
+  }
+
+  StorybookPanelsConfig get _config =>
+      widget.panelsConfig ?? const StorybookPanelsConfig();
+
+  /// Large layout (>= 700px): collapsed strips on the edges and a
+  /// [TrResizable] holding the visible panels plus the preview.
+  Widget _buildLargeLayout(
+    BuildContext context, {
+    required _LayoutModel layoutModel,
+    required ThemeData toolbar,
+    required double topPadding,
+    required Widget preview,
+  }) {
+    final hasLeft = _toolsPanelLeft.tools.isNotEmpty;
+    final hasRight = _toolsPanelRight.tools.isNotEmpty;
+    final leftVisible = hasLeft && layoutModel.isToolbarVisibleLeft;
+    final rightVisible = hasRight && layoutModel.isToolbarVisibleRight;
+
+    final Widget center;
+    if (!leftVisible && !rightVisible) {
+      _disposeController();
+      center = preview;
+    } else {
+      center = LayoutBuilder(
+        builder: (context, constraints) {
+          final controller = _controllerFor(
+            context,
+            left: leftVisible,
+            right: rightVisible,
+            total: constraints.maxWidth,
+          );
+          final config = _config;
+          final minExtents = <double>[
+            if (leftVisible) config.leftPanelMinWidth,
+            config.centerPreviewMinWidth,
+            if (rightVisible) config.rightPanelMinWidth,
+          ];
+          return TrResizable(
+            key: ValueKey<String>('resizable-$leftVisible-$rightVisible'),
+            axis: Axis.horizontal,
+            controller: controller,
+            minExtents: minExtents,
+            maxExtents: _maxExtents(leftVisible, rightVisible),
+            style: TrResizableStyle.inherit(toolbar),
+            handleSemanticsLabelBuilder: (index) =>
+                leftVisible && index == 0
+                    ? 'Redimensionar painel esquerdo'
+                    : 'Redimensionar painel direito',
+            onHandleDoubleTap: (_) => _resetRatios(),
+            children: <Widget>[
+              if (leftVisible)
+                DevicePreviewLargeLayout(
+                  key: const Key('Large-toolsPanelLeft'),
+                  tools: _toolsPanelLeft,
+                  isRight: false,
+                ),
+              preview,
+              if (rightVisible)
+                DevicePreviewLargeLayout(
+                  key: const Key('Large-toolsPanelRight'),
+                  tools: _toolsPanelRight,
+                  isRight: true,
+                ),
+            ],
+          );
+        },
+      );
+    }
+
+    return Row(
+      children: <Widget>[
+        if (hasLeft && !leftVisible)
+          _buildCollapsedStrip(context, isRight: false, topPadding: topPadding),
+        Expanded(child: center),
+        if (hasRight && !rightVisible)
+          _buildCollapsedStrip(context, isRight: true, topPadding: topPadding),
+      ],
+    );
+  }
+
+  Widget _buildCollapsedStrip(
+    BuildContext context, {
+    required bool isRight,
+    required double topPadding,
+  }) {
+    return SizedBox(
+      width: _kCollapsedPanelWidth,
+      child: Padding(
+        padding: EdgeInsets.only(top: topPadding + 8),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: _CollapseToggleButton(
+            isRight: isRight,
+            value: false,
+            onChanged: (v) {
+              final store = context.read<DevicePreviewStore>();
+              store.data = isRight
+                  ? store.data.copyWith(isToolbarVisibleRight: v)
+                  : store.data.copyWith(isToolbarVisibleLeft: v);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<double>? _maxExtents(bool left, bool right) {
+    final config = _config;
+    if (config.fullScreen) return null;
+    final leftMax = config.leftPanelMaxWidth;
+    final rightMax = config.rightPanelMaxWidth;
+    if ((!left || leftMax == null) && (!right || rightMax == null)) {
+      return null;
+    }
+    return <double>[
+      if (left) leftMax ?? double.maxFinite,
+      double.maxFinite,
+      if (right) rightMax ?? double.maxFinite,
+    ];
+  }
+
+  /// Returns the controller for the current topology, recreating it only
+  /// when the visible panels or the [StorybookPanelsConfig] change.
+  TrResizableController _controllerFor(
+    BuildContext context, {
+    required bool left,
+    required bool right,
+    required double total,
+  }) {
+    _resizableExtent = total;
+    final topology = (left: left, right: right, config: _config);
+    final existing = _controller;
+    if (existing != null && _topology == topology) return existing;
+
+    _disposeController();
+    _store = context.read<DevicePreviewStore>();
+    _topology = topology;
+    return _controller = TrResizableController(
+      initialRatios: _panelRatios(useCache: true),
+    )..addListener(_persistRatios);
+  }
+
+  void _disposeController() {
+    final controller = _controller;
+    if (controller == null) return;
+    controller.removeListener(_persistRatios);
+    _controller = null;
+    _topology = null;
+    // Disposed after the frame: the old `TrResizable` may still be attached.
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+  }
+
+  /// Ratios `[left?, center, right?]` for the current topology, relative to
+  /// the extent of the [TrResizable].
+  List<double> _panelRatios({required bool useCache}) {
+    final topology = _topology!;
+    final config = topology.config;
+    final total = _resizableExtent;
+    final data = _store!.data;
+
+    double width(
+      double? cached,
+      double? initialRatio,
+      double base,
+      double min,
+      double? max,
+    ) {
+      var w = base;
+      if (useCache && cached != null) {
+        w = cached * total;
+      } else if (!config.fullScreen && initialRatio != null) {
+        w = initialRatio * total;
+      }
+      final upper = config.fullScreen ? null : max;
+      w = w < min ? min : w;
+      return upper != null && w > upper ? upper : w;
+    }
+
+    var leftWidth = topology.left
+        ? width(
+            data.leftPanelRatio,
+            config.leftPanelInitialRatio,
+            _toolsPanelLeft.panelWidth,
+            config.leftPanelMinWidth,
+            config.leftPanelMaxWidth,
+          )
+        : 0.0;
+    var rightWidth = topology.right
+        ? width(
+            data.rightPanelRatio,
+            config.rightPanelInitialRatio,
+            _toolsPanelRight.panelWidth,
+            config.rightPanelMinWidth,
+            config.rightPanelMaxWidth,
+          )
+        : 0.0;
+
+    // Keeps the preview above its minimum by shrinking the side panels.
+    final excess =
+        leftWidth + rightWidth - (total - config.centerPreviewMinWidth);
+    if (excess > 0) {
+      final leftSlack =
+          topology.left ? leftWidth - config.leftPanelMinWidth : 0.0;
+      final rightSlack =
+          topology.right ? rightWidth - config.rightPanelMinWidth : 0.0;
+      final slack = leftSlack + rightSlack;
+      if (slack > 0) {
+        final factor = excess >= slack ? 1.0 : excess / slack;
+        leftWidth -= leftSlack * factor;
+        rightWidth -= rightSlack * factor;
+      }
+    }
+
+    final leftRatio = leftWidth / total;
+    final rightRatio = rightWidth / total;
+    return <double>[
+      if (topology.left) leftRatio,
+      1.0 - leftRatio - rightRatio,
+      if (topology.right) rightRatio,
+    ];
+  }
+
+  /// Saves the ratios of the visible panels, preserving the last saved ratio
+  /// of a collapsed one. The store debounces the storage write.
+  void _persistRatios() {
+    final controller = _controller;
+    final store = _store;
+    final topology = _topology;
+    if (controller == null || store == null || topology == null) return;
+    final ratios = controller.ratios;
+    store.data = store.data.copyWith(
+      leftPanelRatio: topology.left ? ratios.first : null,
+      rightPanelRatio: topology.right ? ratios.last : null,
+    );
+  }
+
+  /// Restores the default ratios of the visible panels only.
+  void _resetRatios() {
+    final controller = _controller;
+    if (controller == null || _topology == null) return;
+    controller.setRatios(_panelRatios(useCache: false));
+    _persistRatios();
   }
 
   /// The repaint key used for rendering screenshots.

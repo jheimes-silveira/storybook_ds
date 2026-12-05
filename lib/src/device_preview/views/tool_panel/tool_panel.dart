@@ -87,6 +87,9 @@ class _ToolPanel extends StatelessWidget {
     }
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: !isRight ? 68.0 : (isModal ? kToolbarHeight : 0.0),
+        titleSpacing: isRight && !isModal ? 12.0 : 8.0,
         title: Text(
           storybookTheme.appBarTitle,
           style: storybookTheme.appBarTitleStyle.copyWith(
@@ -100,12 +103,14 @@ class _ToolPanel extends StatelessWidget {
           softWrap: false,
           maxLines: 1,
         ),
-        leading: _getLeading(
-          context: context,
-          isModal: isModal,
-          isRight: isRight,
-          onClose: onClose,
-        ),
+        leading: (!isRight || isModal)
+            ? _getLeading(
+                context: context,
+                isModal: isModal,
+                isRight: isRight,
+                onClose: onClose,
+              )
+            : null,
         actions: [
           if (!isModal && isRight)
             // Espaçamento simétrico ao do `leading` (mesma `expansionTilePadding`

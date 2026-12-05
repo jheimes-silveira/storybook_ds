@@ -1,0 +1,14 @@
+{
+  "name": "agent-spec",
+  "displayName": "AgentSpec Framework",
+  "version": "1.0.0",
+  "description": "Spec-Driven Development (SDD, miniSpec, TaskCard, ADR) with two-layer Quality Gates (QA Validator + Staff Architecture Review) adapted for Antigravity IDE.",
+  "author": "jheimes-silveira",
+  "repository": "https://github.com/jheimes-silveira/agent-spec",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use agent-spec-pre-refinement to plan a new feature for storybook_ds",
+    "Use agent-spec-taskcard-generate to create a TaskCard for a bug fix",
+    "Use agent-spec-testing-stack-bootstrap to configure the Flutter test stack rule"
+  ]
+}

@@ -5,6 +5,7 @@ export 'annotations.dart';
 export 'src/models/dto/attribute_dto.dart' show AttributeDto;
 export 'src/models/model/attribute_model.dart';
 export 'src/models/multiple_theme_settings.dart';
+export 'src/models/storybook_panels_config.dart';
 export 'src/models/theme_settings.dart';
 export 'src/theme/storybook_theme.dart';
 export 'src/theme/storybook_theme_scope.dart';

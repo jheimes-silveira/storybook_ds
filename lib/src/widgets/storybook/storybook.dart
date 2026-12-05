@@ -6,6 +6,7 @@ import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/device
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/section.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/settings.dart';
 import 'package:storybook_ds/src/models/multiple_theme_settings.dart';
+import 'package:storybook_ds/src/models/storybook_panels_config.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_theme_scope.dart';
 import 'package:storybook_ds/src/utils/typedef_storybook.dart';
@@ -59,6 +60,10 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
   /// Tema customizável do storybook.
   /// Se null, usa [StorybookTheme.defaults].
   StorybookTheme? get storybookTheme => null;
+
+  /// Configuração dos painéis redimensionáveis do device preview.
+  /// Se null, usa o padrão de [StorybookPanelsConfig] (`fullScreen: true`).
+  StorybookPanelsConfig? get panelsConfig => null;
 
   /// Flag de inicialização: registra as estratégias padrão do
   /// [AttributeEditorRegistry] apenas uma vez por processo.
@@ -138,6 +143,7 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
                       updatePreviewCode: updatePreviewCode,
                       extraAttributesConfigCustom: extraAttributesConfigCustom,
                       changeBus: _changeBus,
+                      panelsConfig: panelsConfig,
                     ),
                     _StoryCodeView(
                       attributes: properties.attributes,
@@ -221,6 +227,7 @@ class _StoryPreview extends StatelessWidget {
     required this.updatePreviewCode,
     required this.extraAttributesConfigCustom,
     required this.changeBus,
+    required this.panelsConfig,
   });
 
   final double height;
@@ -237,6 +244,7 @@ class _StoryPreview extends StatelessWidget {
   final String Function(List<AttributeModel>, {required String selectedConstructor, String? newNameClass, int level}) updatePreviewCode;
   final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
   final AttributeChangeBus changeBus;
+  final StorybookPanelsConfig? panelsConfig;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +256,7 @@ class _StoryPreview extends StatelessWidget {
           child: DevicePreview(
             enabled: true,
             isToolbarVisible: true,
+            panelsConfig: panelsConfig,
             toolsPanelRight: ToolsPanelModel(
               tools: const [
                 DeviceSection(),

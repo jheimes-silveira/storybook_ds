@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:device_frame/device_frame.dart';
@@ -239,6 +241,81 @@ void main() {
       expect(data.isDarkMode, false);
       expect(data.textScaleFactor, 1.0);
       expect(data.orientation, Orientation.portrait);
+    });
+
+    test('CT-001: panel ratios default to null and copyWith updates each independently', () {
+      const base = DevicePreviewData(locale: 'pt-BR');
+
+      expect(base.leftPanelRatio, isNull);
+      expect(base.rightPanelRatio, isNull);
+
+      final withLeft = base.copyWith(leftPanelRatio: 0.22);
+      expect(withLeft.leftPanelRatio, 0.22);
+      expect(withLeft.rightPanelRatio, isNull);
+      expect(withLeft.locale, 'pt-BR');
+
+      final withBoth = withLeft.copyWith(rightPanelRatio: 0.28);
+      expect(withBoth.leftPanelRatio, 0.22);
+      expect(withBoth.rightPanelRatio, 0.28);
+      expect(withBoth.locale, 'pt-BR');
+    });
+
+    test('CT-002: toJson/fromJson round-trip preserves panel ratios including partial and JSON ints', () {
+      const full = DevicePreviewData(
+        leftPanelRatio: 0.225,
+        rightPanelRatio: 0.275,
+      );
+      final restoredFull = DevicePreviewData.fromJson(
+        jsonDecode(jsonEncode(full.toJson())) as Map<String, dynamic>,
+      );
+      expect(restoredFull.leftPanelRatio, 0.225);
+      expect(restoredFull.rightPanelRatio, 0.275);
+
+      const partial = DevicePreviewData(leftPanelRatio: 0.25);
+      final restoredPartial = DevicePreviewData.fromJson(
+        jsonDecode(jsonEncode(partial.toJson())) as Map<String, dynamic>,
+      );
+      expect(restoredPartial.leftPanelRatio, 0.25);
+      expect(restoredPartial.rightPanelRatio, isNull);
+
+      final fromInts = DevicePreviewData.fromJson(const <String, dynamic>{
+        'leftPanelRatio': 0,
+        'rightPanelRatio': 1,
+      });
+      expect(fromInts.leftPanelRatio, allOf(isA<double>(), 0.0));
+      expect(fromInts.rightPanelRatio, allOf(isA<double>(), 1.0));
+    });
+
+    test('CT-003: fromJson handles legacy JSON without ratio keys and explicit null values', () {
+      final legacyJson = <String, dynamic>{
+        'isToolbarVisibleLeft': true,
+        'isToolbarVisibleRight': false,
+        'locale': 'pt-BR',
+        'isDarkMode': true,
+        'textScaleFactor': 1.25,
+        'orientation': 'landscape',
+      };
+
+      final fromLegacy = DevicePreviewData.fromJson(legacyJson);
+      expect(fromLegacy.leftPanelRatio, isNull);
+      expect(fromLegacy.rightPanelRatio, isNull);
+      expect(fromLegacy.isToolbarVisibleLeft, true);
+      expect(fromLegacy.isToolbarVisibleRight, false);
+      expect(fromLegacy.locale, 'pt-BR');
+      expect(fromLegacy.isDarkMode, true);
+      expect(fromLegacy.textScaleFactor, 1.25);
+      expect(fromLegacy.orientation, Orientation.landscape);
+
+      final explicitNullsJson = <String, dynamic>{
+        'locale': 'pt-BR',
+        'leftPanelRatio': null,
+        'rightPanelRatio': null,
+      };
+
+      final fromExplicitNulls = DevicePreviewData.fromJson(explicitNullsJson);
+      expect(fromExplicitNulls.leftPanelRatio, isNull);
+      expect(fromExplicitNulls.rightPanelRatio, isNull);
+      expect(fromExplicitNulls.locale, 'pt-BR');
     });
   });
 

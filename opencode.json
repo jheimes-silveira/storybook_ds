@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": [".agents/plugins/agent-spec/skills"]
+  },
+  "instructions": [
+    ".agents/plugins/agent-spec/rules/agent-spec-shared.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-workflow-paths.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-workflow-gates.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-workflow-parallel.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-workflow-rule-candidates.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-sdd-workflow-rules.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-minispec-workflow-rules.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-taskcard-workflow-rules.md",
+    ".agents/plugins/agent-spec/rules/agent-spec-adr-workflow-rules.md"
+  ]
+}
