@@ -4,6 +4,7 @@ import 'package:storybook_ds/storybook_ds.dart';
 import 'custom_card.dart';
 import 'sample_themes.dart';
 import 'storybook_example_attributes.dart';
+import 'theme/showroom_theme_preset.dart';
 
 /// `imageDisplay` é mapeado no construtor padrão (todos os `builders`),
 /// enquanto `variant` é exclusivo do construtor padrão.
@@ -24,57 +25,60 @@ const _kDefaultImageUrl = 'https://picsum.photos/seed/storybook/600/300';
 class CustomCardStorybook extends StatefulWidget {
   const CustomCardStorybook({
     super.key,
-    required this.onThemeChanged,
+    this.onThemeChanged,
   });
 
-  final ValueChanged<ThemeData> onThemeChanged;
+  final ValueChanged<ThemeData>? onThemeChanged;
 
   @override
   Storybook<CustomCardStorybook> createState() => _CustomCardStorybookState();
 }
 
-class _CustomCardStorybookState extends Storybook<CustomCardStorybook> {
+class _CustomCardStorybookState extends Storybook<CustomCardStorybook>
+    with ShowroomStorybookThemeMixin<CustomCardStorybook> {
   @override
   void initState() {
     super.initState();
-    multipleThemeSettings = MultipleThemeSettings(
-      selectableThemes: [
-        ThemeSettings(
-          title: 'Sistema (Material padrão)',
-          light: ThemeData.light(useMaterial3: true),
-          dark: ThemeData.dark(useMaterial3: true),
-        ),
-        ThemeSettings(
-          title: 'M3 — Sálvia (claro / escuro)',
-          light: buildSampleM3Theme(
-            seedColor: sampleSeedSage,
-            brightness: Brightness.light,
+    if (widget.onThemeChanged != null) {
+      multipleThemeSettings = MultipleThemeSettings(
+        selectableThemes: [
+          ThemeSettings(
+            title: 'Sistema (Material padrão)',
+            light: ThemeData.light(useMaterial3: true),
+            dark: ThemeData.dark(useMaterial3: true),
           ),
-          dark: buildSampleM3Theme(
-            seedColor: sampleSeedSage,
-            brightness: Brightness.dark,
+          ThemeSettings(
+            title: 'M3 — Sálvia (claro / escuro)',
+            light: buildSampleM3Theme(
+              seedColor: sampleSeedSage,
+              brightness: Brightness.light,
+            ),
+            dark: buildSampleM3Theme(
+              seedColor: sampleSeedSage,
+              brightness: Brightness.dark,
+            ),
           ),
-        ),
-        ThemeSettings(
-          title: 'M3 — Oceano (claro / escuro)',
-          light: buildSampleM3Theme(
-            seedColor: sampleSeedOcean,
-            brightness: Brightness.light,
+          ThemeSettings(
+            title: 'M3 — Oceano (claro / escuro)',
+            light: buildSampleM3Theme(
+              seedColor: sampleSeedOcean,
+              brightness: Brightness.light,
+            ),
+            dark: buildSampleM3Theme(
+              seedColor: sampleSeedOcean,
+              brightness: Brightness.dark,
+            ),
           ),
-          dark: buildSampleM3Theme(
-            seedColor: sampleSeedOcean,
-            brightness: Brightness.dark,
+          ThemeSettings(
+            title: 'M3 — Uva (somente claro)',
+            light: buildSampleM3Theme(
+              seedColor: sampleSeedPlum,
+              brightness: Brightness.light,
+            ),
           ),
-        ),
-        ThemeSettings(
-          title: 'M3 — Uva (somente claro)',
-          light: buildSampleM3Theme(
-            seedColor: sampleSeedPlum,
-            brightness: Brightness.light,
-          ),
-        ),
-      ],
-    );
+        ],
+      );
+    }
   }
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
@@ -222,7 +226,7 @@ class _CustomCardStorybookState extends Storybook<CustomCardStorybook> {
 
   @override
   void onUpdateTheme(MultipleThemeSettings settings) {
-    widget.onThemeChanged(settings.selectedThemes.currentTheme());
+    widget.onThemeChanged?.call(settings.selectedThemes.currentTheme());
   }
 
   CustomCard _cardDefaultConstructor() {

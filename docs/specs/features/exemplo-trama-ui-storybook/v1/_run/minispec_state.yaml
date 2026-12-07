@@ -1,0 +1,25 @@
+feature: "exemplo-trama-ui-storybook"
+source: "recommended"
+current_step: execution
+variant: mobile
+steps:
+  intent:
+    status: completed
+    summary: "Transformar o app de exemplo em showroom navegável com biblioteca de Design System. Escopo: menu lateral ocultável e responsivo, 3 temas claro/escuro sincronizados em toda a interface, 5 componentes variados com controles ricos e preservação do exemplo de referência."
+  tech_alignment:
+    status: skipped
+  design:
+    status: skipped
+  scope:
+    status: completed
+    variant: mobile
+    summary: "ShowroomShell com TrSidebar (ocultável + drawer), 3 temas claro/escuro (Trama Padrão, Oceano, Terracota) sincronizados com StorybookTheme e StorybookToolPanelThemeScope, 5 stories trama_ui (TrButton, TrTextField, TrCard, TrAlert, TrBadge) + CustomCard em Referência."
+  validation:
+    status: skipped
+  task_plan:
+    status: completed
+    summary: "4 tasks, 3 fases, 2 paralelizáveis (T2, T3)"
+  execution:
+    status: completed
+    tasks_total: 4
+    tasks_completed: 4

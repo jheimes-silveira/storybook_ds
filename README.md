@@ -1,8 +1,12 @@
 # Storybook Design System
 
+> **Language:** English | [Português (BR)](README_pt_BR.md)
+
 Flutter package to build a **storybook** for your Design System: an attribute panel, a live preview of your component, and an auto-generated code snippet.
 
 **Live demo:** [showroom-ds.web.app](https://showroom-ds.web.app/#/)
+
+**AI skill (automate story creation):** use the standalone [`create-new-storybook-ds`](https://github.com/jheimes-silveira/storybook_ds/blob/master/.agents/skills/create-new-storybook-ds/SKILL.md) skill ([folder](https://github.com/jheimes-silveira/storybook_ds/tree/master/.agents/skills/create-new-storybook-ds)) to generate new stories or upgrade existing ones with realistic usage contexts, editing controls, and ready-to-use scenarios.
 
 **Reference implementation:** see [`example/lib/`](example/lib/) — in particular:
 
@@ -30,7 +34,7 @@ In `pubspec.yaml`:
 dependencies:
   flutter:
     sdk: flutter
-  storybook_ds: ^1.4.0
+  storybook_ds: ^1.4.1
 ```
 
 Single import you'll use everywhere:
@@ -667,7 +671,22 @@ onPositive: _knob<dynamic>('onPositive') != null ? () {} : null,
 
 ---
 
-## 6. Cheat sheet
+## 6. Automate with AI (`create-new-storybook-ds` skill)
+
+This repository ships a self-contained, Design-System-agnostic AI agent skill at [`.agents/skills/create-new-storybook-ds/`](https://github.com/jheimes-silveira/storybook_ds/tree/master/.agents/skills/create-new-storybook-ds) ([`SKILL.md`](https://github.com/jheimes-silveira/storybook_ds/blob/master/.agents/skills/create-new-storybook-ds/SKILL.md)).
+
+Point your AI coding agent to a widget/component (to **create** a new story) or an existing `*_storybook.dart` file (to **upgrade** its presentation), and the skill will:
+
+- Inspect the real component API (constructors, variants, slots, styles, accessibility) and your project's theme tokens.
+- Present the component inside **realistic usage contexts** (card, list item, header, plus an isolated view) with an inline context switcher.
+- Expose realistic editing knobs (`attributes`) and one-click **ready-to-use scenarios** (`extraAttributesConfigCustom`).
+- Add/update widget tests and validate with `flutter analyze` and `flutter test`.
+
+To reuse it in another Flutter project, copy [`.agents/skills/create-new-storybook-ds/`](https://github.com/jheimes-silveira/storybook_ds/tree/master/.agents/skills/create-new-storybook-ds) into your project's `.agents/skills/` folder (or your global agent skills directory).
+
+---
+
+## 7. Cheat sheet
 
 1. `StatefulWidget` → `State extends Storybook<T>`.
 2. Implement: `title`, `description`, `nameObjectInDisplay`, `attributes`, `buildComponentWidget`.
@@ -681,7 +700,7 @@ onPositive: _knob<dynamic>('onPositive') != null ? () {} : null,
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 - **The attribute doesn't show up in the panel?** Check `builders`. If you created a knob with `builders: const ['']`, it only appears for the default constructor.
 - **The nested object doesn't update?** You forgot the `merge` in `AttributeModel.objectInObject`. Without it, a `StateError` is thrown when editing a sub-field.

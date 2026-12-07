@@ -1,3 +1,32 @@
+## [1.4.1] - 2026-12-07
+
+Versão de **evolução do showroom de exemplo (`example/`), automação com IA e documentação**. Renova o app de exemplo com um showroom completo usando componentes da `trama_ui`, adiciona uma skill de IA portável (`create-new-storybook-ds`) para criar ou refazer stories com contextos reais de uso e cenários prontos, e atualiza os READMEs (EN e PT-BR). **Nenhuma breaking change** — 100% compatível com `1.4.0`.
+
+### Added
+
+- **Showroom interativo no `example/` com componentes da `trama_ui`** — novo `ShowroomShell` com navegação lateral agrupada (*Trama UI* e *Referência*), seletor de presets de tema (`ShowroomThemePreset` + `ShowroomThemePickerDialog` com *Trama Padrão*, *Oceano* e *Terracota* em modo claro e escuro) e 5 stories completas: `TrButtonStorybook`, `TrTextFieldStorybook`, `TrCardStorybook`, `TrAlertStorybook` e `TrBadgeStorybook`.
+- **Apresentação contextual e cenários prontos em `TrBadgeStorybook`** — preview interativo com alternância entre contextos reais (*Card de assinatura*, *Item de lista*, *Perfil / plano* e *Isolado*), exposição de `leading`, `trailing`, `stylePreset` e `semanticsLabel`, além de chips de cenários prontos via `extraAttributesConfigCustom`.
+- **Skill de IA independente `create-new-storybook-ds`** (`.agents/skills/create-new-storybook-ds/`) — skill portável e agnóstica de Design System para criar novas stories ou melhorar stories existentes a partir da referência de um componente Flutter, incluindo referência da API do `storybook_ds`, catálogo de arquétipos/cenários e exemplo agnóstico de referência.
+- **Testes de widget no `example/`** — novas suítes cobrindo presets de tema (`showroom_theme_preset_test.dart`), stories de formulário (`tr_form_stories_test.dart`) e stories de exibição (`tr_display_stories_test.dart`, incluindo `CT-007` para contextos e opções reais do `TrBadgeStorybook`).
+
+### Changed
+
+- **Documentação (`README.md` e `README_pt_BR.md`)** — adicionados links e seção dedicada à automação de stories com IA via skill `create-new-storybook-ds`, além da atualização da versão recomendada para `^1.4.1`.
+- **`CustomCardStorybook`** — integrado ao `ShowroomStorybookThemeMixin` no grupo *Referência* do showroom.
+
+### Compatibility
+
+| API | 1.4.0 | 1.4.1 |
+|-----|-------|-------|
+| `Storybook<T>` / `AttributeModel` | pública | sem mudanças |
+| `StorybookPanelsConfig` / `StorybookToolPanelTheme` | pública, opcional | sem mudanças |
+
+### Migration guide (1.4.0 → 1.4.1)
+
+1. **Sem ação obrigatória:** atualize para `storybook_ds: ^1.4.1` e rode `flutter pub get` — nenhuma quebra de contrato.
+
+---
+
 ## [1.4.0] - 2026-12-07
 
 Versão focada em **otimização profunda de performance, fluidez de interface, painéis redimensionáveis e estabilidade de memória**. Reduz drasticamente rebuilds desnecessários durante edição de atributos e redimensionamento, virtualiza listas extensas, elimina vazamentos de recursos e unifica a persistência local (incluindo suporte Web sem `dart:html`). **Nenhuma breaking change** — 100% compatível com `1.3.x`.

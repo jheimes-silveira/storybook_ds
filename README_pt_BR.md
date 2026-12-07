@@ -1,8 +1,12 @@
 # Storybook Design System
 
+> **Idioma:** Português (BR) | [English](README.md)
+
 Biblioteca Flutter para criar um **storybook** do seu Design System: painel de atributos, preview ao vivo do componente e trecho de código gerado automaticamente.
 
 **Demonstração:** [showroom-ds.web.app](https://showroom-ds.web.app/#/)
+
+**Skill de IA (automatizar stories):** use a skill independente [`create-new-storybook-ds`](https://github.com/jheimes-silveira/storybook_ds/blob/master/.agents/skills/create-new-storybook-ds/SKILL.md) ([pasta](https://github.com/jheimes-silveira/storybook_ds/tree/master/.agents/skills/create-new-storybook-ds)) para criar novas stories ou melhorar stories existentes com contextos reais de uso, opções de edição realistas e cenários prontos.
 
 **Código de referência:** pasta [`example/lib/`](example/lib/) — em especial:
 
@@ -30,7 +34,7 @@ No `pubspec.yaml`:
 dependencies:
   flutter:
     sdk: flutter
-  storybook_ds: ^1.4.0
+  storybook_ds: ^1.4.1
 ```
 
 **Import único** que você vai usar em todo lugar:
@@ -71,8 +75,53 @@ Para isso, o seu `State` precisa implementar:
 | `MultipleThemeSettings? multipleThemeSettings` | opcional | Trocar temas no preview |
 | `OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom` | opcional | UI extra no painel |
 | `StorybookTheme? get storybookTheme` | opcional | Cores do chrome do storybook |
+| `StorybookPanelsConfig? get panelsConfig` | opcional | Comportamento dos painéis redimensionáveis em telas largas (`>= 700px`) |
 
 Não existe “mágica”: você descreve **uma lista de knobs** e o painel renderiza os editores automaticamente (`String`, `bool`, `int`, `double` com range, `enum`, `Color`, `Function?`, objeto aninhado).
+
+### 2.1. Painéis redimensionáveis (`panelsConfig`)
+
+Em telas `>= 700px`, os dois painéis laterais (atributos à esquerda e ferramentas do `DevicePreview` à direita) são separados por **divisórias arrastáveis**. Arrastar uma divisória redimensiona os painéis adjacentes em tempo real, enquanto o preview central mantém uma largura mínima funcional. Abaixo de `700px`, o layout compacto é mantido sem alterações.
+
+Por padrão (omitindo `panelsConfig` ou usando `StorybookPanelsConfig(fullScreen: true)`):
+
+- Os painéis redimensionam **livremente** até o limite que a tela permitir, partindo das proporções atuais.
+- As proporções ajustadas são **persistidas** (via `DevicePreviewStorage`) entre reloads e reinicializações.
+- Um **duplo clique em uma divisória** restaura as proporções padrão apenas dos painéis visíveis no momento (painéis recolhidos continuam recolhidos).
+- Recolher um painel redistribui o espaço restante em uma faixa de `64px`; reabri-lo restaura a última proporção utilizada.
+
+Para restringir o layout programaticamente (proporções iniciais e limites mínimo/máximo), sobrescreva `panelsConfig` e defina `fullScreen: false`:
+
+```dart
+class _CustomCardStorybookState extends Storybook<CustomCardStorybook> {
+  @override
+  StorybookPanelsConfig? get panelsConfig => const StorybookPanelsConfig(
+        fullScreen: false,
+        leftPanelInitialRatio: 0.30,
+        rightPanelInitialRatio: 0.25,
+        leftPanelMinWidth: 220,
+        centerPreviewMinWidth: 240,
+        rightPanelMinWidth: 210,
+        leftPanelMaxWidth: 420,
+        rightPanelMaxWidth: 360,
+      );
+}
+```
+
+Campos de `StorybookPanelsConfig`:
+
+| Campo | Padrão | Para que serve |
+|-------|--------|----------------|
+| `fullScreen` | `true` | `true` = layout fluido em tela cheia com redimensionamento livre (ignora larguras máximas e proporções iniciais); `false` = aplica as proporções iniciais e os limites mínimo/máximo configurados. |
+| `leftPanelInitialRatio` | `null` | Proporção inicial opcional de largura (`0 < ratio < 1`) do painel esquerdo quando `fullScreen == false`. |
+| `rightPanelInitialRatio` | `null` | Proporção inicial opcional de largura (`0 < ratio < 1`) do painel direito quando `fullScreen == false`. |
+| `leftPanelMinWidth` | `200.0` | Largura mínima em pixels lógicos do painel esquerdo. |
+| `centerPreviewMinWidth` | `240.0` | Largura mínima em pixels lógicos do preview central. |
+| `rightPanelMinWidth` | `200.0` | Largura mínima em pixels lógicos do painel direito. |
+| `leftPanelMaxWidth` | `null` | Largura máxima opcional do painel esquerdo (`fullScreen == false`). |
+| `rightPanelMaxWidth` | `null` | Largura máxima opcional do painel direito (`fullScreen == false`). |
+
+> **Precedência do cache com `fullScreen: false`:** uma proporção salva anteriormente no cache só é respeitada enquanto estiver dentro do intervalo `[minWidth, maxWidth]` configurado. Valores fora desse intervalo são ajustados (*clamped*) para o limite mais próximo, e valores inválidos voltam para a proporção inicial configurada.
 
 ---
 
@@ -622,7 +671,22 @@ onPositive: _knob<dynamic>('onPositive') != null ? () {} : null,
 
 ---
 
-## 6. Cheat sheet
+## 6. Automatize com IA (skill `create-new-storybook-ds`)
+
+Este repositório inclui uma skill independente e agnóstica de Design System em [`.agents/skills/create-new-storybook-ds/`](https://github.com/jheimes-silveira/storybook_ds/tree/master/.agents/skills/create-new-storybook-ds) ([`SKILL.md`](https://github.com/jheimes-silveira/storybook_ds/blob/master/.agents/skills/create-new-storybook-ds/SKILL.md)).
+
+Basta passar ao agente de IA a referência de um componente Flutter (para **criar** uma nova story) ou de um arquivo `*_storybook.dart` já existente (para **melhorar** a apresentação), e a skill vai:
+
+- Inspecionar a API real do componente (construtores, variantes, slots de ícone/widget, estilos, acessibilidade) e os tokens de tema do projeto.
+- Apresentar o componente em **contextos reais de uso** (card, item de lista, cabeçalho, além do modo isolado) com seletor direto no preview.
+- Expor opções de edição realistas (`attributes`) e **cenários prontos** aplicáveis em 1 clique (`extraAttributesConfigCustom`).
+- Criar/atualizar os testes de widget e validar com `flutter analyze` e `flutter test`.
+
+Para reproduzir em qualquer outro projeto Flutter, copie a pasta [`.agents/skills/create-new-storybook-ds/`](https://github.com/jheimes-silveira/storybook_ds/tree/master/.agents/skills/create-new-storybook-ds) para o diretório `.agents/skills/` do seu projeto (ou para a pasta global de skills do seu agente).
+
+---
+
+## 7. Cheat sheet
 
 1. `StatefulWidget` → `State extends Storybook<T>`.
 2. Implemente: `title`, `description`, `nameObjectInDisplay`, `attributes`, `buildComponentWidget`.
@@ -632,10 +696,11 @@ onPositive: _knob<dynamic>('onPositive') != null ? () {} : null,
 6. Objetos aninhados: `@StorybookModel()` + `part '*.storybook.g.dart';` + `dart run build_runner build`.
 7. Temas: `initState` (atribuir `multipleThemeSettings`) + `onUpdateTheme` (repassar para o app).
 8. **Sem `reflectable`**: a lista de `AttributeModel` é explícita (você escreve), sem magia em runtime.
+9. Painéis redimensionáveis: sobrescreva `panelsConfig` com `StorybookPanelsConfig(fullScreen: false, ...)` para definir proporções iniciais e limites mínimo/máximo; omita para manter o padrão fluido em tela cheia.
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 - **O atributo não aparece no painel?** Confirme o `builders`. Se você criou um knob com `builders: const ['']`, ele só aparece para o construtor padrão.
 - **O objeto aninhado não atualiza?** Você esqueceu o `merge` em `AttributeModel.objectInObject`. Sem ele, o `StateError` é lançado ao tentar editar um sub-campo.

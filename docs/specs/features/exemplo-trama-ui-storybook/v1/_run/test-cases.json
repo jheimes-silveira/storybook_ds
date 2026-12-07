@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "framework": "minispec",
+  "feature": "exemplo-trama-ui-storybook",
+  "version": "v1",
+  "atualizado_em": "2026-12-07",
+  "stack_discovery": {
+    "fonte": "code_signals",
+    "stack": "Flutter / Dart",
+    "framework_teste": "flutter_test",
+    "comando_teste": "flutter test"
+  },
+  "casos_teste": [
+    { "task_id": "T1", "id": "CT-001", "tipo": "UNITARIO", "categoria": "caminho_feliz", "titulo": "buildShowroomThemeBundle gera 6 combinações completas com TrTheme, StorybookTheme e StorybookToolPanelTheme coerentes ao brightness", "existing_suite": "example/test/showroom_theme_preset_test.dart" },
+    { "task_id": "T1", "id": "CT-002", "tipo": "UNITARIO", "categoria": "teste_negativo", "titulo": "Presets possuem paletas primárias distintas entre si em modo claro e escuro e alteram cores ao trocar brightness", "existing_suite": "example/test/showroom_theme_preset_test.dart" },
+    { "task_id": "T1", "id": "CT-003", "tipo": "COMPONENTE", "categoria": "interacao_usuario", "titulo": "ShowroomThemePickerDialog exibe as 3 opções de tema e alternador Claro/Escuro, dispara callbacks e fecha sem exceção", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T1", "id": "CT-004", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "ShowroomThemePickerDialog fechado sem alterações não dispara callbacks de tema ou brightness", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T2", "id": "CT-001", "tipo": "COMPONENTE", "categoria": "caminho_feliz", "titulo": "Montagem inicial de TrButtonStorybook renderiza TrButton e expõe construtores e knobs", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T2", "id": "CT-002", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "TrButtonStorybook com enabled=false ou isLoading=true bloqueia ação do TrButton", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T2", "id": "CT-003", "tipo": "COMPONENTE", "categoria": "interacao_usuario", "titulo": "Alternância para construtor .icon e edição de label em TrButtonStorybook atualizam widget e snippet", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T2", "id": "CT-004", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "TrButtonStorybook com label vazio renderiza sem exceção de layout ou runtime", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T2", "id": "CT-005", "tipo": "COMPONENTE", "categoria": "caminho_feliz", "titulo": "TrTextFieldStorybook monta e alterna entre construtor padrão e todas as factories sem exceções", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T2", "id": "CT-006", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "TrTextFieldStorybook exibe erro configurado no knob error e bloqueia digitação com enabled=false", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T3", "id": "CT-001", "tipo": "COMPONENTE", "categoria": "caminho_feliz", "titulo": "TrCardStorybook monta, alterna entre construtor padrão e .raw e reflete knobs de title/subtitle/elevation/onTap", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T3", "id": "CT-002", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "TrCardStorybook com subtitle nulo e onTap desabilitado renderiza sem exceções", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T3", "id": "CT-003", "tipo": "COMPONENTE", "categoria": "caminho_feliz", "titulo": "TrAlertStorybook monta e alterna entre construtor padrão e factories .success(), .warning() e .destructive()", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T3", "id": "CT-004", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "TrAlertStorybook com subtitle nulo/vazio mantém title visível sem exceções", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T3", "id": "CT-005", "tipo": "COMPONENTE", "categoria": "caminho_feliz", "titulo": "TrBadgeStorybook monta, renderiza TrBadge e atualiza rótulo e variante via knobs", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T3", "id": "CT-006", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "TrBadgeStorybook com rótulo vazio renderiza sem exceções ou overflow", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-001", "tipo": "UNITARIO", "categoria": "caminho_feliz", "titulo": "Registro showroomStories expõe exatamente 6 stories nos grupos Trama UI e Referência com TrButton como inicial", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-002", "tipo": "UNITARIO", "categoria": "teste_negativo", "titulo": "Registro não permite IDs duplicados ou vazios e ShowroomShell faz fallback seguro para primeira story quando ID inicial é desconhecido", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-003", "tipo": "COMPONENTE", "categoria": "caminho_feliz", "titulo": "StorybookDemoApp inicia em tela larga (>= 700px) com TrSidebar fixa, 2 grupos visíveis e TrButtonStorybook renderizado sem exceções", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-004", "tipo": "COMPONENTE", "categoria": "fronteira", "titulo": "Em tela estreita (< 700px), TrSidebar não é exibida fixa comprimindo o storybook e botão de drawer fica visível", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-005", "tipo": "COMPONENTE", "categoria": "interacao_usuario", "titulo": "Botão de esconder oculta totalmente a TrSidebar em tela larga e botão discreto de reabertura a restaura", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-006", "tipo": "COMPONENTE", "categoria": "teste_negativo", "titulo": "Exclusividade mútua entre TrSidebar visível e botão discreto de reabertura em tela larga", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-007", "tipo": "COMPONENTE", "categoria": "interacao_usuario", "titulo": "Em tela estreita (< 700px), abrir drawer exibe TrSidebar e selecionar uma story troca o conteúdo e fecha o drawer", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-008", "tipo": "INTEGRACAO", "categoria": "interacao_usuario", "titulo": "Selecionar tema Oceano e modo Escuro no ShowroomThemePickerDialog sincroniza ThemeData, TrTheme, StorybookTheme e StorybookToolPanelThemeScope", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-009", "tipo": "INTEGRACAO", "categoria": "teste_negativo", "titulo": "Fechar ShowroomThemePickerDialog sem alterar tema preserva ThemeData e StorybookToolPanelThemeScope iniciais", "existing_suite": "example/test/widget_test.dart" },
+    { "task_id": "T4", "id": "CT-010", "tipo": "E2E", "categoria": "interacao_usuario", "titulo": "Navegação sequencial por todos os 5 componentes Trama UI e CustomCard na sidebar troca a story exibida sem exceções", "existing_suite": "example/test/widget_test.dart" }
+  ]
+}
