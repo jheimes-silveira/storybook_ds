@@ -99,47 +99,41 @@ class _ItemAttributeNumberState extends State<ItemAttributeNumber> {
         const SizedBox(height: 4),
         Tooltip(
           message: e.description ?? '${e.name}: $begin – $end',
-          child: IgnorePointer(
-            ignoring: isNull,
-            child: Opacity(
-              opacity: isNull ? 0.5 : 1,
-              child: SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 4,
-                ),
-                child: Slider(
-                  key: ValueKey('number-${e.name}'),
-                  max: end,
-                  min: begin,
-                  value: currentValue,
-                  onChanged: isNull
-                      ? null
-                      : (v) {
-                          setState(() {
-                            _localValue =
-                                isIntRange ? v.roundToDouble() : v;
-                          });
-                        },
-                  onChangeEnd: isNull
-                      ? null
-                      : (v) {
-                          setState(() {
-                            _localValue = null;
-                          });
-                          // Garante tipo correto ao gravar
-                          if (e.selectedValue == null) {
-                            e.selectedValue = VariableOption(
-                              value: isIntRange ? v.round() : v,
-                            );
-                          } else {
-                            e.selectedValue!.value =
-                                isIntRange ? v.round() : v;
-                          }
-                          widget.onAttributes?.call(attributes, e);
-                          e.onChangeValue?.call(e);
-                        },
-                ),
-              ),
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+            ),
+            child: Slider(
+              key: ValueKey('number-${e.name}'),
+              max: end,
+              min: begin,
+              value: currentValue,
+              onChanged: isNull
+                  ? null
+                  : (v) {
+                      setState(() {
+                        _localValue =
+                            isIntRange ? v.roundToDouble() : v;
+                      });
+                    },
+              onChangeEnd: isNull
+                  ? null
+                  : (v) {
+                      setState(() {
+                        _localValue = null;
+                      });
+                      // Garante tipo correto ao gravar
+                      if (e.selectedValue == null) {
+                        e.selectedValue = VariableOption(
+                          value: isIntRange ? v.round() : v,
+                        );
+                      } else {
+                        e.selectedValue!.value =
+                            isIntRange ? v.round() : v;
+                      }
+                      widget.onAttributes?.call(attributes, e);
+                      e.onChangeValue?.call(e);
+                    },
             ),
           ),
         ),

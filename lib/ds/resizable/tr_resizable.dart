@@ -25,6 +25,7 @@ class TrResizable extends StatefulWidget {
     this.minExtent = 0.0,
     this.handleSemanticsLabelBuilder,
     this.onHandleDoubleTap,
+    this.onResizeEnd,
     super.key,
   }) : assert(children.length >= 2, 'TrResizable requires at least 2 children.'),
        assert(minExtent >= 0.0, 'minExtent must not be negative.');
@@ -60,6 +61,10 @@ class TrResizable extends StatefulWidget {
 
   /// Optional callback invoked when the user double-taps split handle `index`.
   final void Function(int index)? onHandleDoubleTap;
+
+  /// Optional callback invoked when a resize interaction finishes (drag end,
+  /// drag cancel after dragging, or keyboard/semantic step resize).
+  final VoidCallback? onResizeEnd;
 
   @override
   State<TrResizable> createState() => _TrResizableState();
@@ -286,6 +291,7 @@ class _TrResizableState extends State<TrResizable> {
         maxExtents: widget.maxExtents,
         minExtentOverride: widget.minExtent,
       );
+      widget.onResizeEnd?.call();
     }
 
     final handleVisual = Stack(
@@ -417,10 +423,19 @@ class _TrResizableState extends State<TrResizable> {
                   }
                 : null,
             onHorizontalDragEnd: isHorizontal
-                ? (_) => setState(() => _draggingHandleIndex = null)
+                ? (_) {
+                    setState(() => _draggingHandleIndex = null);
+                    widget.onResizeEnd?.call();
+                  }
                 : null,
             onHorizontalDragCancel: isHorizontal
-                ? () => setState(() => _draggingHandleIndex = null)
+                ? () {
+                    final wasDragging = _draggingHandleIndex != null;
+                    setState(() => _draggingHandleIndex = null);
+                    if (wasDragging) {
+                      widget.onResizeEnd?.call();
+                    }
+                  }
                 : null,
             onVerticalDragStart: !isHorizontal
                 ? (_) {
@@ -447,10 +462,19 @@ class _TrResizableState extends State<TrResizable> {
                   }
                 : null,
             onVerticalDragEnd: !isHorizontal
-                ? (_) => setState(() => _draggingHandleIndex = null)
+                ? (_) {
+                    setState(() => _draggingHandleIndex = null);
+                    widget.onResizeEnd?.call();
+                  }
                 : null,
             onVerticalDragCancel: !isHorizontal
-                ? () => setState(() => _draggingHandleIndex = null)
+                ? () {
+                    final wasDragging = _draggingHandleIndex != null;
+                    setState(() => _draggingHandleIndex = null);
+                    if (wasDragging) {
+                      widget.onResizeEnd?.call();
+                    }
+                  }
                 : null,
             child: handleVisual,
           ),

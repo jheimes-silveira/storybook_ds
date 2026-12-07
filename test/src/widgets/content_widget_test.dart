@@ -251,5 +251,88 @@ void main() {
 
       expect(find.text('Test Title'), findsOneWidget);
     });
+
+    testWidgets(
+      'CT-005: renders 20 attributes without overflow in CustomScrollView and standalone',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 300);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final attributes = List.generate(
+          20,
+          (i) => AttributeModel(
+            type: 'String',
+            name: 'attr_$i',
+            selectedValue: VariableOption(value: 'val_$i'),
+          ),
+        );
+
+        Widget buildContent() => ContentWidget(
+              attributes: attributes,
+              title: 'Test Title',
+              description: 'Test Description',
+              nameObjectInDisplay: 'TestWidget',
+              onSelectedConstructor: (_) {},
+              updatePreviewCode: (_) => '',
+              changeBus: AttributeChangeBus(),
+            );
+
+        // Modo 1: inside_custom_scroll_view (sem SingleChildScrollView aninhado)
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: StorybookThemeScope(
+                theme: StorybookTheme.defaults(),
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: buildContent()),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Test Title'), findsOneWidget);
+        expect(find.text('attr_0'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ContentWidget),
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsNothing,
+        );
+
+        // Modo 2: standalone (com SingleChildScrollView próprio para evitar overflow)
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: StorybookThemeScope(
+                theme: StorybookTheme.defaults(),
+                child: buildContent(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Test Title'), findsOneWidget);
+        expect(find.text('attr_0'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ContentWidget),
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

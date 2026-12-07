@@ -67,6 +67,15 @@ class _AttributeVariantState extends State<AttributeVariant> {
   }
 
   @override
+  void didUpdateWidget(covariant AttributeVariant oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.changeBus != widget.changeBus) {
+      oldWidget.changeBus.removeListener(_onChangeBusNotify);
+      widget.changeBus.addListener(_onChangeBusNotify);
+    }
+  }
+
+  @override
   void dispose() {
     widget.changeBus.removeListener(_onChangeBusNotify);
     super.dispose();
@@ -74,7 +83,21 @@ class _AttributeVariantState extends State<AttributeVariant> {
 
   void _onChangeBusNotify() {
     if (!mounted) return;
-    setState(() {});
+    final changed = widget.changeBus.lastChangedAttributeName;
+    if (changed == null || _matchesAttribute(widget.attribute, changed)) {
+      setState(() {});
+    }
+  }
+
+  bool _matchesAttribute(AttributeModel attr, String targetName) {
+    if (attr.name == targetName) return true;
+    final optionType = attr.variableOptionType;
+    if (optionType is ObjectInObjectType) {
+      for (final child in optionType.children) {
+        if (_matchesAttribute(child, targetName)) return true;
+      }
+    }
+    return false;
   }
 
   @override
@@ -280,30 +303,26 @@ class _BoolToggle extends StatelessWidget {
         attribute.selectedValue?.value == null;
     final value = isNull ? false : (attribute.selectedValue?.value == true);
 
-    return Opacity(
-      opacity: isNull ? 0.5 : 1,
-      child: IgnorePointer(
-        ignoring: isNull,
-        child: Tooltip(
-          message: isNull
-              ? 'Ative o switch à direita para definir o valor'
-              : (value ? 'Desativar' : 'Ativar'),
-          child: Switch(
-            value: value,
-            onChanged: (newValue) {
-              if (attribute.selectedValue == null) {
-                attribute.selectedValue = VariableOption(value: newValue);
-              } else {
-                attribute.selectedValue!.value = newValue;
-              }
-              // Notificar o bus **antes** do callback para garantir que
-              // `onUpdateAttributes` encontre `hasChanges == true`.
-              changeBus.notifyChanged(attributes, attribute);
-              onAttributes?.call(attributes, attribute);
-              attribute.onChangeValue?.call(attribute);
-            },
-          ),
-        ),
+    return Tooltip(
+      message: isNull
+          ? 'Ative o switch à direita para definir o valor'
+          : (value ? 'Desativar' : 'Ativar'),
+      child: Switch(
+        value: value,
+        onChanged: isNull
+            ? null
+            : (newValue) {
+                if (attribute.selectedValue == null) {
+                  attribute.selectedValue = VariableOption(value: newValue);
+                } else {
+                  attribute.selectedValue!.value = newValue;
+                }
+                // Notificar o bus **antes** do callback para garantir que
+                // `onUpdateAttributes` encontre `hasChanges == true`.
+                changeBus.notifyChanged(attributes, attribute);
+                onAttributes?.call(attributes, attribute);
+                attribute.onChangeValue?.call(attribute);
+              },
       ),
     );
   }

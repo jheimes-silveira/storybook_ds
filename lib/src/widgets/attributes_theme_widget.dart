@@ -37,65 +37,61 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
   Widget build(BuildContext context) {
     final theme = StorybookThemeScope.of(context);
 
-    return LayoutBuilder(
-      builder: (_, constraints) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            _buildTitle(context),
-            Padding(
-              padding: const EdgeInsets.only(
-                top: _AttributesThemeWidgetConstants.expansionTilePadding,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        _buildTitle(context),
+        Padding(
+          padding: const EdgeInsets.only(
+            top: _AttributesThemeWidgetConstants.expansionTilePadding,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: theme.panelBorderRadius,
+              border: Border.all(
+                width: theme.panelBorderWidth,
+                color: theme.panelBorderColor,
               ),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: theme.panelBorderRadius,
-                  border: Border.all(
-                    width: theme.panelBorderWidth,
-                    color: theme.panelBorderColor,
-                  ),
-                ),
-                child: ExpansionTile(
-                  childrenPadding: const EdgeInsets.only(
-                    left: _AttributesThemeWidgetConstants.expansionTilePadding,
-                  ),
-                  tilePadding: const EdgeInsets.only(
-                    left: _AttributesThemeWidgetConstants.expansionTilePadding,
-                    right: _AttributesThemeWidgetConstants.expansionTilePadding,
-                  ),
-                  expandedAlignment: Alignment.centerLeft,
-                  iconColor: theme.expansionTileIconColor,
-                  collapsedIconColor: theme.expansionTileIconColor,
-                  title: _buildNameTheme(
-                    widget.themeSettings.selectedThemes.title,
-                    context,
-                  ),
-                  trailing: widget.themeSettings.selectedThemes.switchThemeMode
-                      ? _buildVariableOptionTypeBool(
-                          widget.themeSettings,
-                          widget.onUpdateTheme,
-                        )
-                      : null,
+            ),
+            child: ExpansionTile(
+              childrenPadding: const EdgeInsets.only(
+                left: _AttributesThemeWidgetConstants.expansionTilePadding,
+              ),
+              tilePadding: const EdgeInsets.only(
+                left: _AttributesThemeWidgetConstants.expansionTilePadding,
+                right: _AttributesThemeWidgetConstants.expansionTilePadding,
+              ),
+              expandedAlignment: Alignment.centerLeft,
+              iconColor: theme.expansionTileIconColor,
+              collapsedIconColor: theme.expansionTileIconColor,
+              title: _buildNameTheme(
+                widget.themeSettings.selectedThemes.title,
+                context,
+              ),
+              trailing: widget.themeSettings.selectedThemes.switchThemeMode
+                  ? _buildVariableOptionTypeBool(
+                      widget.themeSettings,
+                      widget.onUpdateTheme,
+                    )
+                  : null,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildChangeAction(
-                            context,
-                            widget.themeSettings,
-                            widget.onUpdateTheme,
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: _buildChangeAction(
+                        context,
+                        widget.themeSettings,
+                        widget.onUpdateTheme,
+                      ),
                     ),
                   ],
                 ),
-              ),
+              ],
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 

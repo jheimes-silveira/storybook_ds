@@ -1,3 +1,5 @@
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:device_frame/device_frame.dart';
@@ -216,6 +218,131 @@ void main() {
         expect(store.settings.toolbarPosition, DevicePreviewToolBarPositionData.top);
         expect(store.settings.toolbarTheme, DevicePreviewToolBarThemeData.light);
         expect(store.settings.backgroundTheme, DevicePreviewBackgroundThemeData.dark);
+      });
+    });
+
+    group('performance and lifecycle (T1)', () {
+      test('dispose cancels pending debounce timer without saving', () {
+        fakeAsync((async) {
+          final localStorage = MockStorage();
+          final localStore = DevicePreviewStore(
+            defaultDevice: Devices.ios.iPhone13,
+            storage: localStorage,
+          );
+
+          async.flushMicrotasks();
+          expect(localStore.state.isInitialized, isTrue);
+          localStorage.clearSavedData();
+
+          localStore.toggleDarkMode();
+          async.elapse(const Duration(milliseconds: 100));
+          localStore.dispose();
+
+          async.elapse(const Duration(milliseconds: 600));
+          expect(localStorage.savedData.length, 0);
+        });
+      });
+
+      test('updatePanelRatiosSilent updates memory and persists without notifying', () {
+        fakeAsync((async) {
+          final localStorage = MockStorage();
+          final localStore = DevicePreviewStore(
+            defaultDevice: Devices.ios.iPhone13,
+            storage: localStorage,
+          );
+          addTearDown(localStore.dispose);
+
+          async.flushMicrotasks();
+          expect(localStore.state.isInitialized, isTrue);
+          localStorage.clearSavedData();
+
+          var notifyCount = 0;
+          localStore.addListener(() => notifyCount++);
+
+          localStore.updatePanelRatiosSilent(
+            leftPanelRatio: 0.30,
+            rightPanelRatio: 0.25,
+          );
+
+          expect(notifyCount, 0);
+          expect(localStore.data.leftPanelRatio, 0.30);
+          expect(localStore.data.rightPanelRatio, 0.25);
+          expect(localStorage.savedData.length, 0);
+
+          async.elapse(const Duration(milliseconds: 500));
+
+          expect(notifyCount, 0);
+          expect(localStorage.savedData.length, 1);
+          expect(localStorage.savedData.first.leftPanelRatio, 0.30);
+          expect(localStorage.savedData.first.rightPanelRatio, 0.25);
+        });
+      });
+
+      test('updatePanelRatiosSilent throws when store not initialized', () {
+        final delayedStorage = MockStorage(
+          loadDelay: const Duration(milliseconds: 50),
+        );
+        final delayedStore = DevicePreviewStore(
+          defaultDevice: Devices.ios.iPhone13,
+          storage: delayedStorage,
+        );
+        addTearDown(delayedStore.dispose);
+
+        var notifyCount = 0;
+        delayedStore.addListener(() => notifyCount++);
+
+        expect(
+          () => delayedStore.updatePanelRatiosSilent(leftPanelRatio: 0.28),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Not initialized'),
+            ),
+          ),
+        );
+        expect(notifyCount, 0);
+        expect(delayedStorage.savedData.length, 0);
+      });
+
+      test('deviceInfo resolves indexed device, custom device and fallback', () async {
+        final customStore = DevicePreviewStore(
+          defaultDevice: Devices.ios.iPhone13,
+          devices: [
+            Devices.android.samsungGalaxyS20,
+            Devices.ios.iPhone13,
+          ],
+          storage: MockStorage(),
+        );
+        addTearDown(customStore.dispose);
+
+        await customStore.initialize();
+
+        // 1. deviceIdentifier == null -> defaultDevice
+        expect(
+          customStore.deviceInfo.identifier,
+          Devices.ios.iPhone13.identifier,
+        );
+
+        // 2. selected device -> indexed lookup
+        customStore.selectDevice(Devices.android.samsungGalaxyS20.identifier);
+        expect(
+          customStore.deviceInfo.identifier,
+          Devices.android.samsungGalaxyS20.identifier,
+        );
+
+        // 3. CustomDeviceIdentifier -> CustomDeviceInfo
+        customStore.enableCustomDevice();
+        expect(customStore.deviceInfo, isA<CustomDeviceInfo>());
+
+        // 4. Unknown identifier -> fallback to devices.first
+        customStore.data = customStore.data.copyWith(
+          deviceIdentifier: 'device_inexistente_xyz',
+        );
+        expect(
+          customStore.deviceInfo.identifier,
+          customStore.devices.first.identifier,
+        );
       });
     });
   });

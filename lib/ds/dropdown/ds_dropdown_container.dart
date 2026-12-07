@@ -38,7 +38,7 @@ class DSDropdownContainer extends StatefulWidget {
 class _DSDropdownContainerState extends State<DSDropdownContainer>
     with TickerProviderStateMixin {
   late GlobalKey _actionKey;
-  late OverlayEntry _floatingDropdown;
+  OverlayEntry? _floatingDropdown;
   late AnimationController _animationController;
   late Animation<double> _expandAnimation;
   late Animation<double> _rotateAnimation;
@@ -47,6 +47,7 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
   String? _error;
 
   void _onControllerChanged() {
+    if (!mounted) return;
     if (_controller.error != _error) {
       setState(() {
         _error = _controller.error;
@@ -54,16 +55,25 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
     }
 
     if (_controller.isOpened) {
-      _animationController.forward();
-      setState(() {
+      if (_floatingDropdown == null) {
         _floatingDropdown = _createFloatingDropdown();
+        Overlay.of(context).insert(_floatingDropdown!);
+      }
+      _animationController.forward();
+      setState(() {});
+    } else if (_floatingDropdown != null) {
+      _animationController.reverse().then((_) {
+        if (!mounted) {
+          _floatingDropdown?.remove();
+          _floatingDropdown = null;
+          return;
+        }
+        if (!_controller.isOpened) {
+          _floatingDropdown?.remove();
+          _floatingDropdown = null;
+          setState(() {});
+        }
       });
-    } else {
-      _animationController.reverse().then(
-            (_) => setState(() {
-              _floatingDropdown.remove();
-            }),
-          );
     }
   }
 
@@ -112,6 +122,8 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
   @override
   void dispose() {
     _controller.removeListener(_onControllerChanged);
+    _floatingDropdown?.remove();
+    _floatingDropdown = null;
     _animationController.dispose();
     if (_ownsController) {
       _controller.dispose();
@@ -155,7 +167,7 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
               sizeFactor: _expandAnimation,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: SingleChildScrollView(child: widget.child),
+                child: widget.child,
               ),
             ),
           ),
@@ -170,6 +182,7 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
       key: _actionKey,
       onTap: () => _controller.isOpened = true,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.label != null && widget.label!.isNotEmpty)

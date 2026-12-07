@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/ds/resizable/resizable.dart';
 
@@ -372,6 +373,104 @@ void main() {
         expect(width1, closeTo(550.0, 0.5));
         expect(width2, closeTo(250.0, 0.5));
         expect(width0 + width1 + width2, closeTo(1000.0, 0.5));
+      },
+    );
+
+    testWidgets(
+      'T3 CT-001: onResizeEnd fires once on drag end and keyboard resize',
+      (tester) async {
+        setSurfaceSize(tester, const Size(800, 400));
+        var onResizeEndCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 800,
+                height: 400,
+                child: TrResizable(
+                  onResizeEnd: () => onResizeEndCount++,
+                  children: const <Widget>[
+                    SizedBox.expand(key: Key('panel-0')),
+                    SizedBox.expand(key: Key('panel-1')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final handleFinder = find.bySemanticsLabel('Divisor redimensionável 1');
+
+        await tester.drag(handleFinder, const Offset(80, 0));
+        await tester.pumpAndSettle();
+
+        expect(onResizeEndCount, 1);
+
+        final focusWidget = tester.widget<Focus>(
+          find.descendant(
+            of: handleFinder,
+            matching: find.byType(Focus),
+          ),
+        );
+        focusWidget.focusNode!.requestFocus();
+        await tester.pump();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+
+        expect(onResizeEndCount, 2);
+      },
+    );
+
+    testWidgets(
+      'T3 CT-002: onResizeEnd does not fire during intermediate dragUpdate frames',
+      (tester) async {
+        setSurfaceSize(tester, const Size(800, 400));
+        final controller = TrResizableController(
+          initialRatios: const <double>[0.50, 0.50],
+        );
+        addTearDown(controller.dispose);
+
+        var onResizeEndCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 800,
+                height: 400,
+                child: TrResizable(
+                  controller: controller,
+                  onResizeEnd: () => onResizeEndCount++,
+                  children: const <Widget>[
+                    SizedBox.expand(key: Key('panel-0')),
+                    SizedBox.expand(key: Key('panel-1')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final handleFinder = find.bySemanticsLabel('Divisor redimensionável 1');
+        final gesture = await tester.startGesture(
+          tester.getCenter(handleFinder),
+        );
+
+        for (var i = 0; i < 3; i++) {
+          await gesture.moveBy(const Offset(20, 0));
+          await tester.pump();
+          expect(onResizeEndCount, 0);
+        }
+
+        expect(controller.ratios[0], greaterThan(0.50));
+        expect(onResizeEndCount, 0);
+
+        await gesture.up();
+        await tester.pump();
+
+        expect(onResizeEndCount, 1);
       },
     );
   });

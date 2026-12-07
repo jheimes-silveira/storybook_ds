@@ -69,6 +69,7 @@ class StoryBookComponentController
   String? get selectedConstructor => properties.selectedConstructor;
 
   set selectedConstructor(String? value) {
+    if (properties.selectedConstructor == value) return;
     properties.selectedConstructor = value;
     notifyListeners();
   }

@@ -35,6 +35,10 @@ class DevicePreviewStore extends ChangeNotifier {
   /// Completer to track initialization completion
   Completer<void>? _initCompleter;
 
+  List<DeviceInfo>? _indexedDevices;
+  Map<String, DeviceInfo>? _devicesById;
+  bool _disposed = false;
+
   /// The curren state of the device preview.
   DevicePreviewState get state => _state;
 
@@ -42,7 +46,29 @@ class DevicePreviewStore extends ChangeNotifier {
   /// of a change.
   set state(DevicePreviewState value) {
     _state = value;
+    _syncDeviceIndex(value);
     notifyListeners();
+  }
+
+  void _syncDeviceIndex(DevicePreviewState value) {
+    value.maybeWhen<bool>(
+      initialized: (devices, _, __) {
+        if (!identical(_indexedDevices, devices)) {
+          _indexedDevices = devices;
+          final map = <String, DeviceInfo>{};
+          for (final device in devices) {
+            map.putIfAbsent(device.identifier.toString(), () => device);
+          }
+          _devicesById = map;
+        }
+        return true;
+      },
+      orElse: () {
+        _indexedDevices = null;
+        _devicesById = null;
+        return false;
+      },
+    );
   }
 
   /// The default custom device when never edited.
@@ -61,6 +87,14 @@ class DevicePreviewStore extends ChangeNotifier {
   Timer? _saveDebounceTimer;
   static const _saveDebounceDuration = Duration(milliseconds: 500);
 
+  @override
+  void dispose() {
+    _disposed = true;
+    _saveDebounceTimer?.cancel();
+    _saveDebounceTimer = null;
+    super.dispose();
+  }
+
 /// Initializes the state by loading data from storage (if [useStorage]).
   /// Returns a Future that completes when initialization is done.
   /// Multiple calls will wait for the same initialization.
@@ -75,8 +109,8 @@ class DevicePreviewStore extends ChangeNotifier {
     List<Locale>? locales,
     List<DeviceInfo>? devices,
   }) async {
-    // If already initialized, return immediately
-    if (_state.isInitialized) {
+    // If disposed or already initialized, return immediately
+    if (_disposed || _state.isInitialized) {
       return;
     }
 
@@ -123,6 +157,13 @@ class DevicePreviewStore extends ChangeNotifier {
           // RN-04: Removido print em produção
         }
 
+        if (_disposed) {
+          if (!completer.isCompleted) {
+            completer.complete();
+          }
+          return;
+        }
+
         data ??= DevicePreviewData(
           locale: defaultLocale,
           customDevice: _defaultCustomDevice,
@@ -139,11 +180,15 @@ class DevicePreviewStore extends ChangeNotifier {
           data: data,
         );
 
-        completer.complete();
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
       },
       orElse: () async {
         // Already initialized or initializing (shouldn't happen with guards above)
-        completer.complete();
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
       },
     );
   }
@@ -178,8 +223,30 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
   void _debouncedSave(DevicePreviewData data) {
     _saveDebounceTimer?.cancel();
     _saveDebounceTimer = Timer(DevicePreviewStore._saveDebounceDuration, () {
+      _saveDebounceTimer = null;
       unawaited(storage.save(data));
     });
+  }
+
+  /// Updates the left and/or right panel ratios in memory and schedules a
+  /// debounced save without calling [notifyListeners].
+  ///
+  /// Throws an exception if not initialized.
+  void updatePanelRatiosSilent({
+    double? leftPanelRatio,
+    double? rightPanelRatio,
+  }) {
+    _state = _state.maybeMap(
+      initialized: (state) {
+        final nextData = state.data.copyWith(
+          leftPanelRatio: leftPanelRatio,
+          rightPanelRatio: rightPanelRatio,
+        );
+        _debouncedSave(nextData);
+        return state.copyWith(data: nextData);
+      },
+      orElse: () => throw Exception('Not initialized'),
+    );
   }
 
   /// Access to all available locales.
@@ -216,12 +283,10 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
       return CustomDeviceInfo(data.customDevice!);
     }
     return state.maybeMap(
-      initialized: (state) => state.devices.firstWhere(
-        (x) =>
-            x.identifier.toString() ==
-            (data.deviceIdentifier ?? defaultDevice.identifier.toString()),
-        orElse: () => state.devices.first,
-      ),
+      initialized: (state) {
+        final id = data.deviceIdentifier ?? defaultDevice.identifier.toString();
+        return _devicesById?[id] ?? state.devices.first;
+      },
       orElse: () => throw Exception('Not initialized'),
     );
   }

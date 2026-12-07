@@ -255,7 +255,7 @@ class DevicePreview extends StatefulWidget {
     BuildContext context, {
     bool enablePreview = true,
   }) {
-    final store = Provider.of<DevicePreviewStore>(context);
+    final store = Provider.of<DevicePreviewStore>(context, listen: false);
     store.data = store.data.copyWith(
       isToolbarVisibleRight: true,
       isEnabled: enablePreview,
@@ -270,7 +270,7 @@ class DevicePreview extends StatefulWidget {
     BuildContext context, {
     bool disablePreview = true,
   }) {
-    final store = Provider.of<DevicePreviewStore>(context);
+    final store = Provider.of<DevicePreviewStore>(context, listen: false);
     store.data = store.data.copyWith(
       isToolbarVisibleRight: false,
       isEnabled: !disablePreview,
@@ -318,60 +318,28 @@ class DevicePreview extends StatefulWidget {
     return state!.screenshot(store);
   }
 
-  static MediaQueryData _mediaQuery(BuildContext context) {
-    final device = context.select(
-      (DevicePreviewStore store) => store.deviceInfo,
-    );
-
-    final orientation = context.select(
-      (DevicePreviewStore store) => store.data.orientation,
-    );
-
-    final isVirtualKeyboardVisible = context.select(
-      (DevicePreviewStore store) => store.data.isVirtualKeyboardVisible,
-    );
-
-    final isDarkMode = context.select(
-      (DevicePreviewStore store) => store.data.isDarkMode,
-    );
-
-    final textScaleFactor = context.select(
-      (DevicePreviewStore store) => store.data.textScaleFactor,
-    );
-
-    final boldText = context.select(
-      (DevicePreviewStore store) => store.data.boldText,
-    );
-
-    final disableAnimations = context.select(
-      (DevicePreviewStore store) => store.data.disableAnimations,
-    );
-
-    final accessibleNavigation = context.select(
-      (DevicePreviewStore store) => store.data.accessibleNavigation,
-    );
-
-    final invertColors = context.select(
-      (DevicePreviewStore store) => store.data.invertColors,
-    );
-
+  static MediaQueryData _mediaQuery(
+    BuildContext context,
+    _PreviewModel model,
+  ) {
     var mediaQuery = DeviceFrame.mediaQuery(
       context: context,
-      info: device,
-      orientation: orientation,
+      info: model.deviceInfo,
+      orientation: model.orientation,
     );
 
-    if (isVirtualKeyboardVisible) {
+    if (model.isVirtualKeyboardVisible) {
       mediaQuery = VirtualKeyboard.mediaQuery(mediaQuery);
     }
 
     return mediaQuery.copyWith(
-      platformBrightness: isDarkMode ? Brightness.dark : Brightness.light,
-      textScaleFactor: textScaleFactor,
-      boldText: boldText,
-      disableAnimations: disableAnimations,
-      accessibleNavigation: accessibleNavigation,
-      invertColors: invertColors,
+      platformBrightness:
+          model.isDarkMode ? Brightness.dark : Brightness.light,
+      textScaleFactor: model.textScaleFactor,
+      boldText: model.boldText,
+      disableAnimations: model.disableAnimations,
+      accessibleNavigation: model.accessibleNavigation,
+      invertColors: model.invertColors,
     );
   }
 }
@@ -383,6 +351,12 @@ class _PreviewModel {
   final Orientation orientation;
   final bool isVirtualKeyboardVisible;
   final bool isDarkMode;
+  final bool isEnabled;
+  final double textScaleFactor;
+  final bool boldText;
+  final bool disableAnimations;
+  final bool accessibleNavigation;
+  final bool invertColors;
 
   const _PreviewModel({
     required this.deviceInfo,
@@ -390,6 +364,12 @@ class _PreviewModel {
     required this.orientation,
     required this.isVirtualKeyboardVisible,
     required this.isDarkMode,
+    required this.isEnabled,
+    required this.textScaleFactor,
+    required this.boldText,
+    required this.disableAnimations,
+    required this.accessibleNavigation,
+    required this.invertColors,
   });
 
   @override
@@ -400,7 +380,13 @@ class _PreviewModel {
         other.isFrameVisible == isFrameVisible &&
         other.orientation == orientation &&
         other.isVirtualKeyboardVisible == isVirtualKeyboardVisible &&
-        other.isDarkMode == isDarkMode;
+        other.isDarkMode == isDarkMode &&
+        other.isEnabled == isEnabled &&
+        other.textScaleFactor == textScaleFactor &&
+        other.boldText == boldText &&
+        other.disableAnimations == disableAnimations &&
+        other.accessibleNavigation == accessibleNavigation &&
+        other.invertColors == invertColors;
   }
 
   @override
@@ -410,6 +396,12 @@ class _PreviewModel {
         orientation,
         isVirtualKeyboardVisible,
         isDarkMode,
+        isEnabled,
+        textScaleFactor,
+        boldText,
+        disableAnimations,
+        accessibleNavigation,
+        invertColors,
       );
 }
 
@@ -485,17 +477,21 @@ class _DevicePreviewState extends State<DevicePreview> {
     final image = await boundary.toImage(
       pixelRatio: store.deviceInfo.pixelRatio,
     );
-    final byteData = await image.toByteData(
-      format: format,
-    );
-    final bytes = byteData!.buffer.asUint8List();
-    final screenshot = DeviceScreenshot(
-      device: store.deviceInfo,
-      bytes: bytes,
-      format: format,
-    );
-    _onScreenshot?.add(screenshot);
-    return screenshot;
+    try {
+      final byteData = await image.toByteData(
+        format: format,
+      );
+      final bytes = byteData!.buffer.asUint8List();
+      final screenshot = DeviceScreenshot(
+        device: store.deviceInfo,
+        bytes: bytes,
+        format: format,
+      );
+      _onScreenshot?.add(screenshot);
+      return screenshot;
+    } finally {
+      image.dispose();
+    }
   }
 
   @override
@@ -513,7 +509,6 @@ class _DevicePreviewState extends State<DevicePreview> {
 
   @override
   void dispose() {
-    _controller?.removeListener(_persistRatios);
     _controller?.dispose();
     _controller = null;
     _onScreenshot?.close();
@@ -544,27 +539,34 @@ class _DevicePreviewState extends State<DevicePreview> {
             orientation: Orientation.portrait,
             isVirtualKeyboardVisible: false,
             isDarkMode: false,
+            isEnabled: false,
+            textScaleFactor: 1.0,
+            boldText: false,
+            disableAnimations: false,
+            accessibleNavigation: false,
+            invertColors: false,
           );
         }
+        final data = store.data;
         return _PreviewModel(
           deviceInfo: store.deviceInfo,
-          isFrameVisible: store.data.isFrameVisible,
-          orientation: store.data.orientation,
-          isVirtualKeyboardVisible: store.data.isVirtualKeyboardVisible,
-          isDarkMode: store.data.isDarkMode,
+          isFrameVisible: data.isFrameVisible,
+          orientation: data.orientation,
+          isVirtualKeyboardVisible: data.isVirtualKeyboardVisible,
+          isDarkMode: data.isDarkMode,
+          isEnabled: data.isEnabled,
+          textScaleFactor: data.textScaleFactor,
+          boldText: data.boldText,
+          disableAnimations: data.disableAnimations,
+          accessibleNavigation: data.accessibleNavigation,
+          invertColors: data.invertColors,
         );
       },
       shouldRebuild: (prev, next) => prev != next,
       builder: (context, model, _) {
         final theme = Theme.of(context);
-        final isEnabled = context.select(
-          (DevicePreviewStore store) => store.state.maybeMap(
-            initialized: (state) => state.data.isEnabled,
-            orElse: () => false,
-          ),
-        );
 
-        if (!isEnabled) return widget.builder(context);
+        if (!model.isEnabled) return widget.builder(context);
 
         final mediaQuery = MediaQuery.of(context);
 
@@ -592,7 +594,7 @@ class _DevicePreviewState extends State<DevicePreview> {
                       brightness: model.isDarkMode ? Brightness.dark : Brightness.light,
                     ),
                     child: MediaQuery(
-                      data: DevicePreview._mediaQuery(context),
+                      data: DevicePreview._mediaQuery(context, model),
                       child: Builder(
                         key: _appKeyPreview,
                         builder: (context) {
@@ -732,35 +734,36 @@ class _DevicePreviewState extends State<DevicePreview> {
                                 preview: previewChild,
                               ),
                             ),
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: 0,
-                            bottom: 0,
-                            child: IgnorePointer(
-                              ignoring: !_isToolPanelPopOverOpen,
-                              child: Localizations(
-                                locale: const Locale('en', 'US'),
-                                delegates: const [
-                                  GlobalMaterialLocalizations.delegate,
-                                  GlobalCupertinoLocalizations.delegate,
-                                  GlobalWidgetsLocalizations.delegate,
-                                ],
-                                child: Navigator(
-                                  onGenerateInitialRoutes: (navigator, name) {
-                                    return [
-                                      MaterialPageRoute(
-                                        builder: (context) => Scaffold(
-                                          key: scaffoldKey,
-                                          backgroundColor: Colors.transparent,
+                          if (isSmall)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              bottom: 0,
+                              child: IgnorePointer(
+                                ignoring: !_isToolPanelPopOverOpen,
+                                child: Localizations(
+                                  locale: const Locale('en', 'US'),
+                                  delegates: const [
+                                    GlobalMaterialLocalizations.delegate,
+                                    GlobalCupertinoLocalizations.delegate,
+                                    GlobalWidgetsLocalizations.delegate,
+                                  ],
+                                  child: Navigator(
+                                    onGenerateInitialRoutes: (navigator, name) {
+                                      return [
+                                        MaterialPageRoute(
+                                          builder: (context) => Scaffold(
+                                            key: scaffoldKey,
+                                            backgroundColor: Colors.transparent,
+                                          ),
                                         ),
-                                      ),
-                                    ];
-                                  },
+                                      ];
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                         ],
                       );
                     },
@@ -847,6 +850,7 @@ class _DevicePreviewState extends State<DevicePreview> {
                     ? 'Redimensionar painel esquerdo'
                     : 'Redimensionar painel direito',
             onHandleDoubleTap: (_) => _resetRatios(),
+            onResizeEnd: _persistRatios,
             children: <Widget>[
               if (leftVisible)
                 DevicePreviewLargeLayout(
@@ -937,13 +941,12 @@ class _DevicePreviewState extends State<DevicePreview> {
     _topology = topology;
     return _controller = TrResizableController(
       initialRatios: _panelRatios(useCache: true),
-    )..addListener(_persistRatios);
+    );
   }
 
   void _disposeController() {
     final controller = _controller;
     if (controller == null) return;
-    controller.removeListener(_persistRatios);
     _controller = null;
     _topology = null;
     // Disposed after the frame: the old `TrResizable` may still be attached.
@@ -1028,7 +1031,7 @@ class _DevicePreviewState extends State<DevicePreview> {
     final topology = _topology;
     if (controller == null || store == null || topology == null) return;
     final ratios = controller.ratios;
-    store.data = store.data.copyWith(
+    store.updatePanelRatiosSilent(
       leftPanelRatio: topology.left ? ratios.first : null,
       rightPanelRatio: topology.right ? ratios.last : null,
     );

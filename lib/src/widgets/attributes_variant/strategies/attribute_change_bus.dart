@@ -24,8 +24,14 @@ class AttributeChangeBus extends ChangeNotifier {
   /// Usado pelo `Storybook` para decidir se o preview precisa de refresh.
   final Set<String> _changedNames = <String>{};
 
+  String? _lastChangedAttributeName;
+
   /// Indica se houve alguma mudança desde a última limpeza.
   bool get hasChanges => _changedNames.isNotEmpty;
+
+  /// Nome do último atributo válido notificado via [notifyChanged], ou
+  /// `null` antes da primeira notificação e após [clear].
+  String? get lastChangedAttributeName => _lastChangedAttributeName;
 
   /// Notifica o barramento de que [attribute] foi alterado. Mudanças
   /// com `name` vazio são ignoradas (não identificam um atributo real).
@@ -42,6 +48,7 @@ class AttributeChangeBus extends ChangeNotifier {
     final name = attribute.name;
     if (name.isEmpty) return;
     _changedNames.add(name);
+    _lastChangedAttributeName = name;
     notifyListeners();
   }
 
@@ -52,5 +59,6 @@ class AttributeChangeBus extends ChangeNotifier {
   /// não uma mudança de estado visível.
   void clear() {
     _changedNames.clear();
+    _lastChangedAttributeName = null;
   }
 }

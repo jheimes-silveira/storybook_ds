@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:storybook_ds/src/device_preview/locales/locales.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/widgets/search_field.dart';
 
 import '../../../../state/store.dart';
@@ -18,6 +19,10 @@ class LocalePicker extends StatefulWidget {
 
 class LocalePickerState extends State<LocalePicker> {
   String filter = '';
+  List<NamedLocale>? _cachedLocales;
+  String? _cachedFilter;
+  List<NamedLocale> _filteredLocales = const [];
+
   @override
   Widget build(BuildContext context) {
     final locales = context.select(
@@ -26,6 +31,23 @@ class LocalePickerState extends State<LocalePicker> {
     final selectedLocale = context.select(
       (DevicePreviewStore store) => store.data.locale,
     );
+
+    final normalizedFilter = filter.trim().toLowerCase();
+    if (!identical(_cachedLocales, locales) ||
+        _cachedFilter != normalizedFilter) {
+      _cachedLocales = locales;
+      _cachedFilter = normalizedFilter;
+      _filteredLocales = normalizedFilter.isEmpty
+          ? locales
+          : locales
+              .where(
+                (locale) =>
+                    locale.name.toLowerCase().contains(normalizedFilter) ||
+                    locale.code.toLowerCase().contains(normalizedFilter),
+              )
+              .toList(growable: false);
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -41,35 +63,29 @@ class LocalePickerState extends State<LocalePicker> {
               onTextChanged: (value) => setState(() => filter = value),
             ),
             Expanded(
-              child: ListView(
-                children: locales.where(
-                  (locale) {
-                    final filter = this.filter.trim().toLowerCase();
-                    return filter.isEmpty ||
-                        locale.name.toLowerCase().contains(filter) ||
-                        locale.code.toLowerCase().contains(filter);
-                  },
-                ).map(
-                  (locale) {
-                    final isSelected = locale.code == selectedLocale;
-                    return ListTile(
-                      onTap: !isSelected
-                          ? () {
-                              final store = context.read<DevicePreviewStore>();
-                              store.data =
-                                  store.data.copyWith(locale: locale.code);
-                              Navigator.pop(context);
-                            }
-                          : null,
-                      title: Text(
-                        locale.name,
-                      ),
-                      subtitle: Text(
-                        locale.code,
-                      ),
-                    );
-                  },
-                ).toList(),
+              child: ListView.builder(
+                itemCount: _filteredLocales.length,
+                itemExtent: 64,
+                itemBuilder: (context, index) {
+                  final locale = _filteredLocales[index];
+                  final isSelected = locale.code == selectedLocale;
+                  return ListTile(
+                    onTap: !isSelected
+                        ? () {
+                            final store = context.read<DevicePreviewStore>();
+                            store.data =
+                                store.data.copyWith(locale: locale.code);
+                            Navigator.pop(context);
+                          }
+                        : null,
+                    title: Text(
+                      locale.name,
+                    ),
+                    subtitle: Text(
+                      locale.code,
+                    ),
+                  );
+                },
               ),
             ),
           ],

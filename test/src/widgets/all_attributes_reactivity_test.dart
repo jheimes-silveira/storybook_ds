@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';
+import 'package:storybook_ds/src/widgets/attributes_variant/item_attribute_string.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 void main() {
@@ -278,6 +279,71 @@ void main() {
     expect(find.text('number'), findsWidgets);
     expect(find.text('text'), findsWidgets);
   });
+
+  testWidgets(
+    'ItemAttributeString debounces typing, flushes on submit/chip and cancels on dispose',
+    (tester) async {
+      final recordedValues = <String>[];
+      final attr = AttributeModel(
+        type: 'String',
+        name: 'title',
+        selectedValue: VariableOption(value: ''),
+        variableOptions: [
+          VariableOption(value: 'Opt1'),
+          VariableOption(value: 'Opt2'),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StorybookThemeScope(
+            theme: StorybookTheme.defaults(),
+            child: Scaffold(
+              body: ItemAttributeString(
+                attribute: attr,
+                attributes: [attr],
+                onAttributes: (_, changed) {
+                  recordedValues.add(changed.selectedValue?.value as String);
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Digitação sequencial dentro da janela de 150ms não dispara ainda.
+      await tester.enterText(find.byType(TextField), 'a');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.enterText(find.byType(TextField), 'ab');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.enterText(find.byType(TextField), 'abc');
+      expect(recordedValues, isEmpty);
+
+      // 2. Após 150ms, exatamente 1 chamada com o texto final.
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(recordedValues, ['abc']);
+
+      // 3. Flush imediato ao submeter (TextInputAction.done).
+      await tester.enterText(find.byType(TextField), 'flush');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(recordedValues, ['abc', 'flush']);
+
+      // 4. Tap em chip dispara imediatamente.
+      await tester.tap(find.text('Opt1'));
+      await tester.pump();
+      expect(recordedValues, ['abc', 'flush', 'Opt1']);
+
+      // 5. Desmontar antes de 150ms cancela o timer sem erro ou callback tardio.
+      await tester.enterText(find.byType(TextField), 'cancelado');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(recordedValues, ['abc', 'flush', 'Opt1']);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 enum _SampleEnum { a, b, c }

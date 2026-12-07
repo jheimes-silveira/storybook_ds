@@ -130,11 +130,21 @@ class DSDropdownButton<T> extends StatefulWidget {
 
 class _DSDropdownButtonState<T> extends State<DSDropdownButton<T>> {
   late DSDropdownController _controller;
+  late final bool _ownsController;
   List<DSDropdownMenuItem<T?>> _selected = [];
   @override
   void initState() {
     super.initState();
+    _ownsController = widget.controller == null;
     _controller = widget.controller ?? DSDropdownController();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsController) {
+      _controller.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -218,68 +228,69 @@ class _DropdownContentState<T> extends State<_DropdownContent<T>> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.search) _buildSearch(),
-          if (widget.prefixText != null && widget.prefixText!.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text(
-                widget.prefixText!,
-              ),
-            ),
-          if (widget.prefix != null) widget.prefix!,
-          if (_itemsDisplay.isNotEmpty)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: widget.dropdownMaxHeight,
-              ),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: _itemsDisplay.length,
-                padding: const EdgeInsets.only(
-                  top: 8.0,
-                  bottom: 8.0,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: widget.dropdownMaxHeight,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.search) _buildSearch(),
+            if (widget.prefixText != null && widget.prefixText!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(
+                  widget.prefixText!,
                 ),
-                itemBuilder: (context, index) {
-                  final e = _itemsDisplay[index];
-                  return DSCheckboxListTile(
-                    padding: const EdgeInsets.only(
-                      right: 12.0,
-                      left: 12.0,
-                      top: 8.0,
-                      bottom: 8.0,
-                    ),
-                    key: e.key,
-                    label: e.label,
-                    onChanged: (_) {
-                      if (e.onTap != null) {
-                        e.onTap!();
-                      }
-                      setState(() {
-                        if (widget.isMultiSelection) {
-                          if (_selected.contains(e)) {
-                            _selected.remove(e);
-                          } else {
-                            _selected.add(e);
-                          }
-                        } else {
-                          _selected.clear();
-                          _selected.add(e);
-                          widget.controller?.isOpened = false;
-                        }
-                      });
-
-                      widget.onChanged(_selected);
-                    },
-                    value: _selected.contains(e),
-                  );
-                },
               ),
-            ),
-        ],
+            if (widget.prefix != null) widget.prefix!,
+            if (_itemsDisplay.isNotEmpty)
+              Flexible(
+                child: ListView.builder(
+                  itemCount: _itemsDisplay.length,
+                  padding: const EdgeInsets.only(
+                    top: 8.0,
+                    bottom: 8.0,
+                  ),
+                  itemBuilder: (context, index) {
+                    final e = _itemsDisplay[index];
+                    return DSCheckboxListTile(
+                      padding: const EdgeInsets.only(
+                        right: 12.0,
+                        left: 12.0,
+                        top: 8.0,
+                        bottom: 8.0,
+                      ),
+                      key: e.key,
+                      label: e.label,
+                      onChanged: (_) {
+                        if (e.onTap != null) {
+                          e.onTap!();
+                        }
+                        setState(() {
+                          if (widget.isMultiSelection) {
+                            if (_selected.contains(e)) {
+                              _selected.remove(e);
+                            } else {
+                              _selected.add(e);
+                            }
+                          } else {
+                            _selected.clear();
+                            _selected.add(e);
+                            widget.controller?.isOpened = false;
+                          }
+                        });
+
+                        widget.onChanged(_selected);
+                      },
+                      value: _selected.contains(e),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

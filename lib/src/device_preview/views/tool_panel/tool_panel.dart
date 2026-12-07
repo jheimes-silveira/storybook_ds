@@ -108,6 +108,7 @@ class _ToolPanel extends StatelessWidget {
                 context: context,
                 isModal: isModal,
                 isRight: isRight,
+                isEnabled: isEnabled,
                 onClose: onClose,
               )
             : null,
@@ -150,19 +151,9 @@ class _ToolPanel extends StatelessWidget {
     required BuildContext context,
     required bool isModal,
     required bool isRight,
+    required bool isEnabled,
     required VoidCallback onClose,
   }) {
-    late bool isEnabled;
-    if (isRight) {
-      isEnabled = context.select(
-        (DevicePreviewStore store) => store.data.isToolbarVisibleRight,
-      );
-    } else {
-      isEnabled = context.select(
-        (DevicePreviewStore store) => store.data.isToolbarVisibleLeft,
-      );
-    }
-
     if (!isRight) {
       // Mesmo `padding` horizontal do switch à direita (vide `actions`
       // acima) para distribuição simétrica dos itens do AppBar.

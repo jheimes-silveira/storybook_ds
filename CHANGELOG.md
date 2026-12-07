@@ -1,3 +1,55 @@
+## [1.4.0] - 2026-12-07
+
+Versão focada em **otimização profunda de performance, fluidez de interface, painéis redimensionáveis e estabilidade de memória**. Reduz drasticamente rebuilds desnecessários durante edição de atributos e redimensionamento, virtualiza listas extensas, elimina vazamentos de recursos e unifica a persistência local (incluindo suporte Web sem `dart:html`). **Nenhuma breaking change** — 100% compatível com `1.3.x`.
+
+### Added
+
+- **Painéis laterais redimensionáveis (`StorybookPanelsConfig`)** — permite redimensionar os painéis de atributos e configurações em telas largas (`>= 700px`) com divisórias arrastáveis e acessíveis por teclado, limites mínimos/máximos configuráveis e persistência automática de proporções (`leftPanelRatio` / `rightPanelRatio`).
+- **Tema dedicado dos painéis laterais (`StorybookToolPanelTheme` / `StorybookToolPanelThemeScope`)** — novo getter opcional `Storybook.toolPanelTheme` para customizar fundo, bordas, títulos e divisórias dos painéis laterais de forma independente do tema do componente sob teste.
+- **`AttributeChangeBus.lastChangedAttributeName`** — propriedade aditiva que expõe o último atributo alterado para filtragem seletiva de rebuilds no painel de variantes.
+- **Cobertura de testes ampliada para 361 testes** — novas suítes cobrindo cache de temas (`theme_cache_test.dart`), pickers virtualizados (`tool_panel_pickers_test.dart`), painéis redimensionáveis (`resizable_panels_test.dart`), debounce, filtro no barramento e ciclo de vida (`dispose`).
+
+### Performance
+
+- **Isolamento de rebuilds no `Storybook`** — `ValueListenableBuilder` movido para reconstruir apenas `buildComponentWidget` e `_StoryCodeView` ao alterar atributos, mantendo o shell `DevicePreview` e os painéis laterais estáveis.
+- **Filtro seletivo no `AttributeChangeBus`** — `AttributeVariant` só reconstrói quando o próprio atributo (ou filho direto em `ObjectInObjectType`) é alterado, evitando rebuild de toda a lista de atributos.
+- **Debounce de digitação em `ItemAttributeString`** — debounce de 150ms durante digitação contínua (com flush imediato em `onSubmitted` e seleção de chips, e cancelamento no `dispose()`).
+- **Eliminação de cascata na troca de construtor** — seleção de construtor em `Builders` + `StoryBookComponentController` agora dispara exatamente 1 notificação efetiva (e 0 quando o mesmo construtor já está ativo).
+- **Redimensionamento de painéis a 60–120fps sem flood de `Provider`** — proporções de `TrResizable` são persistidas ao término do arraste (`onResizeEnd`) via `DevicePreviewStore.updatePanelRatiosSilent` (0 chamadas a `notifyListeners()` durante o arraste).
+- **Virtualização de listas extensas** — `LocalePicker` (~560 locales) e `_PlatformModelPicker` migrados para `ListView.builder` (com filtro normalizado fora do loop e seleção estável de `store.devices`), e remoção de scroll aninhado em `ContentWidget` e `DSDropdownButton` (removido `shrinkWrap: true`).
+- **Correção de `context.select` em loop (`SystemSection`)** — seleção do locale extraída para fora de `locales.firstWhere(...)`.
+- **Cache de `ThemeData` e índice O(1) de dispositivos** — `asThemeData()` retorna instâncias cacheadas e `DevicePreviewStore.deviceInfo` resolve via mapa indexado em O(1).
+- **Redução de profundidade da árvore e `saveLayer`** — remoção de `Navigator` duplicado em `DevicePreviewLargeLayout`, popover `Navigator` montado apenas em modo compacto (`isSmall`), remoção de `addPostFrameCallback` ocioso em `DevicePreviewLargeLayout` e `LayoutBuilder` ocioso em `AttributesThemeWidget`, `MediaQuery.sizeOf`/`viewInsetsOf` no `Storybook` e substituição de `Opacity` em ícones/controles por alpha direto na cor ou desabilitação nativa.
+- **Persistência local sem duplo debounce e sem `dart:html`** — removido `Future.delayed(500ms)` duplicado nos adapters de `DevicePreviewStorage` (debounce único de 500ms na store), instância de `SharedPreferences` cacheada de forma segura entre `Zone`s e implementação Web migrada para `shared_preferences` (`^2.5.0`) respeitando `preferenceKey`.
+
+### Fixed
+
+- **Vazamentos de memória / ciclo de vida (`dispose`):**
+  - `Storybook.dispose()` agora descarta `internalController` quando criado internamente.
+  - `DevicePreviewStore.dispose()` cancela `_saveDebounceTimer` pendente e protege `_initialize` pós-dispose.
+  - `DevicePreview.screenshot()` descarta `ui.Image` em bloco `try/finally`.
+  - Diálogo de dimensões em `custom_device.dart` extraído para `StatefulWidget` com `dispose()` do `TextEditingController`.
+  - `DSDropdownButton` descarta `_controller` quando criado internamente; `DSDropdownContainer` remove `_floatingDropdown` (`OverlayEntry`) no `dispose()` com guarda `mounted`.
+- **`DevicePreview.showToolbar` / `hideToolbar`** — corrigido uso de `Provider.of<DevicePreviewStore>(context, listen: false)` para funcionar em callbacks como `onPressed`.
+- **`example/lib/custom_card.dart`** — adicionado `cacheHeight` em `Image.network` para decodificação eficiente.
+
+### Compatibility
+
+| API | 1.3.1 | 1.4.0 |
+|-----|-------|-------|
+| `AttributeModel` / `AttributeDto` | pública | sem mudanças |
+| `AttributeChangeBus` | pública | aditiva (`lastChangedAttributeName`) |
+| `StorybookTheme` | pública, opcional | sem mudanças |
+| `StorybookPanelsConfig` | — | **nova** (pública, opcional) |
+| `StorybookToolPanelTheme` | — | **nova** (pública, opcional) |
+
+### Migration guide (1.3.1 → 1.4.0)
+
+1. **Sem ação obrigatória:** atualize para `storybook_ds: ^1.4.0` e rode `flutter pub get` — nenhuma quebra de contrato.
+2. **Opcional:** sobrescreva `panelsConfig` ou `toolPanelTheme` na sua classe `extends Storybook<T>` para customizar painéis redimensionáveis e tema dos painéis laterais.
+
+---
+
 ## [1.3.1] - 2026-12-05
 
 - **Publicação da versão 1.3.1** — release de manutenção com correções de bugs críticos identificados pós-publicação de 1.3.0 e atualizações de compatibilidade com as últimas versões do Flutter e das dependências do pubspec.

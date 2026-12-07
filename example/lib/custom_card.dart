@@ -263,12 +263,14 @@ class _CustomCardState extends State<CustomCard> {
     if (url == null || url.isEmpty) {
       return _buildEmptyState();
     }
+    final cacheHeight = (160 * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       child: Image.network(
         url,
         width: double.infinity,
         height: 160,
+        cacheHeight: cacheHeight,
         fit: BoxFit.cover,
         // Placeholder enquanto a imagem carrega.
         loadingBuilder: (context, child, progress) {

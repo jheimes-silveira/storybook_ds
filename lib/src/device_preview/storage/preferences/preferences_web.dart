@@ -1,8 +1,6 @@
-// ignore_for_file: avoid_web_libraries_in_flutter, deprecated_member_use
+import 'dart:convert';
 
-import 'dart:async';
-import 'dart:convert' show jsonDecode, jsonEncode;
-import 'dart:html' as html;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../state/state.dart';
 import '../storage.dart';
@@ -20,31 +18,24 @@ class PreferencesDevicePreviewStorage extends DevicePreviewStorage {
   /// The default preferences key used to save the user configuration.
   static const String defaultPreferencesKey = 'device_preview.settings';
 
-  /// Load the last saved preferences (until [ignore] is `true`).
+  SharedPreferences? _prefs;
+
+  Future<SharedPreferences> _getPrefs() async =>
+      _prefs ??= await SharedPreferences.getInstance();
+
+  /// Load the last saved preferences.
   @override
   Future<DevicePreviewData?> load() async {
-    final json = html.window.localStorage['flutter.$defaultPreferencesKey'];
+    final shared = await _getPrefs();
+    final json = shared.getString(preferenceKey);
     if (json == null || json.isEmpty) return null;
     return DevicePreviewData.fromJson(jsonDecode(json));
   }
 
-  /// Save the current preferences (until [ignore] is `true`).
+  /// Save the current preferences.
   @override
   Future<void> save(DevicePreviewData data) async {
-    _saveData = data;
-    _saveTask ??= _save();
-    await _saveTask;
-  }
-
-  Future<void>? _saveTask;
-  DevicePreviewData? _saveData;
-
-  Future _save() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (_saveData != null) {
-      html.window.localStorage['flutter.$defaultPreferencesKey'] =
-          jsonEncode(_saveData!.toJson());
-    }
-    _saveTask = null;
+    final shared = await _getPrefs();
+    await shared.setString(preferenceKey, jsonEncode(data.toJson()));
   }
 }

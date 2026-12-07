@@ -18,7 +18,7 @@ class _ContentWidgetConstants {
   static const int delayedConstructorMs = 50;
 }
 
-class ContentWidget extends StatelessWidget {
+class ContentWidget extends StatefulWidget {
   final String title;
   final String description;
   final String? constructor;
@@ -60,34 +60,64 @@ class ContentWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    // RN-03: Memoizar builders
-    final builders = _extractUniqueBuilders(attributes);
+  State<ContentWidget> createState() => _ContentWidgetState();
+}
 
-    return SingleChildScrollView(
-      child: Container(
-        margin: const EdgeInsets.only(
-          left: _ContentWidgetConstants.horizontalMargin,
-          right: _ContentWidgetConstants.horizontalMargin,
-          top: _ContentWidgetConstants.topMargin,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            _buildTitle(context),
-            _buildDescription(context),
-            _buildBuilders(context, builders, attributes),
-            if (extraAttributesConfigCustom != null) ...[
-              const SizedBox(height: _ContentWidgetConstants.extraAttributesSpacing),
-              extraAttributesConfigCustom!(context),
-            ],
-            _buildAttributesTheme(multipleThemeSettings),
-            _buildAttributesVariant(attributes),
+class _ContentWidgetState extends State<ContentWidget> {
+  late List<String> _cachedBuilders;
+  late int _lastAttributesLength;
+
+  @override
+  void initState() {
+    super.initState();
+    _cachedBuilders = _extractUniqueBuilders(widget.attributes);
+    _lastAttributesLength = widget.attributes.length;
+  }
+
+  @override
+  void didUpdateWidget(ContentWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(widget.attributes, oldWidget.attributes) ||
+        widget.attributes.length != _lastAttributesLength) {
+      _cachedBuilders = _extractUniqueBuilders(widget.attributes);
+      _lastAttributesLength = widget.attributes.length;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasAncestralScrollable = Scrollable.maybeOf(context) != null;
+
+    final content = Container(
+      margin: const EdgeInsets.only(
+        left: _ContentWidgetConstants.horizontalMargin,
+        right: _ContentWidgetConstants.horizontalMargin,
+        top: _ContentWidgetConstants.topMargin,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          _buildTitle(context),
+          _buildDescription(context),
+          _buildBuilders(context, _cachedBuilders, widget.attributes),
+          if (widget.extraAttributesConfigCustom != null) ...[
+            const SizedBox(
+              height: _ContentWidgetConstants.extraAttributesSpacing,
+            ),
+            widget.extraAttributesConfigCustom!(context),
           ],
-        ),
+          _buildAttributesTheme(widget.multipleThemeSettings),
+          _buildAttributesVariant(widget.attributes),
+        ],
       ),
     );
+
+    if (hasAncestralScrollable) {
+      return content;
+    }
+
+    return SingleChildScrollView(child: content);
   }
 
   /// Builds the description widget.
@@ -97,7 +127,7 @@ class ContentWidget extends StatelessWidget {
         top: _ContentWidgetConstants.titleTopPadding,
       ),
       child: SelectableText(
-        description,
+        widget.description,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
@@ -106,24 +136,28 @@ class ContentWidget extends StatelessWidget {
   /// Builds the title widget.
   Widget _buildTitle(BuildContext context) {
     return Text(
-      title,
+      widget.title,
       style: Theme.of(context).textTheme.headlineSmall,
     );
   }
 
   /// Builds the constructors selection widget.
-  Widget _buildBuilders(BuildContext context, List<String> builders, List<AttributeModel> attributes) {
+  Widget _buildBuilders(
+    BuildContext context,
+    List<String> builders,
+    List<AttributeModel> attributes,
+  ) {
     return Builders(
       builders: builders,
       attributes: attributes,
-      initConstructor: constructor,
-      onAttributes: onAttributes,
-      onSelectedConstructor: onSelectedConstructor,
+      initConstructor: widget.constructor,
+      onAttributes: widget.onAttributes,
+      onSelectedConstructor: widget.onSelectedConstructor,
     );
   }
 
   /// Extracts unique builders from attributes list.
-  /// RN-03: Memoizado - extraído uma vez na construção
+  /// RN-03: Memoizado em [_cachedBuilders].
   List<String> _extractUniqueBuilders(List<AttributeModel> attributes) {
     final builders = <String>{};
 
@@ -149,10 +183,10 @@ class ContentWidget extends StatelessWidget {
     return AttributesVariantWidget(
       key: const ValueKey('attributes-variant'),
       attributes: attributes,
-      onAttributes: onAttributes,
-      constructor: constructor,
+      onAttributes: widget.onAttributes,
+      constructor: widget.constructor,
       title: '',
-      changeBus: changeBus,
+      changeBus: widget.changeBus,
     );
   }
 
@@ -160,13 +194,13 @@ class ContentWidget extends StatelessWidget {
   Widget _buildAttributesTheme(MultipleThemeSettings? multipleThemeSettings) {
     if (multipleThemeSettings == null ||
         multipleThemeSettings.selectableThemes.isEmpty ||
-        onUpdateTheme == null) {
+        widget.onUpdateTheme == null) {
       return const SizedBox.shrink();
     }
 
     return AttributesThemeWidget(
       themeSettings: multipleThemeSettings,
-      onUpdateTheme: onUpdateTheme!,
+      onUpdateTheme: widget.onUpdateTheme!,
     );
   }
 }
@@ -284,19 +318,10 @@ class _BuildersState extends State<Builders> {
   /// de atributo — apenas uma reconfiguração de quais atributos
   /// são editáveis).
   void _handleConstructorTap(String constructor) {
+    if (_constructor == constructor) return;
     setState(() {
       _constructor = constructor;
     });
     widget.onSelectedConstructor(constructor);
-
-    // Propaga também via onAttributes para manter compatibilidade com
-    // consumidores que observam esse callback para reagir à troca de
-    // construtor (ex.: atualizar estado derivado nos atributos).
-    widget.onAttributes?.call(
-      widget.attributes,
-      widget.attributes.isEmpty
-          ? AttributeModel(type: '', name: '')
-          : widget.attributes.first,
-    );
   }
 }

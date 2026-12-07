@@ -115,38 +115,37 @@ class _PlatformModelPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final devices = context.select(
-      (DevicePreviewStore store) => store.devices
-          .where(
-            (x) => platform == x.identifier.platform,
-          )
-          .toList()
-        ..sort((x, y) {
-          final result = x.screenSize.width.compareTo(y.screenSize.width);
-          return result == 0
-              ? x.screenSize.height.compareTo(y.screenSize.height)
-              : result;
-        }),
+    final allDevices = context.select(
+      (DevicePreviewStore store) => store.devices,
     );
+    final devices = allDevices
+        .where(
+          (x) => platform == x.identifier.platform,
+        )
+        .toList()
+      ..sort((x, y) {
+        final result = x.screenSize.width.compareTo(y.screenSize.width);
+        return result == 0
+            ? x.screenSize.height.compareTo(y.screenSize.height)
+            : result;
+      });
     final byDeviceType =
         groupBy<DeviceInfo, DeviceType>(devices, (d) => d.identifier.type);
-    return ListView(
-      children: [
-        ...byDeviceType.entries
-            .map(
-              (e) => [
-                _TypeSectionHeader(
-                  type: e.key,
-                ),
-                ...e.value.map(
-                  (d) => DeviceTile(
-                    info: d,
-                  ),
-                ),
-              ],
-            )
-            .expand((x) => x),
+    final items = <Object>[
+      for (final entry in byDeviceType.entries) ...[
+        entry.key,
+        ...entry.value,
       ],
+    ];
+    return ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        if (item is DeviceType) {
+          return _TypeSectionHeader(type: item);
+        }
+        return DeviceTile(info: item as DeviceInfo);
+      },
     );
   }
 }

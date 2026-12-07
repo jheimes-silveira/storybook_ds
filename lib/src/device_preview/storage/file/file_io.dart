@@ -30,15 +30,19 @@ class FileDevicePreviewStorage extends DevicePreviewStorage {
     return DevicePreviewData.fromJson(jsonDecode(json));
   }
 
-  Future? _saveTask;
+  Future<void>? _saveTask;
 
   DevicePreviewData? _saveData;
 
-  Future _save() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (_saveData != null) {
-      await File(filePath).writeAsString(jsonEncode(_saveData!.toJson()));
+  Future<void> _save() async {
+    try {
+      while (_saveData != null) {
+        final dataToSave = _saveData!;
+        _saveData = null;
+        await File(filePath).writeAsString(jsonEncode(dataToSave.toJson()));
+      }
+    } finally {
+      _saveTask = null;
     }
-    _saveTask = null;
   }
 }

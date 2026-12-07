@@ -7,59 +7,97 @@ Future<dynamic> _openDeviceSizeAdjustDialog({
   double max = 2688,
   String? title,
 }) {
-  var formKey = GlobalKey<FormState>();
   return showDialog(
     context: context,
-    builder: (context) {
-      var navigator = Navigator.of(context);
-      var textEditingController =
-          TextEditingController(text: initialValue.toString());
-      textEditingController.selection = TextSelection(
-        baseOffset: 0,
-        extentOffset: textEditingController.text.length,
-      );
-
-      return AlertDialog(
-        title: Text(title ?? 'Input Value'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            autofocus: true,
-            onSaved: (String? value) => navigator.pop(double.tryParse(value!)),
-            keyboardType: TextInputType.number,
-            validator: (value) {
-              var parsedDouble = 0.0;
-              try {
-                parsedDouble = double.tryParse(value!)!;
-              } catch (e) {
-                return 'Please input only numbers';
-              }
-              bool inBetweenMinMax = parsedDouble >= min && parsedDouble <= max;
-              if (!inBetweenMinMax) {
-                return 'Invalid range. ($min ~ $max)';
-              }
-              return null;
-            },
-            controller: textEditingController,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: navigator.pop,
-            child: const Text('Close'),
-          ),
-          TextButton(
-            child: const Text('Confirm'),
-            onPressed: () {
-              if (formKey.currentState!.validate()) {
-                formKey.currentState!.save();
-              }
-            },
-          ),
-        ],
-      );
-    },
+    builder: (context) => _DeviceSizeAdjustDialog(
+      initialValue: initialValue,
+      min: min,
+      max: max,
+      title: title,
+    ),
   );
+}
+
+class _DeviceSizeAdjustDialog extends StatefulWidget {
+  const _DeviceSizeAdjustDialog({
+    required this.initialValue,
+    required this.min,
+    required this.max,
+    this.title,
+  });
+
+  final double initialValue;
+  final double min;
+  final double max;
+  final String? title;
+
+  @override
+  State<_DeviceSizeAdjustDialog> createState() =>
+      _DeviceSizeAdjustDialogState();
+}
+
+class _DeviceSizeAdjustDialogState extends State<_DeviceSizeAdjustDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue.toString());
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _controller.text.length,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigator = Navigator.of(context);
+    return AlertDialog(
+      title: Text(widget.title ?? 'Input Value'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          autofocus: true,
+          onSaved: (String? value) => navigator.pop(double.tryParse(value!)),
+          keyboardType: TextInputType.number,
+          validator: (value) {
+            final parsedDouble = double.tryParse(value ?? '');
+            if (parsedDouble == null) {
+              return 'Please input only numbers';
+            }
+            final inBetweenMinMax =
+                parsedDouble >= widget.min && parsedDouble <= widget.max;
+            if (!inBetweenMinMax) {
+              return 'Invalid range. (${widget.min} ~ ${widget.max})';
+            }
+            return null;
+          },
+          controller: _controller,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: navigator.pop,
+          child: const Text('Close'),
+        ),
+        TextButton(
+          child: const Text('Confirm'),
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              _formKey.currentState!.save();
+            }
+          },
+        ),
+      ],
+    );
+  }
 }
 
 /// Create a set of tiles to fine tune a custom device.

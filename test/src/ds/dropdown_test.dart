@@ -210,5 +210,151 @@ void main() {
 
       expect(find.byType(DSDropdownButton<String>), findsOneWidget);
     });
+
+    testWidgets(
+      'T3 CT-003: dropdown disposes overlay and owned controller safely '
+      'without disposing external controller',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        // Scenario A: external controller + unmount while opened.
+        final externalController = DSDropdownController();
+        addTearDown(externalController.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: DSDropdownButton<String>.singleSelection(
+                controller: externalController,
+                items: const [
+                  DSDropdownMenuItem(label: 'Alpha', value: 'alpha'),
+                  DSDropdownMenuItem(label: 'Beta', value: 'beta'),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byType(DSDropdownButton<String>));
+        await tester.pumpAndSettle();
+        expect(find.text('Alpha'), findsOneWidget);
+
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(body: SizedBox.shrink()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Alpha'), findsNothing);
+        expect(tester.takeException(), isNull);
+        expect(() => externalController.isOpened = false, returnsNormally);
+        expect(externalController.isOpened, isFalse);
+
+        // Scenario B: owned controller + unmount 50ms into reverse animation.
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: DSDropdownButton<String>.singleSelection(
+                items: const [
+                  DSDropdownMenuItem(label: 'Alpha', value: 'alpha'),
+                  DSDropdownMenuItem(label: 'Beta', value: 'beta'),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byType(DSDropdownButton<String>));
+        await tester.pumpAndSettle();
+        expect(find.text('Alpha'), findsOneWidget);
+
+        await tester.tap(find.text('Alpha'));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(body: SizedBox.shrink()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Alpha'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'T3 CT-004: dropdown with 100 items renders without shrinkWrap or '
+      'SingleChildScrollView',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        String? selectedValue;
+        final items = List<DSDropdownMenuItem<String>>.generate(
+          100,
+          (index) => DSDropdownMenuItem<String>(
+            label: 'Item $index',
+            value: 'Item $index',
+          ),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: DSDropdownButton<String>.singleSelection(
+                items: items,
+                dropdownMaxHeight: 200,
+                onChanged: (value) => selectedValue = value,
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byType(DSDropdownButton<String>));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+
+        final listViewFinder = find.byType(ListView);
+        expect(listViewFinder, findsOneWidget);
+
+        final listView = tester.widget<ListView>(listViewFinder);
+        expect(listView.shrinkWrap, isFalse);
+
+        expect(
+          find.ancestor(
+            of: listViewFinder,
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsNothing,
+        );
+
+        final scrollableFinder = find.descendant(
+          of: listViewFinder,
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text('Item 50'),
+          100.0,
+          scrollable: scrollableFinder,
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Item 50'));
+        await tester.pumpAndSettle();
+
+        expect(selectedValue, 'Item 50');
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

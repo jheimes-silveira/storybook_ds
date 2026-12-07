@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_change_bus.dart';
 import 'package:storybook_ds/src/models/model/attribute_model.dart';
@@ -101,6 +100,61 @@ void main() {
       bus.clear();
 
       expect(notified, false);
+    });
+
+    test('lastChangedAttributeName tracks valid names and resets on clear', () {
+      final bus = AttributeChangeBus();
+      final attr1 = AttributeModel(
+        type: 'String',
+        name: 'title',
+        selectedValue: VariableOption(value: 'A'),
+      );
+      final attr2 = AttributeModel(
+        type: 'bool',
+        name: 'enabled',
+        selectedValue: VariableOption(value: true),
+      );
+
+      expect(bus.lastChangedAttributeName, isNull);
+
+      bus.notifyChanged([], attr1);
+      expect(bus.lastChangedAttributeName, 'title');
+
+      bus.notifyChanged([], attr2);
+      expect(bus.lastChangedAttributeName, 'enabled');
+
+      var clearNotifications = 0;
+      bus.addListener(() {
+        clearNotifications++;
+      });
+
+      bus.clear();
+
+      expect(bus.lastChangedAttributeName, isNull);
+      expect(bus.hasChanges, isFalse);
+      expect(clearNotifications, 0);
+    });
+
+    test('notifyChanged with empty name preserves lastChangedAttributeName', () {
+      final bus = AttributeChangeBus();
+      final validAttr = AttributeModel(
+        type: 'String',
+        name: 'title',
+        selectedValue: VariableOption(value: 'A'),
+      );
+
+      bus.notifyChanged([], validAttr);
+      expect(bus.lastChangedAttributeName, 'title');
+
+      var listenerCalls = 0;
+      bus.addListener(() {
+        listenerCalls++;
+      });
+
+      bus.notifyChanged([], AttributeModel(type: 'String', name: ''));
+
+      expect(bus.lastChangedAttributeName, 'title');
+      expect(listenerCalls, 0);
     });
   });
 }

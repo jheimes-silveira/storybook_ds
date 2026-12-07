@@ -66,6 +66,9 @@ class DeviceSection extends StatelessWidget {
       (DevicePreviewStore store) => store.data.isEnabled,
     );
 
+    final baseIconColor =
+        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
+
     return ToolPanelSection(
       title: 'Device',
       children: [
@@ -74,10 +77,10 @@ class DeviceSection extends StatelessWidget {
             key: const Key('devicePreview'),
             title: const Text('Device preview'),
             subtitle: Text(isEnabled ? 'Visible' : 'Hidden'),
-            trailing: Opacity(
-              opacity: isEnabled ? 1.0 : 0.3,
-              child: const Icon(
-                Icons.devices,
+            trailing: Icon(
+              Icons.devices,
+              color: baseIconColor.withValues(
+                alpha: isEnabled ? 1.0 : 0.3,
               ),
             ),
             onTap: () {
@@ -145,12 +148,12 @@ class DeviceSection extends StatelessWidget {
             key: const Key('frame'),
             title: const Text('Frame visibility'),
             subtitle: Text(isFrameVisible ? 'Visible' : 'Hidden'),
-            trailing: Opacity(
-              opacity: isFrameVisible ? 1.0 : 0.3,
-              child: Icon(
-                isFrameVisible
-                    ? Icons.border_outer_rounded
-                    : Icons.border_clear_rounded,
+            trailing: Icon(
+              isFrameVisible
+                  ? Icons.border_outer_rounded
+                  : Icons.border_clear_rounded,
+              color: baseIconColor.withValues(
+                alpha: isFrameVisible ? 1.0 : 0.3,
               ),
             ),
             onTap: () {
@@ -163,12 +166,12 @@ class DeviceSection extends StatelessWidget {
             key: const Key('keyboard'),
             title: const Text('Virtual keyboard preview'),
             subtitle: Text(isVirtualKeyboardVisible ? 'Visible' : 'Hidden'),
-            trailing: Opacity(
-              opacity: isVirtualKeyboardVisible ? 1.0 : 0.3,
-              child: Icon(
-                isVirtualKeyboardVisible
-                    ? Icons.keyboard
-                    : Icons.keyboard_outlined,
+            trailing: Icon(
+              isVirtualKeyboardVisible
+                  ? Icons.keyboard
+                  : Icons.keyboard_outlined,
+              color: baseIconColor.withValues(
+                alpha: isVirtualKeyboardVisible ? 1.0 : 0.3,
               ),
             ),
             onTap: () {

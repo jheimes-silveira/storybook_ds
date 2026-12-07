@@ -45,6 +45,8 @@ class AccessibilitySection extends StatelessWidget {
     final invertColors = context.select(
       (DevicePreviewStore store) => store.data.invertColors,
     );
+    final baseIconColor =
+        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
     return ToolPanelSection(
       title: 'Accessibility',
       children: [
@@ -53,12 +55,12 @@ class AccessibilitySection extends StatelessWidget {
             key: const Key('accessible-navigation'),
             title: const Text('Accessible navigation'),
             subtitle: Text(accessibleNavigation ? 'Enabled' : 'Disabled'),
-            trailing: Opacity(
-              opacity: accessibleNavigation ? 1.0 : 0.3,
-              child: Icon(
-                accessibleNavigation
-                    ? Icons.accessible_forward
-                    : Icons.accessible_rounded,
+            trailing: Icon(
+              accessibleNavigation
+                  ? Icons.accessible_forward
+                  : Icons.accessible_rounded,
+              color: baseIconColor.withValues(
+                alpha: accessibleNavigation ? 1.0 : 0.3,
               ),
             ),
             onTap: () {
@@ -73,12 +75,12 @@ class AccessibilitySection extends StatelessWidget {
             key: const Key('invert-colors'),
             title: const Text('Invert colors'),
             subtitle: Text(invertColors ? 'Enabled' : 'Disabled'),
-            trailing: Opacity(
-              opacity: invertColors ? 1.0 : 0.3,
-              child: Icon(
-                invertColors
-                    ? Icons.format_color_reset_rounded
-                    : Icons.format_color_reset_outlined,
+            trailing: Icon(
+              invertColors
+                  ? Icons.format_color_reset_rounded
+                  : Icons.format_color_reset_outlined,
+              color: baseIconColor.withValues(
+                alpha: invertColors ? 1.0 : 0.3,
               ),
             ),
             onTap: () {
@@ -93,10 +95,10 @@ class AccessibilitySection extends StatelessWidget {
             key: const Key('bold-text'),
             title: const Text('Bold text'),
             subtitle: Text(boldText ? 'Enabled' : 'Disabled'),
-            trailing: Opacity(
-              opacity: boldText ? 1.0 : 0.3,
-              child: const Icon(
-                Icons.format_bold,
+            trailing: Icon(
+              Icons.format_bold,
+              color: baseIconColor.withValues(
+                alpha: boldText ? 1.0 : 0.3,
               ),
             ),
             onTap: () {

@@ -33,12 +33,12 @@ class SystemSection extends StatelessWidget {
       (DevicePreviewStore store) => store.locales,
     );
 
+    final localeCode = context.select(
+      (DevicePreviewStore store) => store.data.locale,
+    );
+
     final selectedLocale = locales.firstWhere(
-      (element) =>
-          element.code ==
-          context.select(
-            (DevicePreviewStore store) => store.data.locale,
-          ),
+      (element) => element.code == localeCode,
       orElse: () => locales.first,
     );
 

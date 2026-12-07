@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:storybook_ds/src/device_preview/device_preview.dart';
+import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 import 'helpers/test_helpers.dart';
@@ -420,7 +423,330 @@ void main() {
         expect(find.text('Active constructor label: DefaultConstructor'), findsNothing);
       },
     );
+
+    testWidgets(
+      'AttributeVariant filters changeBus notifications by attribute name',
+      (tester) async {
+        final strategy = _CountingAttributeEditorStrategy(
+          trackedNames: {'attrA', 'attrB', 'parentObj'},
+        );
+        AttributeEditorRegistry.instance.register(strategy);
+        addTearDown(() => strategy.enabled = false);
+
+        final bus = AttributeChangeBus();
+        final attrA = AttributeModel(
+          type: 'String',
+          name: 'attrA',
+          selectedValue: VariableOption(value: 'A'),
+        );
+        final attrB = AttributeModel(
+          type: 'String',
+          name: 'attrB',
+          selectedValue: VariableOption(value: 'B'),
+        );
+        final childOfParent = AttributeModel(
+          type: 'String',
+          name: 'childOfParent',
+          selectedValue: VariableOption(value: 'Child'),
+        );
+        final parentObj = AttributeModel.objectInObject(
+          type: 'ParentObj',
+          name: 'parentObj',
+          selectedValue: VariableOption(value: 'Parent'),
+          children: [childOfParent],
+        );
+        final allAttrs = [attrA, attrB, parentObj];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: StorybookThemeScope(
+              theme: StorybookTheme.defaults(),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (final attr in allAttrs)
+                        AttributeVariant(
+                          attribute: attr,
+                          attributes: allAttrs,
+                          onAttributes: (_, __) {},
+                          changeBus: bus,
+                          initiallyExpanded: true,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(strategy.buildCount['attrA'], 1);
+        expect(strategy.buildCount['attrB'], 1);
+        expect(strategy.buildCount['parentObj'], 1);
+
+        bus.notifyChanged(allAttrs, attrA);
+        await tester.pump();
+
+        expect(strategy.buildCount['attrA'], 2);
+        expect(strategy.buildCount['attrB'], 1);
+        expect(strategy.buildCount['parentObj'], 1);
+
+        bus.notifyChanged(allAttrs, childOfParent);
+        await tester.pump();
+
+        expect(strategy.buildCount['parentObj'], 2);
+        expect(strategy.buildCount['attrA'], 2);
+        expect(strategy.buildCount['attrB'], 1);
+      },
+    );
   });
+
+  group('Storybook performance, rebuild isolation and lifecycle (T4)', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+
+    Future<_FullStorybookState> pumpFullStorybook(
+      WidgetTester tester, {
+      required List<AttributeModel> attributes,
+      VoidCallback? onBuildComponent,
+    }) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      late _FullStorybookState capturedState;
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: _FullStorybookWidget(
+            attributes: attributes,
+            onBuildComponent: onBuildComponent,
+            onStateReady: (state) => capturedState = state,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return capturedState;
+    }
+
+    testWidgets(
+      'CT-001: editing attribute updates preview and code view without rebuilding DevicePreview',
+      (tester) async {
+        var componentBuildCount = 0;
+        await pumpFullStorybook(
+          tester,
+          attributes: [
+            AttributeModel(
+              name: 'title',
+              type: 'String',
+              selectedValue: VariableOption(value: 'Inicial'),
+            ),
+          ],
+          onBuildComponent: () => componentBuildCount++,
+        );
+
+        expect(find.text('title=Inicial'), findsOneWidget);
+
+        // Expande o atributo 'title' para exibir o TextField editor.
+        await tester.tap(find.text('title'));
+        await tester.pumpAndSettle();
+
+        final devicePreviewAntes =
+            tester.widget<DevicePreview>(find.byType(DevicePreview));
+        final buildCountBefore = componentBuildCount;
+
+        await tester.enterText(find.byType(TextField).first, 'Atualizado');
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
+
+        final devicePreviewDepois =
+            tester.widget<DevicePreview>(find.byType(DevicePreview));
+
+        expect(find.text('title=Atualizado'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is SelectableText &&
+                (w.data?.contains("title: 'Atualizado',") ?? false),
+          ),
+          findsOneWidget,
+        );
+        expect(componentBuildCount, greaterThan(buildCountBefore));
+        expect(identical(devicePreviewAntes, devicePreviewDepois), isTrue);
+      },
+    );
+
+    testWidgets(
+      'CT-002: selecting different constructor emits exactly 1 controller notification',
+      (tester) async {
+        final state = await pumpFullStorybook(
+          tester,
+          attributes: [
+            AttributeModel(
+              name: 'title',
+              type: 'String',
+              selectedValue: VariableOption(value: 'Default'),
+              builders: const ['', 'outlined'],
+            ),
+          ],
+        );
+
+        var notifications = 0;
+        void listener() => notifications++;
+        state.controller.addListener(listener);
+        addTearDown(() => state.controller.removeListener(listener));
+
+        await tester.tap(find.byKey(const ValueKey('ctor-outlined')));
+        await tester.pumpAndSettle();
+
+        expect(notifications, 1);
+        expect(state.controller.selectedConstructor, 'outlined');
+      },
+    );
+
+    testWidgets(
+      'CT-003: re-selecting active constructor emits 0 controller notifications',
+      (tester) async {
+        final state = await pumpFullStorybook(
+          tester,
+          attributes: [
+            AttributeModel(
+              name: 'title',
+              type: 'String',
+              selectedValue: VariableOption(value: 'Default'),
+              builders: const ['', 'outlined'],
+            ),
+          ],
+        );
+
+        await tester.tap(find.byKey(const ValueKey('ctor-outlined')));
+        await tester.pumpAndSettle();
+        expect(state.controller.selectedConstructor, 'outlined');
+
+        var notifications = 0;
+        void listener() => notifications++;
+        state.controller.addListener(listener);
+        addTearDown(() => state.controller.removeListener(listener));
+
+        state.controller.selectedConstructor = 'outlined';
+        expect(notifications, 0);
+
+        await tester.tap(find.byKey(const ValueKey('ctor-outlined')));
+        await tester.pumpAndSettle();
+        expect(notifications, 0);
+      },
+    );
+
+    testWidgets(
+      'CT-004: unmounting Storybook disposes owned internalController',
+      (tester) async {
+        final state = await pumpFullStorybook(
+          tester,
+          attributes: [
+            AttributeModel(
+              name: 'title',
+              type: 'String',
+              selectedValue: VariableOption(value: 'Inicial'),
+            ),
+          ],
+        );
+
+        final capturedController = state.controller;
+
+        await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(
+          () => capturedController.addListener(() {}),
+          throwsA(
+            isA<FlutterError>().having(
+              (e) => e.message,
+              'message',
+              contains('used after being disposed'),
+            ),
+          ),
+        );
+      },
+    );
+  });
+}
+
+class _FullStorybookWidget extends StatefulWidget {
+  const _FullStorybookWidget({
+    required this.attributes,
+    this.onBuildComponent,
+    this.onStateReady,
+  });
+
+  final List<AttributeModel> attributes;
+  final VoidCallback? onBuildComponent;
+  final void Function(_FullStorybookState state)? onStateReady;
+
+  @override
+  _FullStorybookState createState() => _FullStorybookState();
+}
+
+class _FullStorybookState extends Storybook<_FullStorybookWidget> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onStateReady?.call(this);
+  }
+
+  @override
+  String get title => 'Full Storybook Test';
+
+  @override
+  String get nameObjectInDisplay => 'TestComponent';
+
+  @override
+  List<AttributeModel> get attributes => widget.attributes;
+
+  @override
+  OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom => null;
+
+  @override
+  Widget buildComponentWidget(BuildContext context) {
+    widget.onBuildComponent?.call();
+    final titleVal = getWhereAttribut('title');
+    return Scaffold(
+      body: Center(
+        child: Text('title=$titleVal'),
+      ),
+    );
+  }
+}
+
+class _CountingAttributeEditorStrategy implements AttributeEditorStrategy {
+  _CountingAttributeEditorStrategy({required this.trackedNames});
+
+  final Set<String> trackedNames;
+  final Map<String, int> buildCount = <String, int>{};
+  bool enabled = true;
+
+  @override
+  String get id => '__test_counting_attribute_editor_strategy__';
+
+  @override
+  int get priority => 1000;
+
+  @override
+  bool handles(AttributeModel attribute) =>
+      enabled && trackedNames.contains(attribute.name);
+
+  @override
+  Widget build(EditorContext context) {
+    final name = context.attribute.name;
+    buildCount[name] = (buildCount[name] ?? 0) + 1;
+    return SizedBox(key: ValueKey('counted-$name'));
+  }
 }
 
 class _TestSettings {

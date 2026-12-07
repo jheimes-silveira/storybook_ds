@@ -24,13 +24,18 @@ import 'storybook_component/storybook_component.dart';
 
 abstract class Storybook<T extends StatefulWidget> extends State<T> {
   StoryBookComponentController? internalController;
+  bool _ownsInternalController = false;
+
   StoryBookComponentController get controller {
-    internalController ??= StoryBookComponentController(
-      StoryBookComponentProperties(
-        attributes: attributes,
-        selectedConstructor: '',
-      ),
-    );
+    if (internalController == null) {
+      internalController = StoryBookComponentController(
+        StoryBookComponentProperties(
+          attributes: attributes,
+          selectedConstructor: '',
+        ),
+      );
+      _ownsInternalController = true;
+    }
     return internalController!;
   }
 
@@ -94,6 +99,14 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
     }
   }
 
+  @override
+  void dispose() {
+    if (_ownsInternalController) {
+      internalController?.dispose();
+    }
+    super.dispose();
+  }
+
   @protected
   @mustCallSuper
   void onUpdateAttributes(List<AttributeModel> attributes) {
@@ -118,9 +131,9 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
   @override
   Widget build(BuildContext context) {
     final theme = storybookTheme ?? StorybookTheme.defaults();
-    final viewInsets = MediaQuery.of(context).viewInsets;
+    final viewInsets = MediaQuery.viewInsetsOf(context);
     final availableHeight =
-        (MediaQuery.of(context).size.height - viewInsets.bottom) * 0.97;
+        (MediaQuery.sizeOf(context).height - viewInsets.bottom) * 0.97;
 
     return StorybookThemeScope(
       theme: theme,
@@ -128,41 +141,31 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
         resizeToAvoidBottomInset: true,
         body: SafeArea(
           child: SingleChildScrollView(
-            child: ValueListenableBuilder<StoryBookComponentProperties>(
-              valueListenable: controller,
-              builder: (context, properties, child) {
-                return Column(
-                  children: [
-                    _StoryPreview(
-                      height: availableHeight,
-                      buildComponentWidget: buildComponentWidget,
-                      multipleThemeSettings: multipleThemeSettings,
-                      selectedConstructor: properties.selectedConstructor ?? '',
-                      onUpdateTheme: onUpdateTheme,
-                      attributes: properties.attributes,
-                      onUpdateAttributes: onUpdateAttributes,
-                      description: description,
-                      title: title,
-                      nameObjectInDisplay: nameObjectInDisplay,
-                      onSelectedConstructor: (String c) {
-                        selectedConstructor = c;
-                        onUpdateSelectedConstructor(c);
-                      },
-                      updatePreviewCode: updatePreviewCode,
-                      extraAttributesConfigCustom: extraAttributesConfigCustom,
-                      changeBus: _changeBus,
-                      panelsConfig: panelsConfig,
-                      toolPanelTheme: toolPanelTheme,
-                    ),
-                    _StoryCodeView(
-                      attributes: properties.attributes,
-                      selectedConstructor: properties.selectedConstructor ?? '',
-                      nameObjectInDisplay: nameObjectInDisplay,
-                      updatePreviewCode: updatePreviewCode,
-                    ),
-                  ],
-                );
-              },
+            child: Column(
+              children: [
+                _StoryPreview(
+                  height: availableHeight,
+                  controller: controller,
+                  buildComponentWidget: buildComponentWidget,
+                  multipleThemeSettings: multipleThemeSettings,
+                  onUpdateTheme: onUpdateTheme,
+                  onUpdateAttributes: onUpdateAttributes,
+                  description: description,
+                  title: title,
+                  nameObjectInDisplay: nameObjectInDisplay,
+                  onSelectedConstructor: onUpdateSelectedConstructor,
+                  updatePreviewCode: updatePreviewCode,
+                  extraAttributesConfigCustom: extraAttributesConfigCustom,
+                  changeBus: _changeBus,
+                  panelsConfig: panelsConfig,
+                  toolPanelTheme: toolPanelTheme,
+                ),
+                _StoryCodeView(
+                  controller: controller,
+                  nameObjectInDisplay: nameObjectInDisplay,
+                  updatePreviewCode: updatePreviewCode,
+                ),
+              ],
             ),
           ),
         ),
@@ -223,11 +226,10 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
 class _StoryPreview extends StatelessWidget {
   const _StoryPreview({
     required this.height,
+    required this.controller,
     required this.buildComponentWidget,
     required this.multipleThemeSettings,
-    required this.selectedConstructor,
     required this.onUpdateTheme,
-    required this.attributes,
     required this.onUpdateAttributes,
     required this.description,
     required this.title,
@@ -241,11 +243,10 @@ class _StoryPreview extends StatelessWidget {
   });
 
   final double height;
+  final StoryBookComponentController controller;
   final Widget Function(BuildContext) buildComponentWidget;
   final MultipleThemeSettings? multipleThemeSettings;
-  final String selectedConstructor;
   final void Function(MultipleThemeSettings) onUpdateTheme;
-  final List<AttributeModel> attributes;
   final void Function(List<AttributeModel>) onUpdateAttributes;
   final String description;
   final String title;
@@ -287,19 +288,16 @@ class _StoryPreview extends StatelessWidget {
                   ToolPanelSection(
                     title: '',
                     children: [
-                      ContentWidget(
+                      _ContentPanelBuilder(
+                        controller: controller,
                         multipleThemeSettings: multipleThemeSettings,
                         onUpdateTheme: onUpdateTheme,
-                        attributes: attributes,
-                        onAttributes: (attrs, attr) =>
-                            onUpdateAttributes(attrs),
+                        onUpdateAttributes: onUpdateAttributes,
                         description: description,
                         title: title,
-                        constructor: selectedConstructor,
                         nameObjectInDisplay: nameObjectInDisplay,
                         onSelectedConstructor: onSelectedConstructor,
-                        updatePreviewCode: (att) => updatePreviewCode(att,
-                            selectedConstructor: selectedConstructor),
+                        updatePreviewCode: updatePreviewCode,
                         extraAttributesConfigCustom:
                             extraAttributesConfigCustom,
                         changeBus: changeBus,
@@ -313,7 +311,10 @@ class _StoryPreview extends StatelessWidget {
                 builder: DevicePreview.appBuilder,
                 theme: Theme.of(context),
                 debugShowCheckedModeBanner: false,
-                home: buildComponentWidget(context2),
+                home: ValueListenableBuilder<StoryBookComponentProperties>(
+                  valueListenable: controller,
+                  builder: (context3, _, __) => buildComponentWidget(context3),
+                ),
               ),
             ),
           ),
@@ -323,33 +324,175 @@ class _StoryPreview extends StatelessWidget {
   }
 }
 
-/// Code view subtree - renders the generated code snippet
-class _StoryCodeView extends StatelessWidget {
+/// Reconstrói [ContentWidget] apenas quando o construtor selecionado ou a
+/// identidade/tamanho da lista de atributos mudar, evitando rebuilds do painel
+/// lateral a cada edição de valor de atributo.
+class _ContentPanelBuilder extends StatefulWidget {
+  const _ContentPanelBuilder({
+    required this.controller,
+    required this.multipleThemeSettings,
+    required this.onUpdateTheme,
+    required this.onUpdateAttributes,
+    required this.description,
+    required this.title,
+    required this.nameObjectInDisplay,
+    required this.onSelectedConstructor,
+    required this.updatePreviewCode,
+    required this.extraAttributesConfigCustom,
+    required this.changeBus,
+  });
+
+  final StoryBookComponentController controller;
+  final MultipleThemeSettings? multipleThemeSettings;
+  final void Function(MultipleThemeSettings) onUpdateTheme;
+  final void Function(List<AttributeModel>) onUpdateAttributes;
+  final String description;
+  final String title;
+  final String nameObjectInDisplay;
+  final void Function(String) onSelectedConstructor;
+  final String Function(List<AttributeModel>,
+      {required String selectedConstructor,
+      String? newNameClass,
+      int level}) updatePreviewCode;
+  final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
+  final AttributeChangeBus changeBus;
+
+  @override
+  State<_ContentPanelBuilder> createState() => _ContentPanelBuilderState();
+}
+
+class _ContentPanelBuilderState extends State<_ContentPanelBuilder> {
+  late String _selectedConstructor;
+  late List<AttributeModel> _attributes;
+  late int _attributesLength;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFromController();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(_ContentPanelBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      _syncFromController();
+      widget.controller.addListener(_onControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _syncFromController() {
+    _selectedConstructor = widget.controller.selectedConstructor ?? '';
+    _attributes = widget.controller.attributes;
+    _attributesLength = _attributes.length;
+  }
+
+  void _onControllerChanged() {
+    final nextConstructor = widget.controller.selectedConstructor ?? '';
+    final nextAttributes = widget.controller.attributes;
+    if (nextConstructor != _selectedConstructor ||
+        !identical(nextAttributes, _attributes) ||
+        nextAttributes.length != _attributesLength) {
+      setState(_syncFromController);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ContentWidget(
+      multipleThemeSettings: widget.multipleThemeSettings,
+      onUpdateTheme: widget.onUpdateTheme,
+      attributes: _attributes,
+      onAttributes: (attrs, attr) => widget.onUpdateAttributes(attrs),
+      description: widget.description,
+      title: widget.title,
+      constructor: _selectedConstructor,
+      nameObjectInDisplay: widget.nameObjectInDisplay,
+      onSelectedConstructor: widget.onSelectedConstructor,
+      updatePreviewCode: (att) => widget.updatePreviewCode(
+        att,
+        selectedConstructor: _selectedConstructor,
+      ),
+      extraAttributesConfigCustom: widget.extraAttributesConfigCustom,
+      changeBus: widget.changeBus,
+    );
+  }
+}
+
+/// Code view subtree - renders the generated code snippet with memoization
+class _StoryCodeView extends StatefulWidget {
   const _StoryCodeView({
-    required this.attributes,
-    required this.selectedConstructor,
+    required this.controller,
     required this.nameObjectInDisplay,
     required this.updatePreviewCode,
   });
 
-  final List<AttributeModel> attributes;
-  final String selectedConstructor;
+  final StoryBookComponentController controller;
   final String nameObjectInDisplay;
   final String Function(List<AttributeModel>,
       {required String selectedConstructor,
       String? newNameClass,
       int level}) updatePreviewCode;
 
+  @override
+  State<_StoryCodeView> createState() => _StoryCodeViewState();
+}
+
+class _StoryCodeViewState extends State<_StoryCodeView> {
+  late String _cachedCode;
+
+  @override
+  void initState() {
+    super.initState();
+    _cachedCode = _generateCode();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(_StoryCodeView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
+      _cachedCode = _generateCode();
+    } else if (widget.nameObjectInDisplay != oldWidget.nameObjectInDisplay) {
+      _cachedCode = _generateCode();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    final nextCode = _generateCode();
+    if (nextCode != _cachedCode) {
+      setState(() {
+        _cachedCode = nextCode;
+      });
+    }
+  }
+
   String _generateCode() {
-    return updatePreviewCode(
-      attributes,
-      selectedConstructor: selectedConstructor,
+    return widget.updatePreviewCode(
+      widget.controller.attributes,
+      selectedConstructor: widget.controller.selectedConstructor ?? '',
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final code = _generateCode();
+    final code = _cachedCode;
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Stack(

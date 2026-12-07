@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
@@ -22,8 +24,11 @@ class ItemAttributeString extends StatefulWidget {
 }
 
 class _ItemAttributeStringState extends State<ItemAttributeString> {
+  static const _debounceDuration = Duration(milliseconds: 150);
+
   late final TextEditingController _inputController;
   final FocusNode _focusNode = FocusNode();
+  Timer? _debounceTimer;
 
   String _safeStringValue(dynamic value) {
     if (value == null) return '';
@@ -57,6 +62,7 @@ class _ItemAttributeStringState extends State<ItemAttributeString> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _inputController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -100,7 +106,13 @@ class _ItemAttributeStringState extends State<ItemAttributeString> {
                 ),
               ),
               onChanged: (text) => _handleTextChange(text),
-              onSubmitted: (_) => _focusNode.unfocus(),
+              onSubmitted: (_) {
+                if (_debounceTimer?.isActive ?? false) {
+                  _debounceTimer!.cancel();
+                  _commitTextChange();
+                }
+                _focusNode.unfocus();
+              },
             ),
           ),
           if (options != null && options.isNotEmpty) ...[
@@ -135,7 +147,7 @@ class _ItemAttributeStringState extends State<ItemAttributeString> {
     );
   }
 
-  /// Handles text field value change.
+  /// Handles text field value change with debounce.
   void _handleTextChange(String text) {
     if (widget.onAttributes == null) return;
     if (widget.attribute.selectedValue == null) {
@@ -144,13 +156,20 @@ class _ItemAttributeStringState extends State<ItemAttributeString> {
       widget.attribute.selectedValue =
           widget.attribute.selectedValue!.copyWith(value: text);
     }
-    widget.onAttributes!(widget.attributes, widget.attribute);
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_debounceDuration, _commitTextChange);
+  }
+
+  void _commitTextChange() {
+    if (!mounted) return;
+    widget.onAttributes?.call(widget.attributes, widget.attribute);
     widget.attribute.onChangeValue?.call(widget.attribute);
   }
 
   /// Handles option chip tap.
   void _handleOptionTap(VariableOption option) {
     if (widget.onAttributes == null) return;
+    _debounceTimer?.cancel();
     widget.attribute.selectedValue = option;
     _inputController.text = _safeStringValue(option.value);
     _inputController.selection = TextSelection.fromPosition(

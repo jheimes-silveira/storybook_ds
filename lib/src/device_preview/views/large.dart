@@ -9,7 +9,7 @@ import '../state/store.dart';
 import 'tool_panel/tool_panel.dart';
 
 /// The tool layout when the screen is large.
-class DevicePreviewLargeLayout extends StatefulWidget {
+class DevicePreviewLargeLayout extends StatelessWidget {
   const DevicePreviewLargeLayout({
     super.key,
     required this.tools,
@@ -18,24 +18,6 @@ class DevicePreviewLargeLayout extends StatefulWidget {
 
   final ToolsPanelModel tools;
   final bool isRight;
-  @override
-  DevicePreviewLargeLayoutState createState() =>
-      DevicePreviewLargeLayoutState();
-}
-
-class DevicePreviewLargeLayoutState extends State<DevicePreviewLargeLayout> {
-  @override
-  void initState() {
-    // Forcing rebuild to update absolute position in `_overlayKey`
-    WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
-        if (mounted) {
-          setState(() {});
-        }
-      },
-    );
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,17 +41,9 @@ class DevicePreviewLargeLayoutState extends State<DevicePreviewLargeLayout> {
               data: mediaQuery.copyWith(
                 padding: mediaQuery.padding.copyWith(left: 0, right: 0),
               ),
-              child: Navigator(
-                onGenerateInitialRoutes: (navigator, initialRoute) {
-                  return [
-                    MaterialPageRoute(
-                      builder: (context) => ToolPanel(
-                        slivers: widget.tools.tools,
-                        isRight: widget.isRight,
-                      ),
-                    ),
-                  ];
-                },
+              child: ToolPanel(
+                slivers: tools.tools,
+                isRight: isRight,
               ),
             ),
           ),

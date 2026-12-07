@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storybook_ds/ds/resizable/tr_resizable.dart';
 import 'package:storybook_ds/src/device_preview/device_preview.dart';
 import 'package:storybook_ds/src/device_preview/model/tools_panel_model.dart';
 import 'package:storybook_ds/src/device_preview/state/state.dart';
+import 'package:storybook_ds/src/device_preview/state/store.dart';
 import 'package:storybook_ds/src/device_preview/storage/storage.dart';
 import 'package:storybook_ds/src/device_preview/views/large.dart';
 import 'package:storybook_ds/src/device_preview/views/small.dart';
@@ -371,6 +373,225 @@ void main() {
 
       await _drainDebounce(tester);
     });
+  });
+
+  group('T5 DevicePreview optimizations', () {
+    testWidgets(
+      'CT-002: dragging panel handle emits 0 store notifications and persists ratio on release',
+      (tester) async {
+        final storage = DevicePreviewStorage.preferences();
+        await _mount(tester, storage: storage);
+
+        final store = Provider.of<DevicePreviewStore>(
+          tester.element(find.byKey(_previewKey)),
+          listen: false,
+        );
+        var notifications = 0;
+        void onNotify() => notifications++;
+        store.addListener(onNotify);
+        addTearDown(() => store.removeListener(onNotify));
+
+        final initialWidth = _width(tester, _leftKey);
+        final gesture = await tester.startGesture(
+          Offset(_leftHandleX(tester), 400),
+        );
+        for (var i = 0; i < 5; i++) {
+          await gesture.moveBy(const Offset(20, 0));
+          await tester.pump();
+        }
+        final notificationsDuringDrag = notifications;
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+
+        expect(notificationsDuringDrag, 0);
+        expect(_width(tester, _leftKey), greaterThan(initialWidth));
+        expect(store.data.leftPanelRatio, isNotNull);
+
+        final saved = await tester.runAsync(storage.load);
+        expect(saved, isNotNull);
+        expect(
+          saved!.leftPanelRatio,
+          closeTo(store.data.leftPanelRatio!, 1e-6),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'CT-003: extreme drag respects minWidth without notifications or invalid ratio',
+      (tester) async {
+        await _mount(
+          tester,
+          panelsConfig: const StorybookPanelsConfig(leftPanelMinWidth: 220),
+        );
+
+        final store = Provider.of<DevicePreviewStore>(
+          tester.element(find.byKey(_previewKey)),
+          listen: false,
+        );
+        var notifications = 0;
+        void onNotify() => notifications++;
+        store.addListener(onNotify);
+        addTearDown(() => store.removeListener(onNotify));
+
+        final gesture = await tester.startGesture(
+          Offset(_leftHandleX(tester), 400),
+        );
+        await gesture.moveBy(const Offset(-2000, 0));
+        await tester.pump();
+        final notificationsDuringDrag = notifications;
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(notificationsDuringDrag, 0);
+        expect(_width(tester, _leftKey), greaterThanOrEqualTo(220.0));
+        expect(store.data.leftPanelRatio, isNotNull);
+        expect(store.data.leftPanelRatio!, greaterThan(0.0));
+        expect(store.data.leftPanelRatio!, lessThan(1.0));
+        expect(tester.takeException(), isNull);
+
+        await _drainDebounce(tester);
+      },
+    );
+
+    testWidgets(
+      'CT-004: large layout has single Navigator per panel and omits popover Navigator on desktop',
+      (tester) async {
+        await _mount(tester, size: const Size(1280, 800));
+
+        expect(
+          find.descendant(
+            of: find.byKey(_leftKey),
+            matching: find.byType(Navigator),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(_rightKey),
+            matching: find.byType(Navigator),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(DevicePreviewSmallLayout), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(_previewKey),
+            matching: find.byType(Navigator),
+          ),
+          findsOneWidget,
+        );
+        // Desktop: 1 Navigator in left panel + 1 in right panel + 1 in preview (0 popover).
+        expect(
+          find.descendant(
+            of: find.byType(DevicePreview),
+            matching: find.byType(Navigator),
+          ),
+          findsNWidgets(3),
+        );
+
+        tester.view.physicalSize = const Size(500, 800);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(DevicePreviewSmallLayout), findsOneWidget);
+        expect(find.byKey(_leftKey), findsNothing);
+        expect(find.byKey(_rightKey), findsNothing);
+        // Mobile: 1 Navigator in preview + 1 popover Navigator.
+        expect(
+          find.descendant(
+            of: find.byType(DevicePreview),
+            matching: find.byType(Navigator),
+          ),
+          findsNWidgets(2),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'CT-005: showToolbar and hideToolbar work inside onPressed and throw without ancestor',
+      (tester) async {
+        _setViewport(tester, const Size(1280, 800));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(splashFactory: InkRipple.splashFactory),
+            home: DevicePreview(
+              storage: DevicePreviewStorage.none(),
+              builder: (previewContext) => MaterialApp(
+                // ignore: deprecated_member_use
+                useInheritedMediaQuery: true,
+                theme: ThemeData(splashFactory: InkRipple.splashFactory),
+                home: Scaffold(
+                  body: Column(
+                    children: [
+                      ElevatedButton(
+                        onPressed: () =>
+                            DevicePreview.hideToolbar(previewContext),
+                        child: const Text('Hide'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () =>
+                            DevicePreview.showToolbar(previewContext),
+                        child: const Text('Show'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              toolsPanelRight: ToolsPanelModel(
+                tools: const [DeviceSection()],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final store = Provider.of<DevicePreviewStore>(
+          tester.element(find.byKey(_previewKey)),
+          listen: false,
+        );
+        expect(store.data.isToolbarVisibleRight, isTrue);
+
+        await tester.tap(find.text('Hide'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(store.data.isToolbarVisibleRight, isFalse);
+
+        await tester.tap(find.text('Show'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(store.data.isToolbarVisibleRight, isTrue);
+
+        await _drainDebounce(tester);
+
+        late BuildContext isolatedContext;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (ctx) {
+                isolatedContext = ctx;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+
+        expect(
+          () => DevicePreview.showToolbar(isolatedContext),
+          throwsA(isA<ProviderNotFoundException>()),
+        );
+        expect(
+          () => DevicePreview.hideToolbar(isolatedContext),
+          throwsA(isA<ProviderNotFoundException>()),
+        );
+      },
+    );
   });
 }
 
