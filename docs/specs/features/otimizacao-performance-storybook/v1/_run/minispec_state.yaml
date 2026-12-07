@@ -1,0 +1,27 @@
+feature: "Otimização de Performance e Fluidez do Storybook"
+source: "no_discovery"
+source_note: "Diagnóstico prévio consolidado em docs/refinamento-performance.md"
+current_step: execution
+variant: mobile
+steps:
+  intent:
+    status: completed
+    summary: "Otimizar performance e fluidez de interação, listas, memória e persistência do Storybook mantendo 100% de compatibilidade pública. Escopo: entrega completa das 3 etapas do refinamento de performance."
+  tech_alignment:
+    status: skipped
+  design:
+    status: skipped
+  scope:
+    status: completed
+    variant: mobile
+    summary: "27 arquivos modificados (shell Storybook, DevicePreview, lib/ds/ e example): isolamento de rebuilds, filtro no AttributeChangeBus, debounce em String, virtualização de listas, consolidação de Provider/Navigator, dispose de recursos e unificação de storage."
+  validation:
+    status: skipped
+  task_plan:
+    status: completed
+    summary: "6 tasks, 3 fases, 5 paralelizáveis"
+  execution:
+    status: completed
+    tasks_total: 6
+    tasks_completed: 6
+    summary: "6/6 tasks concluídas. 361/361 testes verdes. 0 bloqueadas, 2 débitos baixos anotados."

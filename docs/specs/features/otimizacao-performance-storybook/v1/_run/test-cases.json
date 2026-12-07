@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "framework": "minispec",
+  "feature": "otimizacao-performance-storybook",
+  "version": "v1",
+  "atualizado_em": "2026-12-07",
+  "stack_discovery": {
+    "fonte": "code_signals",
+    "stack": "Dart / Flutter (pacote storybook_ds, Provider ^6.1.2, shared_preferences ^2.5.0)",
+    "framework_teste": "flutter_test",
+    "comando_teste": "flutter test",
+    "discovery_needed": false,
+    "lacunas": []
+  },
+  "casos_teste": [
+    {
+      "task_id": "T1",
+      "id": "CT-001",
+      "titulo": "DevicePreviewStore.dispose() cancela timer de debounce pendente sem chamar storage.save",
+      "tipo": "UNITARIO",
+      "categoria": "tratamento_erro",
+      "invariant": "Quando DevicePreviewStore.dispose() é chamado antes dos 500ms de debounce de uma alteração de estado, storage.save recebe exatamente 0 invocações mesmo após 600ms.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/device_preview/store_test.dart",
+      "real_execution_boundary": "clock",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Descarte da store com alteração pendente no timer de debounce de 500ms",
+        "assertion_esperada": "storage.savedData.length == 0 após elapse(Duration(milliseconds: 600))"
+      },
+      "precondicao_privilegiada": {
+        "presente": true,
+        "descricao": "Avanço determinístico do relógio de 500ms/600ms para disparo do Timer interno",
+        "caminho_legitimo": "Executar o corpo do teste dentro de fakeAsync((async) { ... async.elapse(Duration(milliseconds: 600)); }) do pacote fake_async (fornecido por flutter_test), sem alterar o construtor ou expor o Timer em produção.",
+        "teste_analogo": "test/src/device_preview/store_test.dart"
+      },
+      "resultado_esperado": "storage.savedData.length == 0 e nenhuma exceção é lançada durante o avanço de 600ms."
+    },
+    {
+      "task_id": "T1",
+      "id": "CT-002",
+      "titulo": "updatePanelRatiosSilent atualiza ratios em memória e persiste após 500ms com 0 notificações a listeners",
+      "tipo": "UNITARIO",
+      "categoria": "caminho_feliz",
+      "invariant": "Chamar updatePanelRatiosSilent(leftPanelRatio: 0.30, rightPanelRatio: 0.25) atualiza store.data em memória e persiste via storage.save após 500ms mantendo o contador de chamadas a notifyListeners igual a 0.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/device_preview/store_test.dart",
+      "real_execution_boundary": "clock",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-003",
+        "input_invalido": "Chamar updatePanelRatiosSilent antes de a store estar inicializada",
+        "assertion_esperada": "throwsA(isA<Exception>()) com mensagem contendo 'Not initialized', notifyCount == 0 e storage.savedData.length == 0"
+      },
+      "resultado_esperado": "notifyCount == 0, store.data.leftPanelRatio == 0.30, store.data.rightPanelRatio == 0.25, e após 500ms storage.savedData.length == 1 com storage.savedData.last.leftPanelRatio == 0.30 e storage.savedData.last.rightPanelRatio == 0.25."
+    },
+    {
+      "task_id": "T1",
+      "id": "CT-003",
+      "titulo": "updatePanelRatiosSilent em store não inicializada lança Exception sem agendar persistência",
+      "tipo": "UNITARIO",
+      "categoria": "teste_negativo",
+      "invariant": "Chamar updatePanelRatiosSilent enquanto DevicePreviewStore não está inicializada lança Exception('Not initialized'), emite 0 notificações e agenda 0 chamadas a storage.save.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/device_preview/store_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Invocação de updatePanelRatiosSilent durante estado initializing (loadDelay > 0)",
+        "assertion_esperada": "throwsA(isA<Exception>()) com 'Not initialized', notifyCount == 0 e storage.savedData.length == 0"
+      },
+      "resultado_esperado": "Lança Exception cuja string contém 'Not initialized', notifyCount == 0 e storage.savedData.length == 0."
+    },
+    {
+      "task_id": "T1",
+      "id": "CT-004",
+      "titulo": "deviceInfo resolve dispositivo indexado, CustomDeviceInfo e fallback para state.devices.first",
+      "tipo": "UNITARIO",
+      "categoria": "fronteira",
+      "invariant": "O getter deviceInfo retorna o DeviceInfo correspondente ao deviceIdentifier em O(1), instancia CustomDeviceInfo para CustomDeviceIdentifier.identifier e retorna state.devices.first quando o identificador não existe na lista.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/device_preview/store_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "data.deviceIdentifier definido como 'device_inexistente_xyz'",
+        "assertion_esperada": "store.deviceInfo.identifier == store.devices.first.identifier"
+      },
+      "resultado_esperado": "Cada um dos 4 cenários retorna exatamente o dispositivo esperado: defaultDevice para null, samsungGalaxyS20 quando selecionado, CustomDeviceInfo para modo custom e store.devices.first para identificador desconhecido."
+    },
+    {
+      "task_id": "T1",
+      "id": "CT-005",
+      "titulo": "FileDevicePreviewStorage e PreferencesDevicePreviewStorage gravam imediatamente sem delay de 500ms e respeitam preferenceKey",
+      "tipo": "INTEGRACAO",
+      "categoria": "integracao",
+      "invariant": "FileDevicePreviewStorage.save persiste JSON em arquivo real no filesystem temporário em menos de 200ms e PreferencesDevicePreviewStorage.save grava imediatamente apenas sob a preferenceKey informada, sem poluir defaultPreferencesKey.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/storage_test.dart",
+      "real_execution_boundary": "filesystem",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Leitura pela chave padrão 'device_preview.settings' após gravar em 'custom.storybook.key', e leitura de arquivo vazio no filesystem temporário",
+        "assertion_esperada": "defaultStorage.load() retorna null e fileStorage.load() em arquivo de 0 bytes retorna null"
+      },
+      "resultado_esperado": "Ambas as chamadas save() completam em stopwatch.elapsedMilliseconds < 200; fileStorage.load() retorna locale == 'pt_BR' e isDarkMode == true (e null para arquivo vazio); customPrefsStorage.load() retorna locale == 'pt_BR' e isDarkMode == true, enquanto defaultPrefsStorage.load() retorna null."
+    },
+    {
+      "task_id": "T2",
+      "id": "CT-001",
+      "titulo": "AttributeChangeBus.lastChangedAttributeName registra último nome válido e zera em clear()",
+      "tipo": "UNITARIO",
+      "categoria": "caminho_feliz",
+      "invariant": "AttributeChangeBus.lastChangedAttributeName inicia como null, assume exatamente attribute.name a cada notifyChanged com nome não vazio e retorna a null após clear() sem notificar listeners.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/widgets/strategies/attribute_change_bus_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-002",
+        "input_invalido": "AttributeModel com name == '' passado para notifyChanged",
+        "assertion_esperada": "bus.lastChangedAttributeName permanece igual ao valor anterior e notifyCount == 0"
+      },
+      "resultado_esperado": "lastChangedAttributeName transita exatamente: null -> 'title' -> 'enabled' -> null após clear(), com 0 notificações extras durante clear()."
+    },
+    {
+      "task_id": "T2",
+      "id": "CT-002",
+      "titulo": "AttributeChangeBus.notifyChanged com nome vazio preserva lastChangedAttributeName e não notifica listeners",
+      "tipo": "UNITARIO",
+      "categoria": "teste_negativo",
+      "invariant": "Quando notifyChanged recebe um AttributeModel com name == '', lastChangedAttributeName mantém seu valor anterior e 0 listeners são notificados.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/widgets/strategies/attribute_change_bus_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "AttributeModel(type: 'String', name: '', selectedValue: VariableOption(value: 'x'))",
+        "assertion_esperada": "bus.lastChangedAttributeName == 'title' (preservado) e listenerCalls == 0"
+      },
+      "resultado_esperado": "bus.lastChangedAttributeName == 'title' e listenerCalls == 0."
+    },
+    {
+      "task_id": "T2",
+      "id": "CT-003",
+      "titulo": "AttributeVariant filtra notificações do AttributeChangeBus e não reconstrói atributos não relacionados",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "Ao notificar AttributeChangeBus para o atributo A (ou filho de um ObjectInObjectType), o AttributeVariant de A e o AttributeVariant pai de ObjectInObjectType reconstroem, enquanto o AttributeVariant do atributo B mantém buildCount == 1.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/realtime_reactivity_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Notificação no changeBus para 'attrA' enquanto 'attrB' está montado na mesma árvore",
+        "assertion_esperada": "buildCountAttrB == 1 (0 rebuilds adicionais para attrB) enquanto buildCountAttrA == 2 e buildCountParentObj == 2"
+      },
+      "resultado_esperado": "Após notificar attrA: buildCount['attrA'] == 2, buildCount['attrB'] == 1, buildCount['parentObj'] == 1. Após notificar childOfParent: buildCount['parentObj'] == 2 e buildCount['attrB'] == 1."
+    },
+    {
+      "task_id": "T2",
+      "id": "CT-004",
+      "titulo": "ItemAttributeString faz debounce de 150ms, flush imediato em submit/chip e cancela timer no dispose()",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "Digitação sequencial em ItemAttributeString dentro de 150ms gera exatamente 1 invocação de onAttributes com o texto final; submit ou tap em chip dispara imediatamente; desmontar antes de 150ms cancela o timer resultando em 0 invocações após 200ms.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/all_attributes_reactivity_test.dart",
+      "real_execution_boundary": "clock",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Desmontar ItemAttributeString 50ms após enterText('pendente') antes da conclusão do debounce de 150ms",
+        "assertion_esperada": "onAttributesCalls == 0 após pump(Duration(milliseconds: 200)) e tester.takeException() == null"
+      },
+      "resultado_esperado": "Digitação rápida emite 1 chamada com 'abc' somente após 150ms; onSubmitted e tap no chip emitem imediatamente; após dispose prematuro, 'cancelado' não aparece em recordedValues e tester.takeException() == null."
+    },
+    {
+      "task_id": "T2",
+      "id": "CT-005",
+      "titulo": "Switch e Slider com valor null ficam desabilitados sem widget Opacity ancestral e AttributesThemeWidget sem LayoutBuilder ocioso",
+      "tipo": "COMPONENTE",
+      "categoria": "estado_visual",
+      "invariant": "Quando selectedValue.value é null em atributos bool ou numéricos, Switch e Slider possuem onChanged == null e exatamente 0 ancestrais Opacity; AttributesThemeWidget renderiza seus filhos sem envolver a árvore em LayoutBuilder ocioso.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/attributes_theme_reactivity_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "AttributeModel numérico e booleano com selectedValue: VariableOption(value: null)",
+        "assertion_esperada": "slider.onChanged == null, switchWidget.onChanged == null, find.ancestor(..., matching: find.byType(Opacity)) encontra findsNothing"
+      },
+      "resultado_esperado": "tester.widget<Slider>(find.byType(Slider)).onChanged == null; Switch de valor booleano tem onChanged == null; find.ancestor(..., matching: find.byType(Opacity)) retorna findsNothing para ambos; AttributesThemeWidget não possui LayoutBuilder direto ocioso."
+    },
+    {
+      "task_id": "T3",
+      "id": "CT-001",
+      "titulo": "TrResizable.onResizeEnd dispara 1 vez ao finalizar drag e ao ajustar via teclado",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "TrResizable invoca onResizeEnd exatamente 1 vez ao encerrar um gesto de drag (horizontal ou vertical) e exatamente 1 vez após ajuste via seta do teclado no handle focado.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/ds/resizable_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-002",
+        "input_invalido": "Movimentos intermediários de drag (gesture.moveBy) sem encerrar o gesto (sem gesture.up())",
+        "assertion_esperada": "onResizeEndCount == 0 enquanto o drag não termina"
+      },
+      "resultado_esperado": "onResizeEndCount == 1 após conclusão do drag e onResizeEndCount == 2 após o ajuste por teclado."
+    },
+    {
+      "task_id": "T3",
+      "id": "CT-002",
+      "titulo": "TrResizable.onResizeEnd não dispara durante frames intermediários de dragUpdate",
+      "tipo": "COMPONENTE",
+      "categoria": "teste_negativo",
+      "invariant": "Durante múltiplos eventos consecutivos de dragUpdate antes do pointer up, TrResizable atualiza a proporção visual sem invocar onResizeEnd nenhuma vez.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/ds/resizable_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "3 chamadas seguidas de gesture.moveBy(Offset(20, 0)) sem chamar gesture.up()",
+        "assertion_esperada": "onResizeEndCount == 0 após os 3 moveBy e == 1 somente após gesture.up()"
+      },
+      "resultado_esperado": "Após os 3 frames de dragUpdate, controller.ratios[0] > 0.50 e onResizeEndCount == 0; somente após gesture.up() onResizeEndCount == 1."
+    },
+    {
+      "task_id": "T3",
+      "id": "CT-003",
+      "titulo": "DSDropdownButton e DSDropdownContainer descartam overlay/controller interno sem exceção e preservam controller externo",
+      "tipo": "COMPONENTE",
+      "categoria": "tratamento_erro",
+      "invariant": "Desmontar DSDropdownButton/DSDropdownContainer com overlay aberto ou durante animação reversa remove o OverlayEntry sem lançar exceção, descarta o controller quando criado internamente e NÃO descarta o DSDropdownController quando injetado externamente.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/ds/dropdown_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Desmontagem imediata da árvore enquanto o dropdown está aberto e enquanto a animação reverse() (200ms) ainda está em execução",
+        "assertion_esperada": "tester.takeException() == null, texto do item no overlay retorna findsNothing após desmontagem, e chamar externalController.isOpened = true após desmontagem não lança FlutterError"
+      },
+      "resultado_esperado": "Em ambos os cenários tester.takeException() == null, nenhum item do OverlayEntry permanece na árvore (findsNothing) e externalController permanece utilizável sem lançar FlutterError."
+    },
+    {
+      "task_id": "T3",
+      "id": "CT-004",
+      "titulo": "DSDropdownButton com 100 itens renderiza sem shrinkWrap: true e sem SingleChildScrollView redundante",
+      "tipo": "COMPONENTE",
+      "categoria": "fronteira",
+      "invariant": "Abrir DSDropdownButton com 100 itens e dropdownMaxHeight: 200 renderiza sem erro de layout, usando ListView com shrinkWrap == false e 0 SingleChildScrollView envolvendo o conteúdo no overlay.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/ds/dropdown_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Lista extensa de 100 itens excedendo dropdownMaxHeight (200px) dentro de Viewport 800x600",
+        "assertion_esperada": "tester.takeException() == null, listView.shrinkWrap == false e find.ancestor(of: find.byType(ListView), matching: find.byType(SingleChildScrollView)) encontra findsNothing"
+      },
+      "resultado_esperado": "tester.takeException() == null; listView.shrinkWrap == false; find.ancestor(..., matching: find.byType(SingleChildScrollView)) == findsNothing; callback onChanged recebe 'Item 50'."
+    },
+    {
+      "task_id": "T4",
+      "id": "CT-001",
+      "titulo": "Alterar atributo atualiza preview e _StoryCodeView sem reconstruir o shell DevicePreview",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "Ao editar um atributo String em Storybook, o texto renderizado por buildComponentWidget e o snippet em _StoryCodeView refletem o novo valor enquanto o shell DevicePreview mantém exatamente a mesma instância de widget na árvore (0 rebuilds adicionais).",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/realtime_reactivity_test.dart",
+      "real_execution_boundary": "db",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-003",
+        "input_invalido": "Re-selecionar o mesmo construtor já ativo sem alteração de estado",
+        "assertion_esperada": "Contagem de notificações em controller igual a 0 e contagem de rebuilds do preview igual a 0"
+      },
+      "resultado_esperado": "find.text('title=Atualizado') encontra 1 widget no preview, _StoryCodeView contém \"title: 'Atualizado',\", contador de builds de buildComponentWidget incrementou em >= 1 e identical(devicePreviewAntes, devicePreviewDepois) == true."
+    },
+    {
+      "task_id": "T4",
+      "id": "CT-002",
+      "titulo": "Selecionar construtor diferente dispara exatamente 1 notificação efetiva em StoryBookComponentController",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "Ao tocar em um chip de construtor diferente do atualmente selecionado em Builders dentro de Storybook, StoryBookComponentController dispara exatamente 1 notificação para seus listeners e atualiza selectedConstructor para o novo nome.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/realtime_reactivity_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-003",
+        "input_invalido": "Tocar novamente no chip do construtor já selecionado ('outlined') ou atribuir o mesmo valor em controller.selectedConstructor",
+        "assertion_esperada": "Contador de chamadas ao listener de StoryBookComponentController igual a 0"
+      },
+      "resultado_esperado": "notifications == 1 e state.controller.selectedConstructor == 'outlined'."
+    },
+    {
+      "task_id": "T4",
+      "id": "CT-003",
+      "titulo": "Selecionar o mesmo construtor já ativo dispara 0 notificações no controller",
+      "tipo": "INTEGRACAO",
+      "categoria": "teste_negativo",
+      "invariant": "Atribuir a StoryBookComponentController.selectedConstructor o mesmo valor já ativo (tanto diretamente no setter quanto por tap repetido no chip selecionado em Builders) dispara exatamente 0 notificações.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/realtime_reactivity_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Atribuição redundante de selectedConstructor='outlined' e tap repetido no chip ValueKey('ctor-outlined') já ativo",
+        "assertion_esperada": "notifications == 0 tanto após atribuição direta quanto após tap repetido no chip"
+      },
+      "resultado_esperado": "notifications == 0 após o setter redundante e notifications == 0 após o tap repetido no chip já selecionado."
+    },
+    {
+      "task_id": "T4",
+      "id": "CT-004",
+      "titulo": "Desmontar Storybook descarta internalController owned sem lançar erro e invalida uso pós-dispose",
+      "tipo": "INTEGRACAO",
+      "categoria": "integridade_dados",
+      "invariant": "Ao remover da árvore um Storybook que instanciou internalController internamente, dispose() executa sem lançar exceção e o controller descartado lança FlutterError em chamadas subsequentes de addListener.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/realtime_reactivity_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Chamar controller.addListener(() {}) após o widget Storybook ter sido desmontado da árvore",
+        "assertion_esperada": "tester.takeException() == null no desmontamento e expect(() => capturedController.addListener(() {}), throwsFlutterError)"
+      },
+      "resultado_esperado": "tester.takeException() == null durante o desmontamento e capturedController.addListener(() {}) lança FlutterError contendo 'used after being disposed'."
+    },
+    {
+      "task_id": "T4",
+      "id": "CT-005",
+      "titulo": "ContentWidget renderiza lista extensa sem overflow dentro de CustomScrollView e em modo standalone",
+      "tipo": "COMPONENTE",
+      "categoria": "fronteira",
+      "invariant": "Renderizar ContentWidget com 20 atributos em viewport restrito (400x300) tanto dentro de CustomScrollView (SliverToBoxAdapter) quanto standalone em Scaffold(body: ContentWidget(...)) conclui sem FlutterError de RenderFlex overflow ou unbounded height.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/widgets/content_widget_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Viewport com altura reduzida de 300px recebendo 20 AttributeModel simultâneos dentro de CustomScrollView e em modo standalone",
+        "assertion_esperada": "tester.takeException() == null em ambos os modos de montagem, find.text('Test Title') encontra 1 widget e find.text('attr_0') encontra 1 widget"
+      },
+      "resultado_esperado": "tester.takeException() == null nos 2 modos, find.text('Test Title') == findsOneWidget e find.text('attr_0') == findsOneWidget."
+    },
+    {
+      "task_id": "T5",
+      "id": "CT-001",
+      "titulo": "ThemeBackgroundExtension.asThemeData() e ThemeToolbarExtension.asThemeData() retornam instâncias cacheadas idênticas por variante",
+      "tipo": "UNITARIO",
+      "categoria": "integridade_dados",
+      "invariant": "Chamadas repetidas de asThemeData() para o mesmo valor de DevicePreviewBackgroundThemeData ou DevicePreviewToolBarThemeData retornam exatamente a mesma referência em memória (identical == true), enquanto dark e light retornam referências distintas com Brightness correspondente.",
+      "owning_layer": "unit",
+      "existing_suite": "test/src/device_preview/theme_cache_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Comparação entre variantes opostas (dark vs light) para garantir ausência de colisão de cache",
+        "assertion_esperada": "identical(darkTheme, lightTheme) == false, darkTheme.brightness == Brightness.dark e lightTheme.brightness == Brightness.light"
+      },
+      "resultado_esperado": "identical(first, second) == true para todos os 4 valores de enum; identical(bgDark, bgLight) == false; identical(tbDark, tbLight) == false."
+    },
+    {
+      "task_id": "T5",
+      "id": "CT-002",
+      "titulo": "Arrastar divisória em DevicePreview não dispara notifyListeners durante drag e persiste ratio ao soltar",
+      "tipo": "INTEGRACAO",
+      "categoria": "interacao_usuario",
+      "invariant": "Durante toda a sequência de moveBy ao arrastar o handle de TrResizable em DevicePreview, DevicePreviewStore emite exatamente 0 notificações aos seus listeners; ao finalizar o gesto (gesture.up) e transcorrer o debounce de 500ms, o novo leftPanelRatio é atualizado na store e persistido em DevicePreviewStorage.preferences().",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/resizable_panels_test.dart",
+      "real_execution_boundary": "db",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-003",
+        "input_invalido": "Arraste além do limite mínimo (leftPanelMinWidth) ou com deslocamento 0px",
+        "assertion_esperada": "Largura do painel esquerdo >= leftPanelMinWidth, notificationsDuranteDrag == 0 e leftPanelRatio estritamente dentro de (0.0, 1.0)"
+      },
+      "resultado_esperado": "notificationsDuranteDrag == 0, larguraFinal > larguraInicial, store.data.leftPanelRatio != null e valor carregado via storage.load() possui leftPanelRatio igual a store.data.leftPanelRatio (tolerância 1e-6)."
+    },
+    {
+      "task_id": "T5",
+      "id": "CT-003",
+      "titulo": "Arraste além do limite mínimo ou com delta zero respeita clamp sem notificar durante drag nem persistir ratio inválido",
+      "tipo": "INTEGRACAO",
+      "categoria": "fronteira",
+      "invariant": "Arrastar o handle esquerdo em -2000px (além do limite mínimo) ou 0px mantém 0 notificações em DevicePreviewStore durante o drag, respeita largura >= leftPanelMinWidth e impede persistência de ratio <= 0.0 ou >= 1.0.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/resizable_panels_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Deslocamento extremo negativo (-2000px) tentando colapsar o painel abaixo de leftPanelMinWidth",
+        "assertion_esperada": "notificationsDuranteDrag == 0, larguraFinal >= config.leftPanelMinWidth e leftPanelRatio > 0.0 && leftPanelRatio < 1.0"
+      },
+      "resultado_esperado": "notificationsDuranteDrag == 0, largura >= 220.0 e store.data.leftPanelRatio! > 0.0 && store.data.leftPanelRatio! < 1.0."
+    },
+    {
+      "task_id": "T5",
+      "id": "CT-004",
+      "titulo": "DevicePreviewLargeLayout não duplica Navigator e modo desktop não monta Navigator de popover",
+      "tipo": "COMPONENTE",
+      "categoria": "integridade_dados",
+      "invariant": "No layout desktop (1280x800), cada DevicePreviewLargeLayout possui exatamente 1 Navigator descendente (proveniente de ToolPanel, sem duplicação) e o popover Navigator exclusivo de modo pequeno não é montado na árvore; em viewport pequeno (500x800), o popover Navigator passa a ser montado.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/resizable_panels_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Viewport desktop 1280x800 (isSmall == false) não deve conter o Scaffold/Navigator de popover nem Navigator duplicado dentro de DevicePreviewLargeLayout",
+        "assertion_esperada": "find.descendant(of: find.byKey(const Key('Large-toolsPanelLeft')), matching: find.byType(Navigator)) == findsOneWidget e find.byType(DevicePreviewSmallLayout) == findsNothing em 1280x800"
+      },
+      "resultado_esperado": "Em 1280x800: exatamente 1 Navigator dentro de Large-toolsPanelLeft e Large-toolsPanelRight, sem popover Navigator; em 500x800: DevicePreviewSmallLayout e popover Navigator presentes."
+    },
+    {
+      "task_id": "T5",
+      "id": "CT-005",
+      "titulo": "DevicePreview.showToolbar e hideToolbar funcionam em onPressed sem ProviderException e falham explicitamente sem ancestral DevicePreview",
+      "tipo": "COMPONENTE",
+      "categoria": "tratamento_erro",
+      "invariant": "Chamar DevicePreview.hideToolbar(context) e DevicePreview.showToolbar(context) dentro de um callback onPressed (fora de build) alterna store.data.isToolbarVisibleRight entre false e true com tester.takeException() == null; chamar sem ancestral DevicePreview lança ProviderNotFoundException.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/resizable_panels_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Invocar DevicePreview.showToolbar(context) a partir de um BuildContext sem ancestral DevicePreviewStore",
+        "assertion_esperada": "Lança ProviderNotFoundException<DevicePreviewStore>"
+      },
+      "resultado_esperado": "Após 'Hide': tester.takeException() == null e isToolbarVisibleRight == false; após 'Show': tester.takeException() == null e isToolbarVisibleRight == true; sem ancestral DevicePreview: lança ProviderNotFoundException<DevicePreviewStore>."
+    },
+    {
+      "task_id": "T6",
+      "id": "CT-001",
+      "titulo": "LocalePicker renderiza via ListView.builder virtualizado e filtra/seleciona locale ignorando caixa e espaços",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "Ao montar LocalePicker com a lista padrão (~560 locales) em viewport 400x600, a ListView utiliza SliverChildBuilderDelegate construindo estritamente menos de 50 ListTiles simultaneamente; digitar '  pt_BR  ' filtra para o locale pt_BR e tocá-lo atualiza store.data.locale == 'pt_BR'.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/tool_panel_pickers_test.dart",
+      "real_execution_boundary": "db",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-002",
+        "input_invalido": "Termo de busca inexistente 'zzz_locale_inexistente_999'",
+        "assertion_esperada": "find.byType(ListTile) encontra 0 widgets, tester.takeException() == null e store.data.locale permanece igual ao inicial"
+      },
+      "resultado_esperado": "listView.childrenDelegate is SliverChildBuilderDelegate == true, contagem inicial de ListTile > 0 e < 50, após busca find.text('pt_BR') == findsOneWidget e após tap store.data.locale == 'pt_BR'."
+    },
+    {
+      "task_id": "T6",
+      "id": "CT-002",
+      "titulo": "LocalePicker com termo de busca sem correspondência renderiza 0 itens sem exceção",
+      "tipo": "COMPONENTE",
+      "categoria": "teste_negativo",
+      "invariant": "Ao digitar um termo que não corresponde a nenhum nome ou código de locale em LocalePicker, a lista renderiza exatamente 0 widgets ListTile, tester.takeException() == null e store.data.locale permanece inalterado.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/tool_panel_pickers_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "String 'zzz_locale_inexistente_999' no campo de busca",
+        "assertion_esperada": "find.byType(ListTile) == findsNothing, tester.takeException() == null e store.data.locale == initialLocale"
+      },
+      "resultado_esperado": "find.byType(ListTile) == findsNothing, tester.takeException() == null e store.data.locale == initialLocale."
+    },
+    {
+      "task_id": "T6",
+      "id": "CT-003",
+      "titulo": "_PlatformModelPicker renderiza via ListView.builder e não reconstrói quando estado não relacionado da store muda",
+      "tipo": "COMPONENTE",
+      "categoria": "integridade_dados",
+      "invariant": "Ao montar DeviceModelPicker, a aba de plataforma usa ListView com SliverChildBuilderDelegate e, quando um campo não relacionado da DevicePreviewStore muda (ex.: store.toggleDarkMode()), a instância de ListView de _PlatformModelPicker não é reconstruída (identical == true).",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/tool_panel_pickers_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Mutação de estado não relacionado na store (store.toggleDarkMode()) não deve acionar rebuild de _PlatformModelPicker",
+        "assertion_esperada": "identical(listViewBefore, listViewAfter) == true e listViewAfter.childrenDelegate is SliverChildBuilderDelegate"
+      },
+      "resultado_esperado": "listViewBefore.childrenDelegate is SliverChildBuilderDelegate == true e identical(listViewBefore, listViewAfter) == true."
+    },
+    {
+      "task_id": "T6",
+      "id": "CT-004",
+      "titulo": "SystemSection exibe locale ativo corretamente sem seletores em loop e aplica fallback para locale desconhecido",
+      "tipo": "COMPONENTE",
+      "categoria": "integridade_dados",
+      "invariant": "SystemSection renderiza no subtítulo do ListTile(Key('locale')) o nome exato correspondente a store.data.locale, atualiza quando store.data.locale muda e faz fallback determinístico para store.locales.first.name quando store.data.locale não existe na lista.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/tool_panel_pickers_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "store.data.locale definido como código inexistente 'xx_INVALID'",
+        "assertion_esperada": "Subtítulo do ListTile(Key('locale')) exibe store.locales.first.name e tester.takeException() == null"
+      },
+      "resultado_esperado": "Para 'pt_BR': subtítulo exibe expectedPtBrName; para 'xx_INVALID': exibe store.locales.first.name e tester.takeException() == null."
+    },
+    {
+      "task_id": "T6",
+      "id": "CT-005",
+      "titulo": "Diálogo de ajuste de tamanho em custom_device.dart valida range, aplica valor válido e descarta TextEditingController ao fechar",
+      "tipo": "COMPONENTE",
+      "categoria": "teste_negativo",
+      "invariant": "Ao abrir o diálogo 'Change Width' na aba Custom de DeviceModelPicker, entradas não numéricas exibem 'Please input only numbers', valores fora de 128..2688 exibem 'Invalid range. (128.0 ~ 2688.0)' mantendo o diálogo aberto, um valor válido ('800') atualiza store.data.customDevice.screenSize.width == 800.0 e fechar o diálogo descarta o TextEditingController sem lançar exceção.",
+      "owning_layer": "service-integration",
+      "existing_suite": "test/src/device_preview/tool_panel_pickers_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Inputs 'abc' (não numérico) e '50' (abaixo do mínimo 128.0) no TextFormField do diálogo",
+        "assertion_esperada": "find.text('Please input only numbers') == findsOneWidget para 'abc', find.text('Invalid range. (128.0 ~ 2688.0)') == findsOneWidget para '50' e diálogo permanece aberto"
+      },
+      "resultado_esperado": "Mensagens exatas de validação exibidas para 'abc' e '50'; após '800' + 'Confirm': AlertDialog fecha e width == 800.0; após fechar, TextEditingController descartado (throwsFlutterError em addListener)."
+    }
+  ]
+}
