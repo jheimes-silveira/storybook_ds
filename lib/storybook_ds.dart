@@ -9,6 +9,7 @@ export 'src/models/storybook_panels_config.dart';
 export 'src/models/theme_settings.dart';
 export 'src/theme/storybook_theme.dart';
 export 'src/theme/storybook_theme_scope.dart';
+export 'src/theme/storybook_tool_panel_theme.dart';
 export 'src/theme/storybook_toolbar_colors.dart';
 export 'src/utils/attribute_factories.dart';
 export 'src/utils/attribute_value.dart';

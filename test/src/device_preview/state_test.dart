@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:device_frame/device_frame.dart';
 import 'package:storybook_ds/src/device_preview/state/state.dart';
 import 'package:storybook_ds/src/device_preview/state/custom_device.dart';
+import 'package:storybook_ds/src/device_preview/views/theme.dart';
 
 void main() {
   group('DevicePreviewState', () {
@@ -408,7 +409,7 @@ void main() {
       const settings = DevicePreviewSettingsData();
 
       expect(settings.toolbarPosition, DevicePreviewToolBarPositionData.bottom);
-      expect(settings.toolbarTheme, DevicePreviewToolBarThemeData.dark);
+      expect(settings.toolbarTheme, DevicePreviewToolBarThemeData.light);
       expect(settings.backgroundTheme, DevicePreviewBackgroundThemeData.light);
     });
 
@@ -451,6 +452,77 @@ void main() {
       expect(settings.toolbarPosition, DevicePreviewToolBarPositionData.right);
       expect(settings.toolbarTheme, DevicePreviewToolBarThemeData.light);
       expect(settings.backgroundTheme, DevicePreviewBackgroundThemeData.dark);
+    });
+  });
+
+  group('DevicePreviewSettingsData - T2 default light', () {
+    test('CT-001: default do toolbarTheme e light', () {
+      expect(const DevicePreviewSettingsData().toolbarTheme,
+          DevicePreviewToolBarThemeData.light);
+
+      expect(
+          DevicePreviewSettingsData.fromJson({}).toolbarTheme,
+          DevicePreviewToolBarThemeData.light);
+
+      expect(
+          DevicePreviewSettingsData.fromJson(
+              {'toolbarTheme': 'desconhecido'})
+              .toolbarTheme,
+          DevicePreviewToolBarThemeData.light);
+    });
+
+    test('CT-002: escolha explicita no fromJson e preservada', () {
+      expect(
+          DevicePreviewSettingsData.fromJson({'toolbarTheme': 'dark'})
+              .toolbarTheme,
+          DevicePreviewToolBarThemeData.dark);
+
+      expect(
+          DevicePreviewSettingsData.fromJson({'toolbarTheme': 'light'})
+              .toolbarTheme,
+          DevicePreviewToolBarThemeData.light);
+    });
+
+    test('CT-003: toJson serializa default light e round-trip', () {
+      const settings = DevicePreviewSettingsData();
+      final json = settings.toJson();
+
+      expect(json['toolbarTheme'], 'light');
+
+      expect(
+          DevicePreviewSettingsData.fromJson(json).toolbarTheme,
+          DevicePreviewToolBarThemeData.light);
+
+      expect(settings.copyWith().toolbarTheme,
+          DevicePreviewToolBarThemeData.light);
+    });
+
+    test('CT-004: copyWith permite override explicito para dark', () {
+      const settings = DevicePreviewSettingsData();
+      final updated =
+          settings.copyWith(toolbarTheme: DevicePreviewToolBarThemeData.dark);
+
+      expect(updated.toolbarTheme, DevicePreviewToolBarThemeData.dark);
+      expect(updated.toolbarPosition,
+          DevicePreviewToolBarPositionData.bottom);
+      expect(updated.backgroundTheme,
+          DevicePreviewBackgroundThemeData.light);
+    });
+  });
+
+  group('DevicePreviewToolBarThemeData - asThemeData', () {
+    test('CT-005: branch light produz ThemeData claro', () {
+      final theme = DevicePreviewToolBarThemeData.light.asThemeData();
+
+      expect(theme.brightness, Brightness.light);
+      expect(theme.appBarTheme.backgroundColor,
+          isNot(const Color(0xFF303030)));
+    });
+
+    test('CT-006: branch dark preserva brightness dark', () {
+      final theme = DevicePreviewToolBarThemeData.dark.asThemeData();
+
+      expect(theme.brightness, Brightness.dark);
     });
   });
 

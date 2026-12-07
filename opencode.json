@@ -1,7 +1,9 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "skills": {
-    "paths": [".agents/plugins/agent-spec/skills"]
+    "paths": [
+      ".agents/plugins/agent-spec/skills"
+    ]
   },
   "instructions": [
     ".agents/plugins/agent-spec/rules/agent-spec-shared.md",

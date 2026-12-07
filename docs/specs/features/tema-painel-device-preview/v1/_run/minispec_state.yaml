@@ -2,7 +2,7 @@ feature: "tema-painel-device-preview"
 variant: mobile
 source: "recommended"
 source_note: ""
-current_step: scope
+current_step: execution
 steps:
   intent:
     status: completed
@@ -18,6 +18,9 @@ steps:
   validation:
     status: pending
   task_plan:
-    status: pending
+    status: completed
+    summary: "5 tasks em 4 fases: T1 (model StorybookToolPanelTheme + scope + export) ∥ T2 (default claro + fix branch light) → T3 (aplicar tema nos dois painéis + fiação Storybook<T>) → T4 (seletor Model recolhível inline) → T5 (documentar toolPanelTheme em README.md + README_pt_BR.md e sincronizar). 38 casos de teste (T1:18, T2:6, T3:10, T4:4; T5 docs sem testes)."
   execution:
-    status: pending
+    status: in_progress
+    tasks_completed: 0
+    tasks_total: 5

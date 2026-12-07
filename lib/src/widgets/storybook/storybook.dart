@@ -9,6 +9,8 @@ import 'package:storybook_ds/src/models/multiple_theme_settings.dart';
 import 'package:storybook_ds/src/models/storybook_panels_config.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_theme_scope.dart';
+import 'package:storybook_ds/src/theme/storybook_tool_panel_theme.dart';
+import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';
 import 'package:storybook_ds/src/utils/typedef_storybook.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_change_bus.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_registry.dart';
@@ -64,6 +66,12 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
   /// Configuração dos painéis redimensionáveis do device preview.
   /// Se null, usa o padrão de [StorybookPanelsConfig] (`fullScreen: true`).
   StorybookPanelsConfig? get panelsConfig => null;
+
+  /// Tema dos painéis laterais (atributos e configurações).
+  ///
+  /// Se null, usa [StorybookToolPanelTheme.defaults].
+  /// Sobrescreva para customizar fundo, cores, título, borda e divisórias.
+  StorybookToolPanelTheme? get toolPanelTheme => null;
 
   /// Flag de inicialização: registra as estratégias padrão do
   /// [AttributeEditorRegistry] apenas uma vez por processo.
@@ -144,6 +152,7 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
                       extraAttributesConfigCustom: extraAttributesConfigCustom,
                       changeBus: _changeBus,
                       panelsConfig: panelsConfig,
+                      toolPanelTheme: toolPanelTheme,
                     ),
                     _StoryCodeView(
                       attributes: properties.attributes,
@@ -228,6 +237,7 @@ class _StoryPreview extends StatelessWidget {
     required this.extraAttributesConfigCustom,
     required this.changeBus,
     required this.panelsConfig,
+    required this.toolPanelTheme,
   });
 
   final double height;
@@ -241,58 +251,70 @@ class _StoryPreview extends StatelessWidget {
   final String title;
   final String nameObjectInDisplay;
   final void Function(String) onSelectedConstructor;
-  final String Function(List<AttributeModel>, {required String selectedConstructor, String? newNameClass, int level}) updatePreviewCode;
+  final String Function(List<AttributeModel>,
+      {required String selectedConstructor,
+      String? newNameClass,
+      int level}) updatePreviewCode;
   final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
   final AttributeChangeBus changeBus;
   final StorybookPanelsConfig? panelsConfig;
+  final StorybookToolPanelTheme? toolPanelTheme;
 
   @override
   Widget build(BuildContext context) {
+    final effectiveToolPanelTheme =
+        toolPanelTheme ?? StorybookToolPanelTheme.defaults;
     return SizedBox(
       height: height,
       child: Center(
         child: SizedBox(
           height: height,
-          child: DevicePreview(
-            enabled: true,
-            isToolbarVisible: true,
-            panelsConfig: panelsConfig,
-            toolsPanelRight: ToolsPanelModel(
-              tools: const [
-                DeviceSection(),
-                AccessibilitySection(),
-                SettingsSection(),
-              ],
-            ),
-            toolsPanelLeft: ToolsPanelModel(
-              tools: [
-                ToolPanelSection(
-                  title: '',
-                  children: [
-                    ContentWidget(
-                      multipleThemeSettings: multipleThemeSettings,
-                      onUpdateTheme: onUpdateTheme,
-                      attributes: attributes,
-                      onAttributes: (attrs, attr) => onUpdateAttributes(attrs),
-                      description: description,
-                      title: title,
-                      constructor: selectedConstructor,
-                      nameObjectInDisplay: nameObjectInDisplay,
-                      onSelectedConstructor: onSelectedConstructor,
-                      updatePreviewCode: (att) => updatePreviewCode(att, selectedConstructor: selectedConstructor),
-                      extraAttributesConfigCustom: extraAttributesConfigCustom,
-                      changeBus: changeBus,
-                    ),
-                  ],
-                ),
-              ],
-              panelWidth: 400,
-            ),
-            builder: (context2) => MaterialApp(
-              builder: DevicePreview.appBuilder,
-              theme: Theme.of(context),
-              debugShowCheckedModeBanner: false,
-              home: buildComponentWidget(context2),
+          child: StorybookToolPanelThemeScope(
+            theme: effectiveToolPanelTheme,
+            child: DevicePreview(
+              enabled: true,
+              isToolbarVisible: true,
+              panelsConfig: panelsConfig,
+              toolsPanelRight: ToolsPanelModel(
+                tools: const [
+                  DeviceSection(),
+                  AccessibilitySection(),
+                  SettingsSection(),
+                ],
+              ),
+              toolsPanelLeft: ToolsPanelModel(
+                tools: [
+                  ToolPanelSection(
+                    title: '',
+                    children: [
+                      ContentWidget(
+                        multipleThemeSettings: multipleThemeSettings,
+                        onUpdateTheme: onUpdateTheme,
+                        attributes: attributes,
+                        onAttributes: (attrs, attr) =>
+                            onUpdateAttributes(attrs),
+                        description: description,
+                        title: title,
+                        constructor: selectedConstructor,
+                        nameObjectInDisplay: nameObjectInDisplay,
+                        onSelectedConstructor: onSelectedConstructor,
+                        updatePreviewCode: (att) => updatePreviewCode(att,
+                            selectedConstructor: selectedConstructor),
+                        extraAttributesConfigCustom:
+                            extraAttributesConfigCustom,
+                        changeBus: changeBus,
+                      ),
+                    ],
+                  ),
+                ],
+                panelWidth: 400,
+              ),
+              builder: (context2) => MaterialApp(
+                builder: DevicePreview.appBuilder,
+                theme: Theme.of(context),
+                debugShowCheckedModeBanner: false,
+                home: buildComponentWidget(context2),
+              ),
             ),
           ),
         ),
@@ -313,7 +335,10 @@ class _StoryCodeView extends StatelessWidget {
   final List<AttributeModel> attributes;
   final String selectedConstructor;
   final String nameObjectInDisplay;
-  final String Function(List<AttributeModel>, {required String selectedConstructor, String? newNameClass, int level}) updatePreviewCode;
+  final String Function(List<AttributeModel>,
+      {required String selectedConstructor,
+      String? newNameClass,
+      int level}) updatePreviewCode;
 
   String _generateCode() {
     return updatePreviewCode(

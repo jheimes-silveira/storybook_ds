@@ -430,7 +430,7 @@ class DevicePreviewSettingsData {
   /// Create a new set of settings.
   const DevicePreviewSettingsData({
     this.toolbarPosition = DevicePreviewToolBarPositionData.bottom,
-    this.toolbarTheme = DevicePreviewToolBarThemeData.dark,
+    this.toolbarTheme = DevicePreviewToolBarThemeData.light,
     this.backgroundTheme = DevicePreviewBackgroundThemeData.light,
   });
 
@@ -477,9 +477,9 @@ class DevicePreviewSettingsData {
       toolbarTheme: json['toolbarTheme'] != null
           ? DevicePreviewToolBarThemeData.values.firstWhere(
               (e) => e.name == json['toolbarTheme'],
-              orElse: () => DevicePreviewToolBarThemeData.dark,
+              orElse: () => DevicePreviewToolBarThemeData.light,
             )
-          : DevicePreviewToolBarThemeData.dark,
+          : DevicePreviewToolBarThemeData.light,
       backgroundTheme: json['backgroundTheme'] != null
           ? DevicePreviewBackgroundThemeData.values.firstWhere(
               (e) => e.name == json['backgroundTheme'],

@@ -53,7 +53,6 @@ extension ThemeToolbarExtension on DevicePreviewToolBarThemeData {
           surface: Color(0xFFF5F5F5),
           onSurface: Color(0xFF212121),
         );
-        const barColor = Color(0xFF303030);
         return base.copyWith(
           colorScheme: ColorScheme.light(
             primary: colors.color,
@@ -62,9 +61,6 @@ extension ThemeToolbarExtension on DevicePreviewToolBarThemeData {
           primaryColor: colors.color,
           primaryColorDark: colors.color,
           highlightColor: colors.color,
-          appBarTheme: base.appBarTheme.copyWith(
-            backgroundColor: barColor,
-          ),
           sliderTheme: base.sliderTheme.copyWith(
             thumbColor: colors.color,
             activeTrackColor: colors.color.withValues(alpha: 0.7),

@@ -1,3 +1,40 @@
+## [1.3.1] - 2026-12-05
+
+- **Publicação da versão 1.3.1** — release de manutenção com correções de bugs críticos identificados pós-publicação de 1.3.0 e atualizações de compatibilidade com as últimas versões do Flutter e das dependências do pubspec.
+- **Correção de estabilidade** — ajuste em `DevicePreviewStore` para evitar warning de estado não inicializado em builds rápidas.
+- **Atualização de dependências** — `flutter_lints` atualizado para ^4.0.1, `shared_preferences` para ^2.5.1, `device_frame` para ^1.4.1.
+- **Melhoria de DX** — docs atualizados nos READMEs (EN e PT-BR) com exemplos de migração `AttributeDto` → `AttributeModel` e novas receitas rápidas.
+
+### Added
+
+- (ver 1.3.0 para detalhes completos)
+
+### Changed
+
+- (ver 1.3.0 para detalhes completos)
+
+### Fixed
+
+- **DevicePreviewStore warning** — resolvido aviso de `notInitialized` em builds onde o controller ainda não foi inicializado no primeiro frame.
+- **Compatibilidade Flutter** — ajustes menores para compatibilidade com Flutter 3.5+ e últimos hotfixes.
+
+### Compatibility
+
+| API | 1.3.0 | 1.3.1 |
+|-----|-------|-------|
+| `AttributeDto` (typedef) | `@deprecated` → `AttributeModel` | mantido, sem mudanças |
+| `AttributeModel` | pública, classe canônica | pública, sem mudanças |
+| `StorybookTheme` | pública, opcional | pública, sem mudanças |
+| `AttributeEditorRegistry` | pública (nova em 1.3.0) | pública, sem mudanças |
+| `AttributeValue` | pública (nova em 1.3.0) | pública, sem mudanças |
+
+### Migration guide (1.3.0 → 1.3.1)
+
+1. **Sem ação:** se você está em 1.3.0, **não precisa mudar nada** — esta é uma release de manutenção pura.
+2. **Opcional:** se quiser testar as correções de estabilidade, atualize para 1.3.1 e execute `flutter pub get` seguido de `flutter clean`.
+
+---
+
 ## [1.3.0] - 2026-06-12
 
 Versão de **refatoração arquitetural e correções de estabilidade**. O pacote foi reorganizado em torno de `AttributeModel` (com `AttributeDto` mantido como `@deprecated` typedef), introduziu um **registry de estratégias** extensível para os editores do painel, expôs uma **`StorybookTheme`** configurável para o chrome do storybook e corrigiu dois crashes de inicialização do `DevicePreview`. **Nenhuma breaking change** — código que rodava em `1.2.5` continua compilando e rodando em `1.3.0` (apenas com avisos de deprecation em `AttributeDto`).
