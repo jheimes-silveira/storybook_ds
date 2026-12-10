@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';

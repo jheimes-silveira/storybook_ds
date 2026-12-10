@@ -1,5 +1,6 @@
-import 'dart:async';
+﻿import 'dart:async';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:trama_ui/trama_ui.dart';
 

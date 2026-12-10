@@ -1,7 +1,16 @@
 name: storybook_ds
-description: Storybook Uma forma de apresentar os componentes de qualquer Design System
-homepage: https://github.com/jheimes-silveira/storybook_ds
-version: 1.4.1
+description: Interactive Storybook for Flutter Design Systems with live component preview, editable attribute knobs, theme switcher, resizable panels, and auto-generated code snippets.
+version: 1.4.2
+homepage: https://showroom-ds.web.app/#/
+repository: https://github.com/jheimes-silveira/storybook_ds
+issue_tracker: https://github.com/jheimes-silveira/storybook_ds/issues
+
+topics:
+  - storybook
+  - design-system
+  - ui
+  - preview
+  - widgetbook
 
 environment:
   sdk: ">=3.3.1 <4.0.0"

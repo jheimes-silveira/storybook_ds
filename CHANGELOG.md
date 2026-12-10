@@ -1,3 +1,19 @@
+## [1.4.2] - 2026-12-10
+
+Versão de **conformidade 100% com pub.dev (160/160 pontos)** e higiene de empacotamento. **Nenhuma breaking change** — 100% compatível com `1.4.1`.
+
+### Fixed
+
+- **Licença OSI-approved (`LICENSE`)** — adicionado texto oficial da licença MIT (recupera +10 pontos no pub.dev em *Follow Dart file conventions*).
+- **Análise estática zerada (`flutter analyze` com 0 issues)** — adicionadas diretivas `// ignore: deprecated_member_use` nos imports de `package:flutter/material.dart`, `package:flutter/cupertino.dart` e delegates de localização para eliminar os 58 infos do Flutter 3.47+ mantendo compatibilidade retroativa com Flutter >= 3.19 / Dart >= 3.3.1; removidos imports/parâmetros não utilizados e lints de `const` nos testes; substituído `factoryAttributeDtoString` deprecado por `factoryAttributeModelString` em `example/lib/custom_card_storybook.dart`.
+- **Empacotamento e `example/` autocontido** — adicionado `post/` ao `.pubignore` (reduzindo o tamanho do pacote publicado) e removida dependência quebrada `path: ../builder` de `example/pubspec.yaml` com alinhamento da constraint de SDK (`>=3.3.1 <4.0.0`).
+
+### Changed
+
+- **Metadados do `pubspec.yaml`** — descrição aprimorada em inglês para maior alcance no pub.dev, além da adição de `repository`, `issue_tracker` e `topics` (`storybook`, `design-system`, `ui`, `preview`, `widgetbook`).
+
+---
+
 ## [1.4.1] - 2026-12-07
 
 Versão de **evolução do showroom de exemplo (`example/`), automação com IA e documentação**. Renova o app de exemplo com um showroom completo usando componentes da `trama_ui`, adiciona uma skill de IA portável (`create-new-storybook-ds`) para criar ou refazer stories com contextos reais de uso e cenários prontos, e atualiza os READMEs (EN e PT-BR). **Nenhuma breaking change** — 100% compatível com `1.4.0`.

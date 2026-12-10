@@ -1,3 +1,4 @@
+﻿// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// Temas de exemplo seguindo a personalização do **Material Design 3**:

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_strategy.dart';
@@ -88,14 +89,13 @@ void main() {
 class _TestStrategyImpl implements AttributeEditorStrategy {
   const _TestStrategyImpl({
     this.id = 'test',
-    this.priority = 0,
   });
 
   @override
   final String id;
 
   @override
-  final int priority;
+  int get priority => 0;
 
   @override
   bool handles(AttributeModel attribute) => true;

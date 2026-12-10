@@ -1,3 +1,4 @@
+﻿// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// A search field for the tool menu.

@@ -9,8 +9,9 @@ opencode.json
 firebase.json
 .firebaserc
 
-# Internal specs, ADRs, and architecture docs
+# Internal specs, ADRs, architecture docs, and marketing assets
 docs/
+post/
 
 # Companion code-generator package (published/consumed separately via path)
 builder/

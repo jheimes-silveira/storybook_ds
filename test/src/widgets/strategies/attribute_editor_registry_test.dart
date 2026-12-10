@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_registry.dart';
@@ -66,7 +67,7 @@ void main() {
               builder: (ctx) {
                 return fallback.build(EditorContext(
                   attribute: attribute,
-                  attributes: [],
+                  attributes: const [],
                   onChanged: null,
                   widgetKey: const Key('test'),
                   buildContext: ctx,
@@ -159,7 +160,7 @@ void main() {
               final attribute = AttributeModel(type: 'String', name: 'test');
               final editorContext = EditorContext(
                 attribute: attribute,
-                attributes: [],
+                attributes: const [],
                 onChanged: null,
                 widgetKey: const Key('test'),
                 buildContext: buildCtx,

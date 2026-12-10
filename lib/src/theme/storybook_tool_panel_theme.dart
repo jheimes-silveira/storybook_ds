@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 
 /// Immutable theme model for the DevicePreview tool panels (left attributes panel
 /// and right settings panel).

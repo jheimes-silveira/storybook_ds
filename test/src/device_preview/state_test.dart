@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:device_frame/device_frame.dart';
@@ -26,10 +27,10 @@ void main() {
     });
 
     test('initialized state is created correctly', () {
-      final state = DevicePreviewState.initialized(
+      const state = DevicePreviewState.initialized(
         devices: [],
         locales: [],
-        data: const DevicePreviewData(),
+        data: DevicePreviewData(),
       );
 
       expect(state.isNotInitialized, false);
@@ -61,10 +62,10 @@ void main() {
       });
 
       test('calls initialized handler for initialized state', () {
-        final state = DevicePreviewState.initialized(
+        const state = DevicePreviewState.initialized(
           devices: [],
           locales: [],
-          data: const DevicePreviewData(),
+          data: DevicePreviewData(),
         );
 
         final result = state.maybeWhen(
@@ -110,10 +111,10 @@ void main() {
       });
 
       test('calls initialized handler for initialized state', () {
-        final state = DevicePreviewState.initialized(
+        const state = DevicePreviewState.initialized(
           devices: [],
           locales: [],
-          data: const DevicePreviewData(),
+          data: DevicePreviewData(),
         );
 
         final result = state.maybeMap(
@@ -336,7 +337,7 @@ void main() {
       expect(data.type, DeviceType.phone);
       expect(data.platform, TargetPlatform.android);
       expect(data.name, 'Custom Phone');
-      expect(data.safeAreas, EdgeInsets.all(20));
+      expect(data.safeAreas, const EdgeInsets.all(20));
       expect(data.pixelRatio, 2.0);
       expect(data.screenSize, const Size(375, 812));
       expect(data.rotatedSafeAreas, isNull);
@@ -543,7 +544,7 @@ void main() {
       expect(device.name, 'Custom Phone');
       expect(device.pixelRatio, 2.0);
       expect(device.screenSize, const Size(375, 812));
-      expect(device.safeAreas, EdgeInsets.all(20));
+      expect(device.safeAreas, const EdgeInsets.all(20));
       expect(device.rotatedSafeAreas, isNull);
     });
 

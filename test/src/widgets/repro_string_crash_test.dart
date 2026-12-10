@@ -1,6 +1,7 @@
-// Reproduz o crash do exemplo ao expandir o atributo "String title *"
+﻿// Reproduz o crash do exemplo ao expandir o atributo "String title *"
 // criado por `factoryAttributeDtoString`. O test_helpers inicia expandido,
 // então aqui usamos o widget real com `initiallyExpanded: false` (default).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';

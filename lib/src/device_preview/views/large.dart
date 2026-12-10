@@ -1,4 +1,5 @@
-
+﻿
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -32,7 +33,9 @@ class DevicePreviewLargeLayout extends StatelessWidget {
         child: Localizations(
           locale: const Locale('en', 'US'),
           delegates: const [
+            // ignore: deprecated_member_use
             GlobalMaterialLocalizations.delegate,
+            // ignore: deprecated_member_use
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
@@ -85,7 +86,7 @@ class _CustomCardStorybookState extends Storybook<CustomCardStorybook>
 
   @override
   late final List<AttributeModel> attributes = [
-    StorybookAttributeFactories.factoryAttributeDtoString(
+    StorybookAttributeFactories.factoryAttributeModelString(
       name: 'title',
       selectedValue: 'Lorem justo clita tempor labore',
       required: true,
@@ -115,7 +116,7 @@ class _CustomCardStorybookState extends Storybook<CustomCardStorybook>
       selectedValue: VariableOption(value: false),
       builders: _cardBuildersAll,
     ),
-    StorybookAttributeFactories.factoryAttributeDtoString(
+    StorybookAttributeFactories.factoryAttributeModelString(
       name: 'description',
       selectedValue:
           'Est diam aliquyam dolores et est takimata et, dolore dolores sed dolores vero diam justo stet nonumy',

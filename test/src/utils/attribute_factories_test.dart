@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/utils/attribute_factories.dart';
-import 'package:storybook_ds/src/models/model/attribute_model.dart';
 
 void main() {
   group('StorybookAttributeFactories', () {

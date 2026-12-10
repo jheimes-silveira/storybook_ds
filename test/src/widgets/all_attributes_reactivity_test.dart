@@ -1,8 +1,9 @@
-// Garante que cada TIPO de editor de atributo, ao expandir o tile
+﻿// Garante que cada TIPO de editor de atributo, ao expandir o tile
 // (estado contraído, idêntico ao do exemplo) e editar o valor, reflete
 // a mudança no "device preview". O bug original crashava ao expandir
 // o tile de "String title *" com `type 'bool' is not a subtype of
 // type 'double?' in type cast` em `ScrollPosition.restoreScrollOffset`.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';

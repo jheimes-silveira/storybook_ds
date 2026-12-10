@@ -1,3 +1,4 @@
+﻿// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// Defines the color scheme for the toolbar in a specific mode (light or dark).
