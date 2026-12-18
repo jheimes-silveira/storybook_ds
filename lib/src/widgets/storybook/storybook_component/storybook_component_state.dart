@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 class StoryBookComponentState extends StatefulWidget {
@@ -81,6 +80,9 @@ class _StoryBookComponentStateState extends Storybook<StoryBookComponentState> {
   final Function(String constructor)? onSelectedConstructor;
   @override
   final StorybookTheme? storybookTheme;
+
+  @override
+  Color? get previewBackgroundColor => backgroundColor;
 
   _StoryBookComponentStateState({
     required this.title,

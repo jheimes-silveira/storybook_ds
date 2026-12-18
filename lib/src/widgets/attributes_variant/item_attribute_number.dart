@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 /// Widget de input numérico (Slider) com type-safety robusta.
@@ -113,8 +112,7 @@ class _ItemAttributeNumberState extends State<ItemAttributeNumber> {
                   ? null
                   : (v) {
                       setState(() {
-                        _localValue =
-                            isIntRange ? v.roundToDouble() : v;
+                        _localValue = isIntRange ? v.roundToDouble() : v;
                       });
                     },
               onChangeEnd: isNull
@@ -129,8 +127,7 @@ class _ItemAttributeNumberState extends State<ItemAttributeNumber> {
                           value: isIntRange ? v.round() : v,
                         );
                       } else {
-                        e.selectedValue!.value =
-                            isIntRange ? v.round() : v;
+                        e.selectedValue!.value = isIntRange ? v.round() : v;
                       }
                       widget.onAttributes?.call(attributes, e);
                       e.onChangeValue?.call(e);
@@ -160,8 +157,11 @@ class _InvalidRangeHint extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: Colors.orange, size: 18),
+          Icon(
+            Icons.warning_amber_rounded,
+            color: Theme.of(context).colorScheme.tertiary,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

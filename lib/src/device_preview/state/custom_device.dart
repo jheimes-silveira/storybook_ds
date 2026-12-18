@@ -1,9 +1,7 @@
-﻿import 'package:device_frame/device_frame.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:device_frame/device_frame.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'state.dart';
-
 
 /// A device info that can be customized at runtime to update
 /// its current preview.

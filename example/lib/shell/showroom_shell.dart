@@ -1,114 +1,82 @@
-﻿import 'dart:async';
+import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trama_ui/trama_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:storybook_ds/src/theme/storybook_breakpoints.dart';
+import 'package:storybook_ds/src/theme/storybook_spacing.dart';
 
 import '../stories/showroom_story_registry.dart';
+import '../stories/showroom_story_shared.dart';
+import 'showroom_navigation_sidebar.dart';
+import 'showroom_sidebar_style.dart';
 import '../theme/showroom_theme_picker_dialog.dart';
 import '../theme/showroom_theme_preset.dart';
 
 /// Largura mínima (em pixels lógicos) para exibir a [TrSidebar] fixa.
-const double kShowroomSidebarBreakpoint = 700.0;
+const double kShowroomSidebarBreakpoint = StorybookBreakpoints.compact;
 
 /// Shell principal do showroom com [AppBar] contendo os controles de
 /// visibilidade do menu lateral, seletor de temas ([ShowroomThemePickerDialog])
 /// e alternância direta Claro/Escuro, além da [TrSidebar] responsiva.
-class ShowroomShell extends StatelessWidget {
+class ShowroomShell extends StatefulWidget {
   const ShowroomShell({
     super.key,
-    required this.selectedStoryId,
+    required this.initialStoryId,
     required this.selectedPreset,
     required this.brightness,
     required this.isSidebarVisible,
-    required this.onStorySelected,
     required this.onSidebarVisibilityChanged,
     required this.onPresetChanged,
     required this.onBrightnessChanged,
   });
 
-  final String selectedStoryId;
+  final String initialStoryId;
   final ShowroomThemePreset selectedPreset;
   final Brightness brightness;
   final bool isSidebarVisible;
-  final ValueChanged<String> onStorySelected;
   final ValueChanged<bool> onSidebarVisibilityChanged;
   final ValueChanged<ShowroomThemePreset> onPresetChanged;
   final ValueChanged<Brightness> onBrightnessChanged;
+
+  @override
+  State<ShowroomShell> createState() => _ShowroomShellState();
+}
+
+class _ShowroomShellState extends State<ShowroomShell> {
+  late final TrSidebarController _sidebarNavController;
+  late String _selectedStoryId;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedStoryId = widget.initialStoryId;
+    _sidebarNavController = TrSidebarController(
+      expandedGroups: {
+        for (final group in ShowroomStoryGroup.values) group.id,
+      },
+    );
+  }
+
+  Future<void> _openTramaUiPubDev() async {
+    final uri = Uri.parse(kTramaUiPubDevUrl);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o pub.dev.')),
+      );
+    }
+  }
 
   void _openThemePicker(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (_) => ShowroomThemePickerDialog(
-        initialPreset: selectedPreset,
-        initialBrightness: brightness,
-        onPresetChanged: onPresetChanged,
-        onBrightnessChanged: onBrightnessChanged,
-      ),
-    );
-  }
-
-  List<TrSidebarGroup> _buildSidebarGroups(
-    BuildContext context, {
-    required String activeStoryId,
-    required bool closeDrawerOnSelect,
-  }) {
-    return [
-      for (final group in ShowroomStoryGroup.values)
-        TrSidebarGroup(
-          id: group.id,
-          label: group.label,
-          initiallyExpanded: true,
-          children: [
-            for (final entry in showroomStories.where((e) => e.group == group))
-              TrSidebarItem(
-                label: entry.label,
-                selected: entry.id == activeStoryId,
-                onPress: () {
-                  onStorySelected(entry.id);
-                  if (closeDrawerOnSelect) {
-                    Navigator.of(context).pop();
-                  }
-                },
-              ),
-          ],
-        ),
-    ];
-  }
-
-  Widget _buildSidebar(
-    BuildContext context, {
-    required String activeStoryId,
-    required bool isWide,
-  }) {
-    final colors = TrTheme.of(context).colors;
-
-    return TrSidebar(
-      header: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Componentes',
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            'Trama UI · Storybook DS',
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-      groups: _buildSidebarGroups(
-        context,
-        activeStoryId: activeStoryId,
-        closeDrawerOnSelect: !isWide,
+        initialPreset: widget.selectedPreset,
+        initialBrightness: widget.brightness,
+        onPresetChanged: widget.onPresetChanged,
+        onBrightnessChanged: widget.onBrightnessChanged,
       ),
     );
   }
@@ -119,7 +87,7 @@ class ShowroomShell extends StatelessWidget {
     required bool isWide,
   }) {
     final colors = TrTheme.of(context).colors;
-    final isDark = brightness == Brightness.dark;
+    final isDark = widget.brightness == Brightness.dark;
 
     return AppBar(
       toolbarHeight: 52,
@@ -134,14 +102,15 @@ class ShowroomShell extends StatelessWidget {
       ),
       leading: isWide
           ? IconButton(
-              tooltip: isSidebarVisible
+              tooltip: widget.isSidebarVisible
                   ? 'Ocultar barra lateral'
                   : 'Abrir barra lateral',
               icon: Icon(
-                isSidebarVisible ? Icons.menu_open : Icons.menu,
+                widget.isSidebarVisible ? Icons.menu_open : Icons.menu,
                 color: colors.onSurface,
               ),
-              onPressed: () => onSidebarVisibilityChanged(!isSidebarVisible),
+              onPressed: () =>
+                  widget.onSidebarVisibilityChanged(!widget.isSidebarVisible),
             )
           : Builder(
               builder: (scaffoldContext) => IconButton(
@@ -197,8 +166,8 @@ class ShowroomShell extends StatelessWidget {
                 onTap: () => _openThemePicker(context),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
+                    horizontal: StorybookSpacing.sm,
+                    vertical: StorybookSpacing.sm,
                   ),
                   decoration: BoxDecoration(
                     color: colors.surfaceVariant,
@@ -212,7 +181,8 @@ class ShowroomShell extends StatelessWidget {
                         width: 12,
                         height: 12,
                         decoration: BoxDecoration(
-                          color: selectedPreset.swatchFor(brightness),
+                          color: widget.selectedPreset
+                              .swatchFor(widget.brightness),
                           shape: BoxShape.circle,
                           border: Border.all(color: colors.outline),
                         ),
@@ -220,7 +190,7 @@ class ShowroomShell extends StatelessWidget {
                       if (isWide) ...[
                         const SizedBox(width: 8),
                         Text(
-                          selectedPreset.label,
+                          widget.selectedPreset.label,
                           style: TextStyle(
                             color: colors.onSurface,
                             fontSize: 13,
@@ -228,7 +198,7 @@ class ShowroomShell extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(width: 6),
+                      const SizedBox(width: StorybookSpacing.sm),
                       Icon(
                         Icons.palette_outlined,
                         size: 16,
@@ -243,14 +213,13 @@ class ShowroomShell extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         IconButton(
-          tooltip: isDark
-              ? 'Alternar para modo claro'
-              : 'Alternar para modo escuro',
+          tooltip:
+              isDark ? 'Alternar para modo claro' : 'Alternar para modo escuro',
           icon: Icon(
             isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             color: colors.onSurface,
           ),
-          onPressed: () => onBrightnessChanged(
+          onPressed: () => widget.onBrightnessChanged(
             isDark ? Brightness.light : Brightness.dark,
           ),
         ),
@@ -259,10 +228,20 @@ class ShowroomShell extends StatelessWidget {
     );
   }
 
+  void _handleStorySelected(String storyId) {
+    if (_selectedStoryId == storyId) return;
+    setState(() => _selectedStoryId = storyId);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final activeStory = resolveShowroomStory(selectedStoryId);
-    final storyContent = _StoryTransitionHost(story: activeStory);
+    final activeStory = resolveShowroomStory(_selectedStoryId);
+    final storyHost = RepaintBoundary(
+      child: _StoryTransitionHost(
+        key: const ValueKey<String>('showroom_story_host'),
+        story: activeStory,
+      ),
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -278,22 +257,21 @@ class ShowroomShell extends StatelessWidget {
             ),
             body: Row(
               children: [
-                if (isSidebarVisible) ...[
-                  SizedBox(
-                    width: 220,
-                    child: _buildSidebar(
-                      context,
-                      activeStoryId: activeStory.id,
-                      isWide: true,
+                if (widget.isSidebarVisible)
+                  RepaintBoundary(
+                    child: ShowroomSidebarLayoutSlot(
+                      controller: _sidebarNavController,
+                      dividerColor: colors.outlineVariant,
+                      child: ShowroomNavigationSidebar(
+                        controller: _sidebarNavController,
+                        activeStoryId: activeStory.id,
+                        closeDrawerOnSelect: false,
+                        onStorySelected: _handleStorySelected,
+                        onOpenTramaPubDev: _openTramaUiPubDev,
+                      ),
                     ),
                   ),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: colors.outlineVariant,
-                  ),
-                ],
-                Expanded(child: storyContent),
+                Expanded(child: storyHost),
               ],
             ),
           );
@@ -306,28 +284,32 @@ class ShowroomShell extends StatelessWidget {
             isWide: false,
           ),
           drawer: Drawer(
-            width: 280,
+            width: kShowroomSidebarWidth,
             child: SafeArea(
-              child: _buildSidebar(
-                context,
-                activeStoryId: activeStory.id,
-                isWide: false,
+              child: RepaintBoundary(
+                child: ShowroomNavigationSidebar(
+                  controller: _sidebarNavController,
+                  activeStoryId: activeStory.id,
+                  closeDrawerOnSelect: true,
+                  onStorySelected: _handleStorySelected,
+                  onOpenTramaPubDev: _openTramaUiPubDev,
+                ),
               ),
             ),
           ),
-          body: storyContent,
+          body: storyHost,
         );
       },
     );
   }
 }
 
-/// Gerencia a transição de stories com cache lazy ([IndexedStack]) e loading
+/// Gerencia a transição de stories com cache LRU ([IndexedStack]) e loading
 /// fluido: na primeira visita a um componente, pinta o indicador antes de
 /// montar a árvore pesada do `Storybook`/`DevicePreview`; visitas seguintes
 /// reaproveitam a instância já montada de forma instantânea.
 class _StoryTransitionHost extends StatefulWidget {
-  const _StoryTransitionHost({required this.story});
+  const _StoryTransitionHost({super.key, required this.story});
 
   final ShowroomStoryEntry story;
 
@@ -338,6 +320,9 @@ class _StoryTransitionHost extends StatefulWidget {
 class _StoryTransitionHostState extends State<_StoryTransitionHost> {
   static const Duration _kMountYieldDelay = Duration(milliseconds: 40);
   static const Duration _kRevealDelay = Duration(milliseconds: 120);
+
+  /// Máximo de stories montadas ao mesmo tempo (evita N× [DevicePreview]).
+  static const int _kMaxCachedStories = 3;
 
   final List<String> _loadedStoryIds = <String>[];
   final Map<String, Widget> _cachedStories = <String, Widget>{};
@@ -355,8 +340,32 @@ class _StoryTransitionHostState extends State<_StoryTransitionHost> {
     _ensureStoryCached(widget.story);
   }
 
+  void _touchStoryLru(String storyId) {
+    if (!_loadedStoryIds.contains(storyId)) return;
+    _loadedStoryIds.remove(storyId);
+    _loadedStoryIds.add(storyId);
+  }
+
+  void _evictStoriesIfNeeded({required String protectedId}) {
+    while (_loadedStoryIds.length >= _kMaxCachedStories) {
+      final candidate = _loadedStoryIds.first;
+      if (candidate == protectedId || candidate == _activeStoryId) {
+        _loadedStoryIds
+          ..removeAt(0)
+          ..add(candidate);
+        break;
+      }
+      _loadedStoryIds.removeAt(0);
+      _cachedStories.remove(candidate);
+    }
+  }
+
   void _ensureStoryCached(ShowroomStoryEntry entry) {
-    if (_cachedStories.containsKey(entry.id)) return;
+    if (_cachedStories.containsKey(entry.id)) {
+      _touchStoryLru(entry.id);
+      return;
+    }
+    _evictStoriesIfNeeded(protectedId: entry.id);
     _loadedStoryIds.add(entry.id);
     _cachedStories[entry.id] = RepaintBoundary(
       key: ValueKey<String>('story_${entry.id}'),
@@ -379,6 +388,7 @@ class _StoryTransitionHostState extends State<_StoryTransitionHost> {
 
     // Story já visitada: troca instantânea via IndexedStack sem reconstruir DevicePreview.
     if (_cachedStories.containsKey(nextStory.id)) {
+      _touchStoryLru(nextStory.id);
       setState(() {
         _activeStoryId = nextStory.id;
         _isLoading = false;

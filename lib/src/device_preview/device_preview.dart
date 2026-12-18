@@ -4,14 +4,21 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:device_frame/device_frame.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/ds/resizable/tr_resizable.dart';
 import 'package:storybook_ds/ds/resizable/tr_resizable_controller.dart';
 import 'package:storybook_ds/ds/resizable/tr_resizable_style.dart';
+import 'package:storybook_ds/src/device_preview/device_preview_layout.dart';
 import 'package:storybook_ds/src/models/storybook_panels_config.dart';
+import 'package:storybook_ds/src/theme/storybook_breakpoints.dart';
+import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';
 import 'package:storybook_ds/src/device_preview/model/tools_panel_model.dart';
 import 'package:storybook_ds/src/device_preview/state/store.dart';
 import 'package:storybook_ds/src/device_preview/storage/storage.dart';
@@ -22,8 +29,11 @@ import 'package:storybook_ds/src/device_preview/views/theme.dart';
 import 'locales/default_locales.dart';
 import 'state/state.dart';
 import 'utilities/screenshot.dart';
+import 'views/keyboard/storybook_virtual_keyboard.dart';
 import 'views/large.dart';
 import 'views/small.dart';
+import 'views/tool_panel/panel_rail.dart';
+import 'views/tool_panel/panel_rail_coordinator.dart';
 import 'views/tool_panel/sections/accessibility.dart';
 import 'views/tool_panel/sections/device.dart';
 import 'views/tool_panel/sections/settings.dart';
@@ -73,12 +83,27 @@ class DevicePreview extends StatefulWidget {
     this.enabled = true,
     this.backgroundColor,
     this.panelsConfig,
+    this.splitCodeBesidePreview = false,
+    this.splitCodeListenable,
+    this.toolsPanelRightSplitCode,
   });
 
-  /// Configuration of the resizable panels (screens >= 700px).
+  /// Configuration of the resizable panels (screens >= [StorybookBreakpoints.compact]).
   ///
   /// When `null`, `const StorybookPanelsConfig()` is used.
   final StorybookPanelsConfig? panelsConfig;
+
+  /// When `true`, o storybook troca o painel direito para código e este widget
+  /// garante que o painel fique expandido.
+  final bool splitCodeBesidePreview;
+
+  /// Quando definido (storybook), reage ao split sem depender de rebuild do pai
+  /// (necessário porque o preview fica em [TabBarView] com keep-alive).
+  final ValueListenable<bool>? splitCodeListenable;
+
+  /// Painel direito exibido quando [splitCodeListenable] / [splitCodeBesidePreview]
+  /// estão ativos.
+  final ToolsPanelModel? toolsPanelRightSplitCode;
 
   /// If not [enabled], the [child] is used directly.
   final bool enabled;
@@ -329,12 +354,11 @@ class DevicePreview extends StatefulWidget {
     );
 
     if (model.isVirtualKeyboardVisible) {
-      mediaQuery = VirtualKeyboard.mediaQuery(mediaQuery);
+      mediaQuery = StorybookVirtualKeyboard.mediaQuery(mediaQuery);
     }
 
     return mediaQuery.copyWith(
-      platformBrightness:
-          model.isDarkMode ? Brightness.dark : Brightness.light,
+      platformBrightness: model.isDarkMode ? Brightness.dark : Brightness.light,
       textScaleFactor: model.textScaleFactor,
       boldText: model.boldText,
       disableAnimations: model.disableAnimations,
@@ -446,18 +470,34 @@ class _LayoutModel {
       );
 }
 
-const double _kCollapsedPanelWidth = 64.0;
-
 class _DevicePreviewState extends State<DevicePreview> {
   bool _isToolPanelPopOverOpen = false;
+  double? _lastLayoutWidthForAutoCollapse;
 
   TrResizableController? _controller;
   ({bool left, bool right, StorybookPanelsConfig config})? _topology;
   DevicePreviewStore? _store;
   double _resizableExtent = 0;
 
-  late ToolsPanelModel _toolsPanelLeft;
-  late ToolsPanelModel _toolsPanelRight;
+  final PanelSideCoordinator _leftPanelCoordinator = PanelSideCoordinator();
+  final PanelSideCoordinator _rightPanelCoordinator = PanelSideCoordinator();
+
+  ToolsPanelModel get _toolsPanelLeft =>
+      widget.toolsPanelLeft ?? ToolsPanelModel(tools: []);
+
+  bool get _splitCodeActive =>
+      widget.splitCodeListenable?.value ?? widget.splitCodeBesidePreview;
+
+  ToolsPanelModel get _toolsPanelRight {
+    if (_splitCodeActive &&
+        widget.toolsPanelRightSplitCode != null &&
+        widget.toolsPanelRightSplitCode!.tools.isNotEmpty) {
+      return widget.toolsPanelRightSplitCode!;
+    }
+    return widget.toolsPanelRight ??
+        // ignore: deprecated_member_use_from_same_package
+        ToolsPanelModel(tools: widget.tools);
+  }
 
   late DevicePreviewStorage storage =
       widget.storage ?? DevicePreviewStorage.preferences();
@@ -497,13 +537,6 @@ class _DevicePreviewState extends State<DevicePreview> {
   @override
   void initState() {
     _onScreenshot = StreamController<DeviceScreenshot>.broadcast();
-    // `widget.tools` está deprecado mas ainda é mantido para
-    // compatibilidade com consumidores que só passam `tools`.
-    _toolsPanelRight = widget.toolsPanelRight ??
-        // ignore: deprecated_member_use_from_same_package
-        ToolsPanelModel(tools: widget.tools);
-    _toolsPanelLeft = widget.toolsPanelLeft ?? ToolsPanelModel(tools: []);
-
     super.initState();
   }
 
@@ -564,14 +597,12 @@ class _DevicePreviewState extends State<DevicePreview> {
       },
       shouldRebuild: (prev, next) => prev != next,
       builder: (context, model, _) {
-        final theme = Theme.of(context);
-
         if (!model.isEnabled) return widget.builder(context);
 
         final mediaQuery = MediaQuery.of(context);
 
         return Container(
-          color: widget.backgroundColor ?? theme.canvasColor,
+          color: _previewCanvasColor(context),
           padding: EdgeInsets.only(
             top: 20 + mediaQuery.viewPadding.top,
             right: 20 + mediaQuery.viewPadding.right,
@@ -586,12 +617,14 @@ class _DevicePreviewState extends State<DevicePreview> {
                 device: model.deviceInfo,
                 isFrameVisible: model.isFrameVisible,
                 orientation: model.orientation,
-                screen: VirtualKeyboard(
+                screen: StorybookVirtualKeyboard(
                   isEnabled: model.isVirtualKeyboardVisible,
+                  isDarkMode: model.isDarkMode,
                   child: Theme(
                     data: Theme.of(context).copyWith(
                       platform: model.deviceInfo.identifier.platform,
-                      brightness: model.isDarkMode ? Brightness.dark : Brightness.light,
+                      brightness:
+                          model.isDarkMode ? Brightness.dark : Brightness.light,
                     ),
                     child: MediaQuery(
                       data: DevicePreview._mediaQuery(context, model),
@@ -634,170 +667,202 @@ class _DevicePreviewState extends State<DevicePreview> {
         storage: storage,
       ),
       builder: (context, child) {
-        // RN-02.2: Agrupa 5 context.select em 1 Selector
-        return Selector<DevicePreviewStore, _LayoutModel>(
-          selector: (_, store) {
-            final isInitialized = store.state.maybeMap(
-              initialized: (_) => true,
-              orElse: () => false,
-            );
-            if (!isInitialized) {
-              return const _LayoutModel(
-                isInitialized: false,
-                isEnabled: false,
-                toolbarTheme: DevicePreviewToolBarThemeData.dark,
-                backgroundTheme: DevicePreviewBackgroundThemeData.dark,
-                isToolbarVisibleRight: false,
-                isToolbarVisibleLeft: false,
+        Widget buildLayout() {
+          // RN-02.2: Agrupa 5 context.select em 1 Selector
+          return Selector<DevicePreviewStore, _LayoutModel>(
+            selector: (_, store) {
+              final isInitialized = store.state.maybeMap(
+                initialized: (_) => true,
+                orElse: () => false,
               );
-            }
-            final isEnabled = store.data.isEnabled;
-            final toolbarTheme = store.settings.toolbarTheme;
-            final backgroundTheme = store.settings.backgroundTheme;
-            final isToolbarVisibleRight = widget.isToolbarVisible &&
-                store.data.isToolbarVisibleRight;
-            final isToolbarVisibleLeft = widget.isToolbarVisible &&
-                store.data.isToolbarVisibleLeft;
-            return _LayoutModel(
-              isInitialized: isInitialized,
-              isEnabled: isEnabled,
-              toolbarTheme: toolbarTheme,
-              backgroundTheme: backgroundTheme,
-              isToolbarVisibleRight: isToolbarVisibleRight,
-              isToolbarVisibleLeft: isToolbarVisibleLeft,
-            );
-          },
-          shouldRebuild: (prev, next) => prev != next,
-          builder: (context, layoutModel, _) {
-            if (!layoutModel.isInitialized) {
-              return Builder(
-                key: _appKeyPreview,
-                builder: widget.builder,
+              if (!isInitialized) {
+                return const _LayoutModel(
+                  isInitialized: false,
+                  isEnabled: false,
+                  toolbarTheme: DevicePreviewToolBarThemeData.dark,
+                  backgroundTheme: DevicePreviewBackgroundThemeData.dark,
+                  isToolbarVisibleRight: false,
+                  isToolbarVisibleLeft: false,
+                );
+              }
+              final isEnabled = store.data.isEnabled;
+              final toolbarTheme = store.settings.toolbarTheme;
+              final backgroundTheme = store.settings.backgroundTheme;
+              final isToolbarVisibleRight =
+                  widget.isToolbarVisible && store.data.isToolbarVisibleRight;
+              final isToolbarVisibleLeft =
+                  widget.isToolbarVisible && store.data.isToolbarVisibleLeft;
+              return _LayoutModel(
+                isInitialized: isInitialized,
+                isEnabled: isEnabled,
+                toolbarTheme: toolbarTheme,
+                backgroundTheme: backgroundTheme,
+                isToolbarVisibleRight: isToolbarVisibleRight,
+                isToolbarVisibleLeft: isToolbarVisibleLeft,
               );
-            }
+            },
+            shouldRebuild: (prev, next) => prev != next,
+            builder: (context, layoutModel, _) {
+              if (!layoutModel.isInitialized) {
+                return Builder(
+                  key: _appKeyPreview,
+                  builder: widget.builder,
+                );
+              }
 
-            final toolbar = layoutModel.toolbarTheme.asThemeData();
-            final background = layoutModel.backgroundTheme.asThemeData();
-            return Directionality(
-              textDirection: TextDirection.ltr,
-              child: MediaQueryObserver(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: toolbar.scaffoldBackgroundColor,
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final mediaQuery = MediaQuery.of(context);
-                      final isSmall = constraints.maxWidth < 700;
+              final toolbar = layoutModel.toolbarTheme.asThemeData();
+              final previewCanvasColor = _previewCanvasColor(context);
+              return _SplitCodeRightPanelSync(
+                enabled: _splitCodeActive,
+                hasRightTools: _toolsPanelRight.tools.isNotEmpty,
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: MediaQueryObserver(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: toolbar.scaffoldBackgroundColor,
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final mediaQuery = MediaQuery.of(context);
+                          final isSmall = constraints.maxWidth <
+                              StorybookBreakpoints.compact;
 
-                      final bottomPanelOffset =
-                          isSmall ? mediaQuery.padding.bottom + 52 : 0.0;
-                      final previewChild = _buildPreviewContainer(
-                        context,
-                        background: background,
-                        isEnabled: layoutModel.isEnabled,
-                      );
-                      return Stack(
-                        children: <Widget>[
-                          if (isSmall) ...[
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: 0,
-                              bottom: bottomPanelOffset,
-                              child: previewChild,
-                            ),
-                            Positioned(
-                              key: const Key('Small'),
-                              bottom: 0,
-                              right: 0,
-                              left: 0,
-                              child: DevicePreviewSmallLayout(
-                                toolsPanelRight: _toolsPanelRight,
-                                toolsPanelLeft: _toolsPanelLeft,
-                                maxMenuHeight: constraints.maxHeight * 0.5,
-                                scaffoldKey: scaffoldKey,
-                                isRight: true,
-                                onMenuVisibleChanged: (isVisible) =>
-                                    setState(() {
-                                  _isToolPanelPopOverOpen = isVisible;
-                                }),
-                              ),
-                            ),
-                          ] else
-                            Positioned.fill(
-                              child: _buildLargeLayout(
-                                context,
-                                layoutModel: layoutModel,
-                                toolbar: toolbar,
-                                topPadding: mediaQuery.padding.top,
-                                preview: previewChild,
-                              ),
-                            ),
-                          if (isSmall)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: 0,
-                              bottom: 0,
-                              child: IgnorePointer(
-                                ignoring: !_isToolPanelPopOverOpen,
-                                child: Localizations(
-                                  locale: const Locale('en', 'US'),
-                                  delegates: const [
-                                    GlobalMaterialLocalizations.delegate,
-                                    GlobalCupertinoLocalizations.delegate,
-                                    GlobalWidgetsLocalizations.delegate,
-                                  ],
-                                  child: Navigator(
-                                    onGenerateInitialRoutes: (navigator, name) {
-                                      return [
-                                        MaterialPageRoute(
-                                          builder: (context) => Scaffold(
-                                            key: scaffoldKey,
-                                            backgroundColor: Colors.transparent,
-                                          ),
-                                        ),
-                                      ];
-                                    },
+                          if (!isSmall) {
+                            _scheduleAutoCollapseRightPanel(
+                              context,
+                              constraints.maxWidth,
+                            );
+                          }
+
+                          final bottomPanelOffset = isSmall
+                              ? mediaQuery.padding.bottom +
+                                  DevicePreviewLayout.bottomToolbarHeight
+                              : 0.0;
+                          final previewChild = _buildPreviewContainer(
+                            context,
+                            canvasColor: previewCanvasColor,
+                            isEnabled: layoutModel.isEnabled,
+                          );
+                          return Stack(
+                            children: <Widget>[
+                              if (isSmall) ...[
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: 0,
+                                  bottom: bottomPanelOffset,
+                                  child: previewChild,
+                                ),
+                                Positioned(
+                                  key: const Key('Small'),
+                                  bottom: 0,
+                                  right: 0,
+                                  left: 0,
+                                  child: DevicePreviewSmallLayout(
+                                    toolsPanelRight: _toolsPanelRight,
+                                    toolsPanelLeft: _toolsPanelLeft,
+                                    maxMenuHeight: constraints.maxHeight * 0.6,
+                                    scaffoldKey: scaffoldKey,
+                                    isRight: true,
+                                    onMenuVisibleChanged: (isVisible) =>
+                                        setState(() {
+                                      _isToolPanelPopOverOpen = isVisible;
+                                    }),
                                   ),
                                 ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+                              ] else
+                                Positioned.fill(
+                                  child: _buildLargeLayout(
+                                    context,
+                                    layoutModel: layoutModel,
+                                    toolbar: toolbar,
+                                    topPadding: mediaQuery.padding.top,
+                                    preview: previewChild,
+                                  ),
+                                ),
+                              if (isSmall)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: IgnorePointer(
+                                    ignoring: !_isToolPanelPopOverOpen,
+                                    child: Localizations(
+                                      locale: const Locale('en', 'US'),
+                                      delegates: [
+                                        GlobalMaterialLocalizations.delegate,
+                                        GlobalCupertinoLocalizations.delegate,
+                                        GlobalWidgetsLocalizations.delegate,
+                                      ],
+                                      child: Navigator(
+                                        onGenerateInitialRoutes:
+                                            (navigator, name) {
+                                          return [
+                                            MaterialPageRoute(
+                                              builder: (context) => Scaffold(
+                                                key: scaffoldKey,
+                                                backgroundColor:
+                                                    Colors.transparent,
+                                              ),
+                                            ),
+                                          ];
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        );
+              );
+            },
+          );
+        }
+
+        final splitListenable = widget.splitCodeListenable;
+        if (splitListenable != null) {
+          return ValueListenableBuilder<bool>(
+            valueListenable: splitListenable,
+            builder: (context, _, __) => buildLayout(),
+          );
+        }
+        return buildLayout();
       },
     );
   }
 
-  /// Container of the preview (theme, background and clipping).
+  /// Canvas do preview: explícito em [backgroundColor], depois
+  /// [StorybookToolPanelTheme.backgroundColor], senão o scaffold do tema
+  /// do app.
+  Color _previewCanvasColor(BuildContext context) {
+    if (widget.backgroundColor != null) return widget.backgroundColor!;
+    final toolPanel = StorybookToolPanelThemeScope.maybeOf(context);
+    if (toolPanel.backgroundColor != null) return toolPanel.backgroundColor!;
+    return Theme.of(context).scaffoldBackgroundColor;
+  }
+
+  /// Container of the preview (background and clipping).
   Widget _buildPreviewContainer(
     BuildContext context, {
-    required ThemeData background,
+    required Color canvasColor,
     required bool isEnabled,
   }) {
-    return Theme(
-      data: background,
-      child: Container(
-        key: const Key('preview'),
-        decoration: BoxDecoration(
-          color: background.scaffoldBackgroundColor,
-        ),
-        child: ClipRect(
-          child: isEnabled
-              ? _buildPreview(context)
-              : Builder(
-                  key: _appKeyDisabled,
-                  builder: widget.builder,
-                ),
-        ),
+    return Container(
+      key: const Key('preview'),
+      decoration: BoxDecoration(color: canvasColor),
+      child: ClipRect(
+        child: isEnabled
+            ? _buildPreview(context)
+            : Builder(
+                key: _appKeyDisabled,
+                builder: widget.builder,
+              ),
       ),
     );
   }
@@ -805,8 +870,27 @@ class _DevicePreviewState extends State<DevicePreview> {
   StorybookPanelsConfig get _config =>
       widget.panelsConfig ?? const StorybookPanelsConfig();
 
-  /// Large layout (>= 700px): collapsed strips on the edges and a
-  /// [TrResizable] holding the visible panels plus the preview.
+  /// Recolhe o painel direito ao cruzar abaixo de [StorybookPanelsConfig.autoCollapseRightBelowWidth].
+  void _scheduleAutoCollapseRightPanel(BuildContext context, double width) {
+    final threshold = _config.autoCollapseRightBelowWidth;
+    if (threshold == null) return;
+    if (_toolsPanelRight.tools.isEmpty) return;
+
+    final previous = _lastLayoutWidthForAutoCollapse ?? width;
+    _lastLayoutWidthForAutoCollapse = width;
+    if (width >= threshold) return;
+    if (previous < threshold) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final store = context.read<DevicePreviewStore>();
+      if (!store.data.isToolbarVisibleRight) return;
+      store.data = store.data.copyWith(isToolbarVisibleRight: false);
+    });
+  }
+
+  /// Large layout (>= [StorybookBreakpoints.compact]): faixas colapsadas e
+  /// [TrResizable] com painéis e preview.
   Widget _buildLargeLayout(
     BuildContext context, {
     required _LayoutModel layoutModel,
@@ -845,10 +929,9 @@ class _DevicePreviewState extends State<DevicePreview> {
             minExtents: minExtents,
             maxExtents: _maxExtents(leftVisible, rightVisible),
             style: TrResizableStyle.inherit(toolbar),
-            handleSemanticsLabelBuilder: (index) =>
-                leftVisible && index == 0
-                    ? 'Redimensionar painel esquerdo'
-                    : 'Redimensionar painel direito',
+            handleSemanticsLabelBuilder: (index) => leftVisible && index == 0
+                ? 'Redimensionar painel esquerdo'
+                : 'Redimensionar painel direito',
             onHandleDoubleTap: (_) => _resetRatios(),
             onResizeEnd: _persistRatios,
             children: <Widget>[
@@ -857,6 +940,7 @@ class _DevicePreviewState extends State<DevicePreview> {
                   key: const Key('Large-toolsPanelLeft'),
                   tools: _toolsPanelLeft,
                   isRight: false,
+                  coordinator: _leftPanelCoordinator,
                 ),
               preview,
               if (rightVisible)
@@ -864,6 +948,7 @@ class _DevicePreviewState extends State<DevicePreview> {
                   key: const Key('Large-toolsPanelRight'),
                   tools: _toolsPanelRight,
                   isRight: true,
+                  coordinator: _rightPanelCoordinator,
                 ),
             ],
           );
@@ -887,24 +972,12 @@ class _DevicePreviewState extends State<DevicePreview> {
     required bool isRight,
     required double topPadding,
   }) {
-    return SizedBox(
-      width: _kCollapsedPanelWidth,
-      child: Padding(
-        padding: EdgeInsets.only(top: topPadding + 8),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: _CollapseToggleButton(
-            isRight: isRight,
-            value: false,
-            onChanged: (v) {
-              final store = context.read<DevicePreviewStore>();
-              store.data = isRight
-                  ? store.data.copyWith(isToolbarVisibleRight: v)
-                  : store.data.copyWith(isToolbarVisibleLeft: v);
-            },
-          ),
-        ),
-      ),
+    final tools = isRight ? _toolsPanelRight : _toolsPanelLeft;
+    return _CollapsedRailHost(
+      tools: tools,
+      isRight: isRight,
+      topPadding: topPadding,
+      coordinator: isRight ? _rightPanelCoordinator : _leftPanelCoordinator,
     );
   }
 
@@ -1057,48 +1130,109 @@ class _DevicePreviewState extends State<DevicePreview> {
   final GlobalKey _appKeyDisabled = GlobalKey();
 }
 
-/// Selector (switch) mostrado no canto da tela quando o painel
-/// lateral está colapsado. Mantém o mesmo "seletor" usado pelo
-/// `ToolPanel` quando expandido (vide `tool_panel.dart`), trocando
-/// apenas o estado `isToolbarVisible*` correspondente: ligado = painel
-/// visível, desligado = painel oculto.
-class _CollapseToggleButton extends StatelessWidget {
-  const _CollapseToggleButton({
+class _CollapsedRailHost extends StatelessWidget {
+  const _CollapsedRailHost({
+    required this.tools,
     required this.isRight,
-    required this.value,
-    required this.onChanged,
+    required this.topPadding,
+    required this.coordinator,
   });
 
+  final ToolsPanelModel tools;
   final bool isRight;
-  final bool value;
-  final ValueChanged<bool> onChanged;
+  final double topPadding;
+  final PanelSideCoordinator coordinator;
 
   @override
   Widget build(BuildContext context) {
-    // Cores fixas (não dependem do `Theme.of(context)`) para que a
-    // aparência do switch **nunca mude**, independentemente do estado
-    // (ativado/desativado) ou de qualquer re-renderização do contexto
-    // (expandir/colapsar o painel lateral pode alterar o `Theme`
-    // herdado do app pré-visualizado). Assim o switch apenas alterna
-    // o thumb entre ligado e desligado, sem mudança visual.
-    const trackColor = Color(0xFFB0B0B0);
-    const thumbColor = Color(0xFFE0E0E0);
-    const outlineColor = Color(0xFF8A8A8A);
-    return Material(
-      color: const Color(0xFF2A2A2A),
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Switch(
-          value: value,
-          onChanged: onChanged,
-          activeColor: thumbColor,
-          activeTrackColor: trackColor,
-          inactiveThumbColor: thumbColor,
-          inactiveTrackColor: trackColor,
-          trackOutlineColor: const WidgetStatePropertyAll(outlineColor),
+    if (isRight) {
+      context.select(
+          (DevicePreviewStore store) => store.data.isToolbarVisibleRight);
+    } else {
+      context.select(
+          (DevicePreviewStore store) => store.data.isToolbarVisibleLeft);
+    }
+
+    ThemeData panelTheme(BuildContext hostContext) {
+      var theme = Theme.of(hostContext);
+      if (!isRight) {
+        theme =
+            StorybookToolPanelThemeScope.maybeOf(hostContext).applyTo(theme);
+      }
+      return theme;
+    }
+
+    Widget buildRail(BuildContext railContext) {
+      final actions = tools.railActionsBuilder?.call(railContext) ?? const [];
+      return PanelCollapsedRail(
+        isRight: isRight,
+        actions: actions,
+        coordinator: coordinator,
+        topPadding: topPadding,
+      );
+    }
+
+    Widget themed(ThemeData data) {
+      return Theme(
+        data: data,
+        child: Builder(
+          builder: (railContext) => buildRail(railContext),
         ),
-      ),
+      );
+    }
+
+    final theme = panelTheme(context);
+    final listenable = tools.railListenable;
+    if (listenable == null) return themed(theme);
+    return AnimatedBuilder(
+      animation: listenable,
+      builder: (context, _) => themed(panelTheme(context)),
     );
   }
+}
+
+/// Abre o painel direito ao ativar código lateral (contexto abaixo do [DevicePreviewStore]).
+class _SplitCodeRightPanelSync extends StatefulWidget {
+  const _SplitCodeRightPanelSync({
+    required this.enabled,
+    required this.hasRightTools,
+    required this.child,
+  });
+
+  final bool enabled;
+  final bool hasRightTools;
+  final Widget child;
+
+  @override
+  State<_SplitCodeRightPanelSync> createState() =>
+      _SplitCodeRightPanelSyncState();
+}
+
+class _SplitCodeRightPanelSyncState extends State<_SplitCodeRightPanelSync> {
+  @override
+  void initState() {
+    super.initState();
+    _scheduleExpand();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SplitCodeRightPanelSync oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.enabled && !oldWidget.enabled) {
+      _scheduleExpand();
+    }
+  }
+
+  void _scheduleExpand() {
+    if (!widget.enabled || !widget.hasRightTools) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.enabled) return;
+      final store = context.read<DevicePreviewStore>();
+      if (store.data.isToolbarVisibleRight) return;
+      store.data = store.data.copyWith(isToolbarVisibleRight: true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

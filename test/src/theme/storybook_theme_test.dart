@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_toolbar_colors.dart';
@@ -32,27 +31,36 @@ void main() {
       return StorybookTheme(
         panelBorderColor: panelBorderColor ?? const Color(0xFF9E9E9E),
         panelBorderWidth: panelBorderWidth ?? 1.0,
-        panelBorderRadius: panelBorderRadius ?? const BorderRadius.all(Radius.circular(8)),
+        panelBorderRadius:
+            panelBorderRadius ?? const BorderRadius.all(Radius.circular(8)),
         chipBorderColor: chipBorderColor ?? const Color(0xFF9E9E9E),
         chipBorderWidth: chipBorderWidth ?? 1.0,
-        chipBorderRadius: chipBorderRadius ?? const BorderRadius.all(Radius.circular(24)),
-        chipSelectedBackgroundColor: chipSelectedBackgroundColor ?? const Color(0xFFE0E0E0),
-        chipUnselectedBackgroundColor: chipUnselectedBackgroundColor ?? const Color(0xFFFFFFFF),
+        chipBorderRadius:
+            chipBorderRadius ?? const BorderRadius.all(Radius.circular(24)),
+        chipSelectedBackgroundColor:
+            chipSelectedBackgroundColor ?? const Color(0xFFE0E0E0),
+        chipUnselectedBackgroundColor:
+            chipUnselectedBackgroundColor ?? const Color(0xFFFFFFFF),
         chipSelectedTextColor: chipSelectedTextColor ?? const Color(0xFF212121),
-        chipUnselectedTextColor: chipUnselectedTextColor ?? const Color(0xFF424242),
+        chipUnselectedTextColor:
+            chipUnselectedTextColor ?? const Color(0xFF424242),
         checkColor: checkColor ?? const Color(0xFFFFFFFF),
         checkBackgroundColor: checkBackgroundColor ?? const Color(0xFF424242),
         toolbarLightColors: toolbarLightColors ?? StorybookToolbarColors.light,
         toolbarDarkColors: toolbarDarkColors ?? StorybookToolbarColors.dark,
-        appBarTitle: appBarTitle ?? 'Device preview',
-        appBarTitleStyle: appBarTitleStyle ?? const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF212121),
-        ),
-        expansionTileIconColor: expansionTileIconColor ?? const Color(0xFF757575),
-        expansionTileTextColor: expansionTileTextColor ?? const Color(0xFF212121),
-        expansionTileBackgroundColor: expansionTileBackgroundColor ?? const Color(0xFFFFFFFF),
+        appBarTitle: appBarTitle ?? 'Dispositivo e acessibilidade',
+        appBarTitleStyle: appBarTitleStyle ??
+            const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF212121),
+            ),
+        expansionTileIconColor:
+            expansionTileIconColor ?? const Color(0xFF757575),
+        expansionTileTextColor:
+            expansionTileTextColor ?? const Color(0xFF212121),
+        expansionTileBackgroundColor:
+            expansionTileBackgroundColor ?? const Color(0xFFFFFFFF),
         requiredAsteriskColor: requiredAsteriskColor ?? const Color(0xFFD32F2F),
         collapsiblePanelWidth: collapsiblePanelWidth ?? 64.0,
       );
@@ -63,17 +71,19 @@ void main() {
 
       expect(theme.panelBorderColor, const Color(0xFF9E9E9E));
       expect(theme.panelBorderWidth, 1.0);
-      expect(theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
+      expect(
+          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
       expect(theme.chipBorderColor, const Color(0xFF9E9E9E));
       expect(theme.chipBorderWidth, 1.0);
-      expect(theme.chipBorderRadius, const BorderRadius.all(Radius.circular(24)));
+      expect(
+          theme.chipBorderRadius, const BorderRadius.all(Radius.circular(24)));
       expect(theme.chipSelectedBackgroundColor, const Color(0xFFE0E0E0));
       expect(theme.chipUnselectedBackgroundColor, const Color(0xFFFFFFFF));
       expect(theme.chipSelectedTextColor, const Color(0xFF212121));
       expect(theme.chipUnselectedTextColor, const Color(0xFF424242));
       expect(theme.checkColor, const Color(0xFFFFFFFF));
       expect(theme.checkBackgroundColor, const Color(0xFF424242));
-      expect(theme.appBarTitle, 'Device preview');
+      expect(theme.appBarTitle, 'Dispositivo e acessibilidade');
       expect(theme.collapsiblePanelWidth, 64.0);
     });
 
@@ -82,10 +92,11 @@ void main() {
 
       expect(theme.panelBorderColor, const Color(0xFF9E9E9E));
       expect(theme.panelBorderWidth, 1.0);
-      expect(theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
+      expect(
+          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
       expect(theme.toolbarLightColors.color, const Color(0xFFFFFFFF));
       expect(theme.toolbarDarkColors.color, const Color(0xFF212121));
-      expect(theme.appBarTitle, 'Device preview');
+      expect(theme.appBarTitle, 'Dispositivo e acessibilidade');
       expect(theme.collapsiblePanelWidth, 64.0);
     });
 
@@ -158,8 +169,10 @@ void main() {
 
       expect(theme.panelBorderColor, const Color(0xFF9E9E9E));
       expect(theme.panelBorderWidth, 1.0);
-      expect(theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
-      expect(theme.chipBorderRadius, const BorderRadius.all(Radius.circular(24)));
+      expect(
+          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
+      expect(
+          theme.chipBorderRadius, const BorderRadius.all(Radius.circular(24)));
       expect(theme.toolbarLightColors.color, const Color(0xFFFFFFFF));
       expect(theme.toolbarDarkColors.color, const Color(0xFF212121));
     });
@@ -186,7 +199,8 @@ void main() {
 
       expect(theme.panelBorderColor, const Color(0xFF6750A4));
       expect(theme.chipSelectedBackgroundColor, const Color(0xFF6750A4));
-      expect(theme.panelBorderRadius, const BorderRadius.all(Radius.circular(12)));
+      expect(
+          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(12)));
     });
   });
 }

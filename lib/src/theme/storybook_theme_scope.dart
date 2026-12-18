@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
 
 /// An [InheritedWidget] that provides [StorybookTheme] to all descendants.
@@ -27,14 +26,17 @@ class StorybookThemeScope extends InheritedWidget {
   ///
   /// Returns [StorybookTheme.defaults] if no [StorybookThemeScope] is found.
   static StorybookTheme of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<StorybookThemeScope>();
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<StorybookThemeScope>();
     return scope?.theme ?? StorybookTheme.defaults();
   }
 
   /// Retrieves the [StorybookTheme] from the nearest ancestor [StorybookThemeScope],
   /// or returns [defaultTheme] if none is found.
-  static StorybookTheme maybeOf(BuildContext context, {StorybookTheme? defaultTheme}) {
-    final scope = context.dependOnInheritedWidgetOfExactType<StorybookThemeScope>();
+  static StorybookTheme maybeOf(BuildContext context,
+      {StorybookTheme? defaultTheme}) {
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<StorybookThemeScope>();
     return scope?.theme ?? defaultTheme ?? StorybookTheme.defaults();
   }
 

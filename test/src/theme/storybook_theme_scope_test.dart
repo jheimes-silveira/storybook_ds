@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_theme_scope.dart';
@@ -41,7 +40,7 @@ void main() {
                     return const SizedBox();
                   },
                 ),
- Builder(
+                Builder(
                   builder: (context) {
                     final retrievedTheme = StorybookThemeScope.of(context);
                     expect(retrievedTheme, theme);
@@ -55,7 +54,8 @@ void main() {
       );
     });
 
-    testWidgets('updateShouldNotify returns true for different themes', (tester) async {
+    testWidgets('updateShouldNotify returns true for different themes',
+        (tester) async {
       final theme1 = StorybookTheme.defaults();
       final theme2 = StorybookThemePresets.dark;
 
@@ -73,7 +73,8 @@ void main() {
       expect(scope.updateShouldNotify(newScope), isTrue);
     });
 
-    testWidgets('updateShouldNotify returns false for same themes', (tester) async {
+    testWidgets('updateShouldNotify returns false for same themes',
+        (tester) async {
       final theme = StorybookTheme.defaults();
 
       final scope1 = StorybookThemeScope(

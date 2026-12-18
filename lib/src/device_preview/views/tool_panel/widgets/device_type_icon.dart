@@ -1,6 +1,5 @@
-﻿import 'package:device_frame/device_frame.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:device_frame/device_frame.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An icon for a [DeviceType].
 class DeviceTypeIcon extends StatelessWidget {

@@ -50,7 +50,8 @@ void main() {
       expect(attribute.builders, ['builder1', 'builder2']);
     });
 
-    test('factoryAttributeModelString provides predefined variable options', () {
+    test('factoryAttributeModelString provides predefined variable options',
+        () {
       final attribute = StorybookAttributeFactories.factoryAttributeModelString(
         name: 'predefinedOptions',
       );
@@ -59,7 +60,9 @@ void main() {
       expect(attribute.variableOptions!.length, 7);
     });
 
-    test('factoryAttributeDtoString is deprecated and delegates to factoryAttributeModelString', () {
+    test(
+        'factoryAttributeDtoString is deprecated and delegates to factoryAttributeModelString',
+        () {
       // ignore: deprecated_member_use
       final attribute = StorybookAttributeFactories.factoryAttributeDtoString(
         name: 'deprecatedField',

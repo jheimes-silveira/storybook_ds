@@ -57,7 +57,8 @@ void main() {
     });
 
     test('initializes with initializing state', () {
-      final delayedStorage = MockStorage(loadDelay: const Duration(milliseconds: 50));
+      final delayedStorage =
+          MockStorage(loadDelay: const Duration(milliseconds: 50));
       final delayedStore = DevicePreviewStore(
         defaultDevice: Devices.ios.iPhone13,
         storage: delayedStorage,
@@ -71,7 +72,8 @@ void main() {
     });
 
     test('data throws exception when not initialized', () {
-      final delayedStorage = MockStorage(loadDelay: const Duration(milliseconds: 50));
+      final delayedStorage =
+          MockStorage(loadDelay: const Duration(milliseconds: 50));
       final delayedStore = DevicePreviewStore(
         defaultDevice: Devices.ios.iPhone13,
         storage: delayedStorage,
@@ -92,7 +94,8 @@ void main() {
     test('selectDevice updates deviceIdentifier', () async {
       await store.initialize();
       store.selectDevice(Devices.ios.iPhone13.identifier);
-      expect(store.data.deviceIdentifier, Devices.ios.iPhone13.identifier.toString());
+      expect(store.data.deviceIdentifier,
+          Devices.ios.iPhone13.identifier.toString());
     });
 
     test('toggleFrame toggles isFrameVisible', () async {
@@ -128,10 +131,12 @@ void main() {
     test('enableCustomDevice sets custom device identifier', () async {
       await store.initialize();
       store.enableCustomDevice();
-      expect(store.data.deviceIdentifier, CustomDeviceIdentifier.identifier.toString());
+      expect(store.data.deviceIdentifier,
+          CustomDeviceIdentifier.identifier.toString());
     });
 
-    test('isCustomDevice returns true when custom device is selected', () async {
+    test('isCustomDevice returns true when custom device is selected',
+        () async {
       await store.initialize();
       expect(store.isCustomDevice, isFalse);
       store.enableCustomDevice();
@@ -215,9 +220,12 @@ void main() {
           backgroundTheme: DevicePreviewBackgroundThemeData.dark,
         );
         store.settings = newSettings;
-        expect(store.settings.toolbarPosition, DevicePreviewToolBarPositionData.top);
-        expect(store.settings.toolbarTheme, DevicePreviewToolBarThemeData.light);
-        expect(store.settings.backgroundTheme, DevicePreviewBackgroundThemeData.dark);
+        expect(store.settings.toolbarPosition,
+            DevicePreviewToolBarPositionData.top);
+        expect(
+            store.settings.toolbarTheme, DevicePreviewToolBarThemeData.light);
+        expect(store.settings.backgroundTheme,
+            DevicePreviewBackgroundThemeData.dark);
       });
     });
 
@@ -243,7 +251,9 @@ void main() {
         });
       });
 
-      test('updatePanelRatiosSilent updates memory and persists without notifying', () {
+      test(
+          'updatePanelRatiosSilent updates memory and persists without notifying',
+          () {
         fakeAsync((async) {
           final localStorage = MockStorage();
           final localStore = DevicePreviewStore(
@@ -305,7 +315,8 @@ void main() {
         expect(delayedStorage.savedData.length, 0);
       });
 
-      test('deviceInfo resolves indexed device, custom device and fallback', () async {
+      test('deviceInfo resolves indexed device, custom device and fallback',
+          () async {
         final customStore = DevicePreviewStore(
           defaultDevice: Devices.ios.iPhone13,
           devices: [

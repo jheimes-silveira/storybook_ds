@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 import '../custom_chip_selected.dart';
@@ -93,7 +92,8 @@ class _ItemAttributeFunctionState extends State<ItemAttributeFunction> {
 
   Widget _buildHeader(BuildContext context, dynamic function) {
     final typeLabel = widget.attribute.type;
-    final runtimeName = function == null ? 'null' : function.runtimeType.toString();
+    final runtimeName =
+        function == null ? 'null' : function.runtimeType.toString();
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

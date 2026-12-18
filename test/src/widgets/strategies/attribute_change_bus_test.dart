@@ -135,7 +135,8 @@ void main() {
       expect(clearNotifications, 0);
     });
 
-    test('notifyChanged with empty name preserves lastChangedAttributeName', () {
+    test('notifyChanged with empty name preserves lastChangedAttributeName',
+        () {
       final bus = AttributeChangeBus();
       final validAttr = AttributeModel(
         type: 'String',

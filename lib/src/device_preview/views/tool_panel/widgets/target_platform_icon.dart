@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An icon for a [TargetPlatform].
 class TargetPlatformIcon extends StatelessWidget {

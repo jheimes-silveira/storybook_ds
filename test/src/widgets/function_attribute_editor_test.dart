@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
@@ -31,7 +30,9 @@ void main() {
       expect(const FunctionAttributeEditor().handles(attr), isFalse);
     });
 
-    test('handles returns false for Function* type-string with wrong variableOptionType', () {
+    test(
+        'handles returns false for Function* type-string with wrong variableOptionType',
+        () {
       // Cria um DTO "malformado" com type="Function" mas variableOptionType=DefaultType.
       final attr = AttributeModel(
         type: 'Function',
@@ -111,8 +112,7 @@ void main() {
       expect(find.textContaining('Tipo inválido'), findsNothing);
     });
 
-    testWidgets('shows "Não disparar" chip and scenario chips',
-        (tester) async {
+    testWidgets('shows "Não disparar" chip and scenario chips', (tester) async {
       final attr = AttributeModel.function(
         name: 'onTap',
         function: () {},
@@ -146,7 +146,8 @@ void main() {
       // → botão desabilitado.
       const buttonFinder = ValueKey('function-dispatch-onTap');
       expect(find.byKey(buttonFinder), findsOneWidget);
-      final buttonWidget = tester.widget<ElevatedButton>(find.byKey(buttonFinder));
+      final buttonWidget =
+          tester.widget<ElevatedButton>(find.byKey(buttonFinder));
       expect(buttonWidget.onPressed, isNull);
 
       // Seleciona "Tap rápido".
@@ -193,7 +194,8 @@ void main() {
 
       await tester.tap(find.text('Set to 42'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('function-dispatch-onChange')));
+      await tester
+          .tap(find.byKey(const ValueKey('function-dispatch-onChange')));
       await tester.pumpAndSettle();
 
       expect(captured, 42);
@@ -213,15 +215,15 @@ void main() {
 
       await tester.tap(find.text('Bad'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('function-dispatch-onChange')));
+      await tester
+          .tap(find.byKey(const ValueKey('function-dispatch-onChange')));
       await tester.pumpAndSettle();
 
       // O histórico mostra "ERR ..." para o erro capturado.
       expect(find.textContaining('ERR'), findsOneWidget);
     });
 
-    testWidgets(
-        'Function with no scenarios allows direct dispatch (nullary)',
+    testWidgets('Function with no scenarios allows direct dispatch (nullary)',
         (tester) async {
       var invoked = 0;
       final attr = AttributeModel.function(

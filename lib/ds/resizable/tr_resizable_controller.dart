@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Controller managing normalized panel proportions for [TrResizable].
 ///
@@ -17,12 +18,13 @@ class TrResizableController extends ChangeNotifier {
     List<double>? maxExtents,
     this.minExtent = 0.0,
     this.minRatio = 0.0,
-  }) : assert(minExtent >= 0.0, 'minExtent must not be negative'),
-       assert(
-         minRatio >= 0.0 && minRatio < 0.5,
-         'minRatio must be in [0.0, 0.5)',
-       ),
-       _minExtents = minExtents != null ? List<double>.from(minExtents) : null {
+  })  : assert(minExtent >= 0.0, 'minExtent must not be negative'),
+        assert(
+          minRatio >= 0.0 && minRatio < 0.5,
+          'minRatio must be in [0.0, 0.5)',
+        ),
+        _minExtents =
+            minExtents != null ? List<double>.from(minExtents) : null {
     if (initialRatios.length < 2) {
       throw ArgumentError.value(
         initialRatios,
@@ -53,6 +55,8 @@ class TrResizableController extends ChangeNotifier {
   }
 
   static const double _epsilon = 1e-12;
+
+  bool _resizeNotifyScheduled = false;
 
   late final List<double> _initialRatios;
   late List<double> _ratios;
@@ -177,6 +181,7 @@ class TrResizableController extends ChangeNotifier {
     List<double>? minExtents,
     List<double>? maxExtents,
     double? minExtentOverride,
+    bool coalesceNotify = false,
   }) {
     RangeError.checkValueInInterval(index, 0, _ratios.length - 2, 'index');
     if (!deltaRatio.isFinite || deltaRatio.abs() <= _epsilon) {
@@ -224,9 +229,8 @@ class TrResizableController extends ChangeNotifier {
     );
 
     final maxFromRightMin = math.max(minLeft, pairSum - minRight);
-    final maxFromLeftMax = maxLeftRatio != null
-        ? math.min(pairSum, maxLeftRatio)
-        : pairSum;
+    final maxFromLeftMax =
+        maxLeftRatio != null ? math.min(pairSum, maxLeftRatio) : pairSum;
     var maxLeft = math.min(maxFromRightMin, maxFromLeftMax);
     if (maxLeft < minLeft) {
       maxLeft = minLeft;
@@ -251,7 +255,27 @@ class TrResizableController extends ChangeNotifier {
     _ratios[index] = newLeft;
     _ratios[index + 1] = newRight;
     _reconcileSum();
+    if (coalesceNotify) {
+      _notifyResizeListenersCoalesced();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  /// Durante arraste, no máximo uma notificação por frame.
+  void _notifyResizeListenersCoalesced() {
+    if (_resizeNotifyScheduled) return;
     notifyListeners();
+    _resizeNotifyScheduled = true;
+    SchedulerBinding.instance.scheduleFrameCallback((_) {
+      _resizeNotifyScheduled = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _resizeNotifyScheduled = false;
+    super.dispose();
   }
 
   /// Sets the proportion of panel [index] relative to the combined extent of
@@ -263,6 +287,7 @@ class TrResizableController extends ChangeNotifier {
     List<double>? minExtents,
     List<double>? maxExtents,
     double? minExtentOverride,
+    bool coalesceNotify = false,
   }) {
     RangeError.checkValueInInterval(index, 0, _ratios.length - 2, 'index');
     if (!targetLeftRatio.isFinite) {
@@ -275,6 +300,7 @@ class TrResizableController extends ChangeNotifier {
       minExtents: minExtents,
       maxExtents: maxExtents,
       minExtentOverride: minExtentOverride,
+      coalesceNotify: coalesceNotify,
     );
   }
 
@@ -325,10 +351,9 @@ class TrResizableController extends ChangeNotifier {
     required double? minExtentOverride,
   }) {
     final controllerPixelMin = minExtentFor(index);
-    final widgetPixelMin =
-        (minExtents != null && index < minExtents.length)
-            ? minExtents[index]
-            : (minExtentOverride ?? 0.0);
+    final widgetPixelMin = (minExtents != null && index < minExtents.length)
+        ? minExtents[index]
+        : (minExtentOverride ?? 0.0);
     final resolvedPixelMin = math.max(controllerPixelMin, widgetPixelMin);
 
     if (totalExtent != null && totalExtent > 0) {
@@ -347,16 +372,14 @@ class TrResizableController extends ChangeNotifier {
       return null;
     }
     final controllerPixelMax = maxExtentFor(index);
-    final rawWidgetPixelMax =
-        (maxExtents != null && index < maxExtents.length)
-            ? maxExtents[index]
-            : null;
-    final widgetPixelMax =
-        (rawWidgetPixelMax != null &&
-                rawWidgetPixelMax.isFinite &&
-                rawWidgetPixelMax >= 0.0)
-            ? rawWidgetPixelMax
-            : null;
+    final rawWidgetPixelMax = (maxExtents != null && index < maxExtents.length)
+        ? maxExtents[index]
+        : null;
+    final widgetPixelMax = (rawWidgetPixelMax != null &&
+            rawWidgetPixelMax.isFinite &&
+            rawWidgetPixelMax >= 0.0)
+        ? rawWidgetPixelMax
+        : null;
 
     final double? resolvedPixelMax;
     if (controllerPixelMax != null && widgetPixelMax != null) {
@@ -391,7 +414,7 @@ class TrResizableController extends ChangeNotifier {
           value,
           'maxExtents[$i]',
           'Maximum extent must be greater than or equal to minimum extent '
-          '($minForIndex).',
+              '($minForIndex).',
         );
       }
     }

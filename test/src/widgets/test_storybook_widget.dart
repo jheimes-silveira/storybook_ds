@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';
@@ -101,5 +100,3 @@ class TestStorybookState extends State<TestStorybook> {
     );
   }
 }
-
-

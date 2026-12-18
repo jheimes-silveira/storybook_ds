@@ -1,11 +1,17 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:storybook_ds/src/l10n/storybook_strings.dart';
 import 'package:storybook_ds/src/device_preview/device_preview.dart';
 import 'package:storybook_ds/src/device_preview/model/tools_panel_model.dart';
+import 'package:storybook_ds/src/device_preview/views/tool_panel/left_panel_rail_actions.dart';
+import 'package:storybook_ds/src/device_preview/views/tool_panel/right_panel_rail_actions.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/accessibility.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/device.dart';
-import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/section.dart';
-import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/settings.dart';
 import 'package:storybook_ds/src/models/multiple_theme_settings.dart';
 import 'package:storybook_ds/src/models/storybook_panels_config.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
@@ -16,12 +22,12 @@ import 'package:storybook_ds/src/utils/typedef_storybook.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_change_bus.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_registry.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_strategies.dart';
-
 import '../../models/model/attribute_model.dart';
-import '../../utils/utils.dart';
 import '../content_widget.dart';
 
 import 'storybook_component/storybook_component.dart';
+import 'storybook_generated_code_view.dart';
+import 'storybook_tab_chrome.dart';
 
 abstract class Storybook<T extends StatefulWidget> extends State<T> {
   StoryBookComponentController? internalController;
@@ -79,6 +85,12 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
   /// Sobrescreva para customizar fundo, cores, título, borda e divisórias.
   StorybookToolPanelTheme? get toolPanelTheme => null;
 
+  /// Cor do canvas do device preview (área atrás do dispositivo).
+  ///
+  /// Se null, usa [StorybookToolPanelTheme.backgroundColor] quando definido,
+  /// senão [ThemeData.scaffoldBackgroundColor] do tema do app.
+  Color? get previewBackgroundColor => null;
+
   /// Flag de inicialização: registra as estratégias padrão do
   /// [AttributeEditorRegistry] apenas uma vez por processo.
   static bool _strategiesRegistered = false;
@@ -88,10 +100,14 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
   /// pendentes sem chamar `setState(() {})` cegamente. Cada
   /// `Storybook` possui a sua própria instância — não é singleton.
   final AttributeChangeBus _changeBus = AttributeChangeBus();
+  late final _LeftRailRefresh _leftRailRefresh = _LeftRailRefresh();
+  bool _splitCodeBesidePreview = false;
+  final ValueNotifier<bool> _splitCodeListenable = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
+    controller.addListener(_syncLeftRailFromController);
     // Garante (uma única vez no processo) que as estratégias padrão
     // estão registradas no [AttributeEditorRegistry].
     if (!_strategiesRegistered) {
@@ -102,10 +118,29 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
 
   @override
   void dispose() {
+    _splitCodeListenable.dispose();
+    controller.removeListener(_syncLeftRailFromController);
+    _leftRailRefresh.dispose();
     if (_ownsInternalController) {
       internalController?.dispose();
     }
     super.dispose();
+  }
+
+  void _syncLeftRailFromController() {
+    _leftRailRefresh.maybeNotify(_leftPanelRailInput());
+  }
+
+  LeftPanelRailInput _leftPanelRailInput() {
+    final props = controller.value;
+    return LeftPanelRailInput(
+      attributes: props.attributes,
+      selectedConstructor: props.selectedConstructor ?? '',
+      changeBus: _changeBus,
+      onAttributes: (attrs, attr) => onUpdateAttributes(attrs),
+      multipleThemeSettings: multipleThemeSettings,
+      hasExtra: extraAttributesConfigCustom != null,
+    );
   }
 
   @protected
@@ -131,42 +166,43 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = storybookTheme ?? StorybookTheme.defaults();
-    final viewInsets = MediaQuery.viewInsetsOf(context);
-    final availableHeight =
-        (MediaQuery.sizeOf(context).height - viewInsets.bottom) * 0.97;
-
+    final theme = StorybookTheme.resolve(context, override: storybookTheme);
+    final panels = panelsConfig ?? const StorybookPanelsConfig();
     return StorybookThemeScope(
       theme: theme,
       child: Scaffold(
         resizeToAvoidBottomInset: true,
         body: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                _StoryPreview(
-                  height: availableHeight,
-                  controller: controller,
-                  buildComponentWidget: buildComponentWidget,
-                  multipleThemeSettings: multipleThemeSettings,
-                  onUpdateTheme: onUpdateTheme,
-                  onUpdateAttributes: onUpdateAttributes,
-                  description: description,
-                  title: title,
-                  nameObjectInDisplay: nameObjectInDisplay,
-                  onSelectedConstructor: onUpdateSelectedConstructor,
-                  updatePreviewCode: updatePreviewCode,
-                  extraAttributesConfigCustom: extraAttributesConfigCustom,
-                  changeBus: _changeBus,
-                  panelsConfig: panelsConfig,
-                  toolPanelTheme: toolPanelTheme,
-                ),
-                _StoryCodeView(
-                  controller: controller,
-                  nameObjectInDisplay: nameObjectInDisplay,
-                  updatePreviewCode: updatePreviewCode,
-                ),
-              ],
+          child: StorybookTabChrome(
+            splitCodeBesidePreview: _splitCodeBesidePreview,
+            onSplitCodeBesidePreviewChanged: (enabled) {
+              _splitCodeListenable.value = enabled;
+              setState(() => _splitCodeBesidePreview = enabled);
+            },
+            preview: _StoryPreview(
+              splitCodeListenable: _splitCodeListenable,
+              controller: controller,
+              buildComponentWidget: buildComponentWidget,
+              multipleThemeSettings: multipleThemeSettings,
+              onUpdateTheme: onUpdateTheme,
+              onUpdateAttributes: onUpdateAttributes,
+              description: description,
+              title: title,
+              nameObjectInDisplay: nameObjectInDisplay,
+              onSelectedConstructor: onUpdateSelectedConstructor,
+              updatePreviewCode: updatePreviewCode,
+              extraAttributesConfigCustom: extraAttributesConfigCustom,
+              changeBus: _changeBus,
+              panelsConfig: panels,
+              toolPanelTheme: toolPanelTheme,
+              previewBackgroundColor: previewBackgroundColor,
+              leftRailRefresh: _leftRailRefresh,
+              leftPanelRailInput: _leftPanelRailInput,
+            ),
+            codeView: _StoryCodeView(
+              controller: controller,
+              nameObjectInDisplay: nameObjectInDisplay,
+              updatePreviewCode: updatePreviewCode,
             ),
           ),
         ),
@@ -226,7 +262,7 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
 /// Preview subtree - renders DevicePreview + buildComponentWidget
 class _StoryPreview extends StatelessWidget {
   const _StoryPreview({
-    required this.height,
+    required this.splitCodeListenable,
     required this.controller,
     required this.buildComponentWidget,
     required this.multipleThemeSettings,
@@ -241,9 +277,11 @@ class _StoryPreview extends StatelessWidget {
     required this.changeBus,
     required this.panelsConfig,
     required this.toolPanelTheme,
+    required this.previewBackgroundColor,
+    required this.leftRailRefresh,
+    required this.leftPanelRailInput,
   });
 
-  final double height;
   final StoryBookComponentController controller;
   final Widget Function(BuildContext) buildComponentWidget;
   final MultipleThemeSettings? multipleThemeSettings;
@@ -261,66 +299,107 @@ class _StoryPreview extends StatelessWidget {
   final AttributeChangeBus changeBus;
   final StorybookPanelsConfig? panelsConfig;
   final StorybookToolPanelTheme? toolPanelTheme;
+  final Color? previewBackgroundColor;
+  final _LeftRailRefresh leftRailRefresh;
+  final LeftPanelRailInput Function() leftPanelRailInput;
+  final ValueListenable<bool> splitCodeListenable;
 
   @override
   Widget build(BuildContext context) {
     final effectiveToolPanelTheme =
         toolPanelTheme ?? StorybookToolPanelTheme.defaults;
-    return SizedBox(
-      height: height,
-      child: Center(
-        child: SizedBox(
-          height: height,
-          child: StorybookToolPanelThemeScope(
-            theme: effectiveToolPanelTheme,
-            child: DevicePreview(
-              enabled: true,
-              isToolbarVisible: true,
-              panelsConfig: panelsConfig,
-              toolsPanelRight: ToolsPanelModel(
-                tools: const [
-                  DeviceSection(),
-                  AccessibilitySection(),
-                  SettingsSection(),
-                ],
-              ),
-              toolsPanelLeft: ToolsPanelModel(
-                tools: [
-                  ToolPanelSection(
-                    title: '',
-                    children: [
-                      _ContentPanelBuilder(
-                        controller: controller,
-                        multipleThemeSettings: multipleThemeSettings,
-                        onUpdateTheme: onUpdateTheme,
-                        onUpdateAttributes: onUpdateAttributes,
-                        description: description,
-                        title: title,
-                        nameObjectInDisplay: nameObjectInDisplay,
-                        onSelectedConstructor: onSelectedConstructor,
-                        updatePreviewCode: updatePreviewCode,
-                        extraAttributesConfigCustom:
-                            extraAttributesConfigCustom,
-                        changeBus: changeBus,
-                      ),
-                    ],
-                  ),
-                ],
-                panelWidth: 400,
-              ),
-              builder: (context2) => MaterialApp(
-                builder: DevicePreview.appBuilder,
-                theme: Theme.of(context),
-                debugShowCheckedModeBanner: false,
-                home: ValueListenableBuilder<StoryBookComponentProperties>(
-                  valueListenable: controller,
-                  builder: (context3, _, __) => buildComponentWidget(context3),
-                ),
-              ),
+    final leftPanelWidth = panelsConfig?.leftPanelPreferredWidth ?? 360.0;
+
+    final toolsPanelRightDevice = ToolsPanelModel(
+      appBarTitle: StorybookStrings.devicePanelTitle(context),
+      tools: const [
+        DeviceSection(),
+        AccessibilitySection(),
+      ],
+      railActionsBuilder: (ctx) => buildRightPanelRailActions(
+        ctx,
+        const RightPanelRailSections(),
+      ),
+    );
+
+    final toolsPanelRightSplitCode = ToolsPanelModel(
+      appBarTitle: StorybookStrings.generatedCodePanelTitle(context),
+      tools: [
+        GeneratedCodeSidePanelSliver(
+          controller: controller,
+          nameObjectInDisplay: nameObjectInDisplay,
+          updatePreviewCode: updatePreviewCode,
+        ),
+      ],
+    );
+
+    Widget preview = StorybookToolPanelThemeScope(
+      theme: effectiveToolPanelTheme,
+      child: DevicePreview(
+        key: const ValueKey('storybook-device-preview'),
+        enabled: true,
+        isToolbarVisible: true,
+        splitCodeListenable: splitCodeListenable,
+        panelsConfig: panelsConfig,
+        backgroundColor: previewBackgroundColor,
+        toolsPanelRight: toolsPanelRightDevice,
+        toolsPanelRightSplitCode: toolsPanelRightSplitCode,
+        toolsPanelLeft: ToolsPanelModel(
+          appBarTitle: StorybookStrings.attributesPanelTitle(context),
+          tools: [
+            _ContentPanelBuilder(
+              controller: controller,
+              multipleThemeSettings: multipleThemeSettings,
+              onUpdateTheme: onUpdateTheme,
+              onUpdateAttributes: onUpdateAttributes,
+              description: description,
+              title: title,
+              nameObjectInDisplay: nameObjectInDisplay,
+              onSelectedConstructor: onSelectedConstructor,
+              updatePreviewCode: updatePreviewCode,
+              extraAttributesConfigCustom: extraAttributesConfigCustom,
+              changeBus: changeBus,
+            ),
+          ],
+          panelWidth: leftPanelWidth,
+          railListenable: leftRailRefresh,
+          railActionsBuilder: (ctx) => buildLeftPanelRailActions(
+            ctx,
+            leftPanelRailInput(),
+          ),
+        ),
+        builder: (context2) => MaterialApp(
+          useInheritedMediaQuery: true,
+          builder: DevicePreview.appBuilder,
+          theme: Theme.of(context),
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('pt', 'BR'),
+            Locale('en'),
+          ],
+          home: ValueListenableBuilder<StoryBookComponentProperties>(
+            valueListenable: controller,
+            builder: (context3, _, __) => RepaintBoundary(
+              child: buildComponentWidget(context3),
             ),
           ),
         ),
       ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        return SizedBox(
+          height: height,
+          child: Center(child: SizedBox(height: height, child: preview)),
+        );
+      },
     );
   }
 }
@@ -409,6 +488,7 @@ class _ContentPanelBuilderState extends State<_ContentPanelBuilder> {
   @override
   Widget build(BuildContext context) {
     return ContentWidget(
+      asPanelSlivers: true,
       multipleThemeSettings: widget.multipleThemeSettings,
       onUpdateTheme: widget.onUpdateTheme,
       attributes: _attributes,
@@ -428,8 +508,8 @@ class _ContentPanelBuilderState extends State<_ContentPanelBuilder> {
   }
 }
 
-/// Code view subtree - renders the generated code snippet with memoization
-class _StoryCodeView extends StatefulWidget {
+/// Aba dedicada ao código gerado (tela cheia).
+class _StoryCodeView extends StatelessWidget {
   const _StoryCodeView({
     required this.controller,
     required this.nameObjectInDisplay,
@@ -444,98 +524,32 @@ class _StoryCodeView extends StatefulWidget {
       int level}) updatePreviewCode;
 
   @override
-  State<_StoryCodeView> createState() => _StoryCodeViewState();
-}
-
-class _StoryCodeViewState extends State<_StoryCodeView> {
-  late String _cachedCode;
-
-  @override
-  void initState() {
-    super.initState();
-    _cachedCode = _generateCode();
-    widget.controller.addListener(_onControllerChanged);
-  }
-
-  @override
-  void didUpdateWidget(_StoryCodeView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.controller != oldWidget.controller) {
-      oldWidget.controller.removeListener(_onControllerChanged);
-      widget.controller.addListener(_onControllerChanged);
-      _cachedCode = _generateCode();
-    } else if (widget.nameObjectInDisplay != oldWidget.nameObjectInDisplay) {
-      _cachedCode = _generateCode();
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onControllerChanged);
-    super.dispose();
-  }
-
-  void _onControllerChanged() {
-    final nextCode = _generateCode();
-    if (nextCode != _cachedCode) {
-      setState(() {
-        _cachedCode = nextCode;
-      });
-    }
-  }
-
-  String _generateCode() {
-    return widget.updatePreviewCode(
-      widget.controller.attributes,
-      selectedConstructor: widget.controller.selectedConstructor ?? '',
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final code = _cachedCode;
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Stack(
-        children: [
-          Card(
-            elevation: 0,
-            color: Colors.grey.shade900,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        Expanded(
-                          child: SelectableText(
-                            code,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge
-                                ?.copyWith(color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1200),
+        child: RepaintBoundary(
+          child: StorybookGeneratedCodeView(
+            key: const ValueKey('story-code-view'),
+            controller: controller,
+            nameObjectInDisplay: nameObjectInDisplay,
+            updatePreviewCode: updatePreviewCode,
           ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: IconButton(
-              color: Colors.white,
-              onPressed: () => Utils.copyClipboard(code),
-              icon: const Icon(Icons.copy, size: 20),
-            ),
-          ),
-        ],
+        ),
       ),
     );
+  }
+}
+
+/// Atualiza o rail colapsado esquerdo apenas quando rótulos/estado visível mudam.
+class _LeftRailRefresh extends ChangeNotifier {
+  int? _fingerprint;
+
+  void maybeNotify(LeftPanelRailInput input) {
+    final next = computeLeftPanelRailFingerprint(input);
+    if (next == _fingerprint) return;
+    _fingerprint = next;
+    notifyListeners();
   }
 }

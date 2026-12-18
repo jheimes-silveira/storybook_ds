@@ -1,5 +1,7 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:storybook_ds/src/device_preview/device_preview_layout.dart';
+import 'package:storybook_ds/src/l10n/storybook_strings.dart';
+import 'package:storybook_ds/src/theme/storybook_spacing.dart';
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/src/device_preview/views/theme.dart';
 
@@ -49,13 +51,14 @@ class DevicePreviewSmallLayout extends StatelessWidget {
             final sheet = scaffoldKey.currentState?.showBottomSheet(
               (context) => ClipRRect(
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  topRight: Radius.circular(10),
+                  topLeft: Radius.circular(StorybookSpacing.sm),
+                  topRight: Radius.circular(StorybookSpacing.sm),
                 ),
                 child: ToolPanel(
                   isModal: true,
                   isRight: isRight,
                   slivers: model.tools,
+                  appBarTitle: model.appBarTitle,
                 ),
               ),
               constraints: BoxConstraints(
@@ -82,24 +85,90 @@ class _BottomToolbar extends StatelessWidget {
   final Function(ToolsPanelModel model) showPanel;
   final ToolsPanelModel toolsPanelRight;
   final ToolsPanelModel toolsPanelLeft;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Material(
-      child: ListTile(
-        leading: Row(
-          mainAxisSize: MainAxisSize.min,
+      elevation: 0,
+      child: SizedBox(
+        height: DevicePreviewLayout.bottomToolbarHeight,
+        child: Row(
           children: [
             if (toolsPanelLeft.tools.isNotEmpty)
-              IconButton(
-                onPressed: () => showPanel(toolsPanelLeft),
-                icon: const Icon(Icons.tune),
+              Expanded(
+                child: _BottomToolbarAction(
+                  icon: Icons.tune_rounded,
+                  label: StorybookStrings.bottomBarAttributes(context),
+                  semanticsLabel:
+                      StorybookStrings.attributesPanelTitle(context),
+                  onPressed: () => showPanel(toolsPanelLeft),
+                ),
+              ),
+            if (toolsPanelLeft.tools.isNotEmpty &&
+                toolsPanelRight.tools.isNotEmpty)
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: theme.dividerColor,
               ),
             if (toolsPanelRight.tools.isNotEmpty)
-              IconButton(
-                onPressed: () => showPanel(toolsPanelRight),
-                icon: const Icon(Icons.tune),
+              Expanded(
+                child: _BottomToolbarAction(
+                  icon: Icons.smartphone_rounded,
+                  label: StorybookStrings.bottomBarDevice(context),
+                  semanticsLabel: StorybookStrings.devicePanelTitle(context),
+                  onPressed: () => showPanel(toolsPanelRight),
+                ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomToolbarAction extends StatelessWidget {
+  const _BottomToolbarAction({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: InkWell(
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: StorybookSpacing.sm,
+            vertical: StorybookSpacing.xs,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 22, color: theme.colorScheme.onSurface),
+              const SizedBox(height: StorybookSpacing.xs),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

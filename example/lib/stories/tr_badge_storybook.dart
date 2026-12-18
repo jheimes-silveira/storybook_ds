@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 import 'package:trama_ui/trama_ui.dart';
 
@@ -178,7 +177,8 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
   late final List<AttributeModel> attributes = [
     AttributeModel.string(
       name: 'label',
-      description: 'Texto curto exibido dentro do badge (ex.: Ativo, PRO, Novo).',
+      description:
+          'Texto curto exibido dentro do badge (ex.: Ativo, PRO, Novo).',
       selectedValue: 'Ativo',
       required: true,
       builders: _trBadgeBuildersAll,
@@ -206,7 +206,8 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
     ),
     AttributeModel.enumType(
       name: 'stylePreset',
-      description: 'Sobrescrita opcional de TrBadgeStyle (cores semânticas, densidade ou formato).',
+      description:
+          'Sobrescrita opcional de TrBadgeStyle (cores semânticas, densidade ou formato).',
       selectedValue: TrBadgeStylePreset.inherited,
       values: TrBadgeStylePreset.values,
       builders: _trBadgeBuildersAll,
@@ -353,8 +354,8 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
   }
 
   TrBadgeStyle? _buildStyle(BuildContext context) {
-    final preset =
-        _knob<TrBadgeStylePreset>('stylePreset') ?? TrBadgeStylePreset.inherited;
+    final preset = _knob<TrBadgeStylePreset>('stylePreset') ??
+        TrBadgeStylePreset.inherited;
     if (preset == TrBadgeStylePreset.inherited) {
       return null;
     }
@@ -796,9 +797,8 @@ class _StoryOptionChip extends StatelessWidget {
     final backgroundColor = selected
         ? theme.chipSelectedBackgroundColor
         : theme.chipUnselectedBackgroundColor;
-    final textColor = selected
-        ? theme.chipSelectedTextColor
-        : theme.chipUnselectedTextColor;
+    final textColor =
+        selected ? theme.chipSelectedTextColor : theme.chipUnselectedTextColor;
 
     return GestureDetector(
       onTap: onTap,

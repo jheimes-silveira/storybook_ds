@@ -1,15 +1,14 @@
 ﻿import 'package:example/custom_card_storybook.dart';
 import 'package:example/main.dart';
 import 'package:example/stories/showroom_story_registry.dart';
-import 'package:example/stories/tr_alert_storybook.dart';
-import 'package:example/stories/tr_badge_storybook.dart';
 import 'package:example/stories/tr_button_storybook.dart';
 import 'package:example/stories/tr_card_storybook.dart';
+import 'package:example/stories/tr_icon_button_storybook.dart';
 import 'package:example/stories/tr_text_field_storybook.dart';
+import 'package:example/stories/tr_tooltip_storybook.dart';
 import 'package:example/theme/showroom_theme_picker_dialog.dart';
 import 'package:example/theme/showroom_theme_preset.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 // ignore: implementation_imports
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';
@@ -170,13 +169,21 @@ void main() {
   );
 
   test(
-    'CT-001: showroomStories expõe 6 stories nos grupos Trama UI e Referência com TrButton como inicial',
+    'CT-001: showroomStories expõe 10 stories em 4 grupos com TrButton como inicial',
     () {
-      expect(showroomStories.length, equals(6));
+      expect(showroomStories.length, equals(10));
       expect(showroomStories.first.label, equals('TrButton'));
 
-      final tramaUiLabels = showroomStories
-          .where((e) => e.group == ShowroomStoryGroup.tramaUi)
+      final formsLabels = showroomStories
+          .where((e) => e.group == ShowroomStoryGroup.forms)
+          .map((e) => e.label)
+          .toList();
+      final surfaceLabels = showroomStories
+          .where((e) => e.group == ShowroomStoryGroup.surface)
+          .map((e) => e.label)
+          .toList();
+      final indicationLabels = showroomStories
+          .where((e) => e.group == ShowroomStoryGroup.indication)
           .map((e) => e.label)
           .toList();
       final referenceLabels = showroomStories
@@ -185,8 +192,16 @@ void main() {
           .toList();
 
       expect(
-        tramaUiLabels,
-        equals(['TrButton', 'TrTextField', 'TrCard', 'TrAlert', 'TrBadge']),
+        formsLabels,
+        equals(['TrButton', 'TrTextField', 'TrIconButton']),
+      );
+      expect(
+        surfaceLabels,
+        equals(['TrCard', 'TrAlert', 'TrBadge']),
+      );
+      expect(
+        indicationLabels,
+        equals(['TrTooltip', 'TrSkeleton', 'TrStepIndicator']),
       );
       expect(referenceLabels, equals(['CustomCard']));
     },
@@ -196,7 +211,7 @@ void main() {
     'CT-002: showroomStories impede IDs duplicados/vazios e faz fallback seguro',
     () {
       final ids = showroomStories.map((e) => e.id).toList();
-      expect(ids.toSet().length, equals(6));
+      expect(ids.toSet().length, equals(10));
       for (final id in ids) {
         expect(id.trim().isNotEmpty, isTrue);
       }
@@ -216,8 +231,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TrSidebar), findsOneWidget);
-      expect(find.text('Trama UI'), findsOneWidget);
-      expect(find.text('Referência'), findsOneWidget);
+      final sidebar = find.byType(TrSidebar);
+      expect(
+        find.descendant(of: sidebar, matching: find.text('Formulário')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sidebar, matching: find.text('Superfície')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sidebar, matching: find.text('Indicação')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sidebar, matching: find.text('Referência')),
+        findsOneWidget,
+      );
       expect(find.byType(TrButtonStorybook), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -400,7 +430,7 @@ void main() {
   );
 
   testWidgets(
-    'CT-010: Navegação sequencial por todos os 5 componentes Trama UI e CustomCard troca a story sem exceções',
+    'CT-010: Navegação sequencial por stories do menu troca componente sem exceções',
     (tester) async {
       _setViewport(tester, const Size(1280, 800));
 
@@ -409,9 +439,9 @@ void main() {
 
       final steps = <(String, Type)>[
         ('TrTextField', TrTextFieldStorybook),
+        ('TrIconButton', TrIconButtonStorybook),
         ('TrCard', TrCardStorybook),
-        ('TrAlert', TrAlertStorybook),
-        ('TrBadge', TrBadgeStorybook),
+        ('TrTooltip', TrTooltipStorybook),
         ('CustomCard', CustomCardStorybook),
         ('TrButton', TrButtonStorybook),
       ];

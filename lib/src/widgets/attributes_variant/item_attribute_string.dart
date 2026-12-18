@@ -1,7 +1,6 @@
-﻿import 'dart:async';
+import 'dart:async';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 /// Widget de input de texto (String) com type-safety robusta e suporte a
@@ -126,13 +125,12 @@ class _ItemAttributeStringState extends State<ItemAttributeString> {
               runSpacing: 8,
               children: options.asMap().entries.map((entry) {
                 final option = entry.value;
-                final isSelected = widget.attribute.selectedValue?.value ==
-                    option.value;
+                final isSelected =
+                    widget.attribute.selectedValue?.value == option.value;
                 return Tooltip(
                   message: isSelected ? 'Selecionado' : 'Selecionar',
                   child: KeyedSubtree(
-                    key: ValueKey(
-                        'chip-${widget.attribute.name}-${entry.key}'),
+                    key: ValueKey('chip-${widget.attribute.name}-${entry.key}'),
                     child: _Chip(
                       label: option.textInSelectedOptions,
                       selected: isSelected,

@@ -12,6 +12,7 @@ firebase.json
 # Internal specs, ADRs, architecture docs, and marketing assets
 docs/
 post/
+AUDITORIA_LAYOUT_UX_UI.md
 
 # Companion code-generator package (published/consumed separately via path)
 builder/

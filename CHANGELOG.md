@@ -1,3 +1,31 @@
+## Unreleased
+
+---
+
+## [1.5.0] - 2026-12-18
+
+Versão focada em **UX dos painéis laterais, teclado virtual no preview, tokens de layout e compatibilidade com Flutter 3.47+** via `material_ui`. **Nenhuma breaking change documentada** — retrocompatível com `1.4.x` para APIs públicas estáveis.
+
+### Added
+
+- **Rails colapsados nos painéis laterais (`>= 700px`)** — faixa fixa de `64px` com botão animado `panel-toggle-left` / `panel-toggle-right`, ícones por ação (toggle, navegação ou editor), tooltips com estado e divisores entre grupos; sem nova dependência externa.
+- **`StorybookVirtualKeyboard`** — teclado virtual interno mais legível (layout responsivo, contraste alto, mesma altura/`viewInsets` do `device_frame`).
+- **`StorybookBreakpoints` / `StorybookSpacing`** — tokens para breakpoints e espaçamento usados no shell.
+- **`StorybookStrings` (l10n básica)** — rótulos PT/EN para elementos do chrome do storybook.
+
+### Changed
+
+- Pickers **Device model** e **Locale** passam a exibir `leading` com `Icons.arrow_back_rounded` e tooltip `Back`.
+- `ToolsPanelModel` aceita `railActionsBuilder` e `railListenable` opcionais (uso interno); painéis sem builder continuam com rail mínimo (apenas expandir).
+- **Imports de UI** migrados para `package:material_ui/material_ui.dart` (recomendação Flutter 3.47+); dependência `material_ui` adicionada ao pacote.
+- **`trama_json_view`** com constraint semver (`^0.1.0`).
+
+### Fixed
+
+- Showroom de exemplo: `TrSidebarItem` com `id` estável; testes e temas alinhados a `material_ui`/`trama_ui`.
+
+---
+
 ## [1.4.2] - 2026-12-10
 
 Versão de **conformidade 100% com pub.dev (160/160 pontos)** e higiene de empacotamento. **Nenhuma breaking change** — 100% compatível com `1.4.1`.

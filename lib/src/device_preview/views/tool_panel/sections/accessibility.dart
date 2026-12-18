@@ -1,9 +1,13 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/src/device_preview/state/store.dart';
+import 'package:storybook_ds/src/l10n/storybook_strings.dart';
 
+import '../panel_option_icon.dart';
+import '../panel_rail_theme.dart';
+import '../right_panel_icons.dart';
 import 'section.dart';
 
 /// All the simulated accessibility settings.
@@ -45,23 +49,23 @@ class AccessibilitySection extends StatelessWidget {
     final invertColors = context.select(
       (DevicePreviewStore store) => store.data.invertColors,
     );
-    final baseIconColor =
-        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
+    final rail = PanelRailThemeData.of(context);
     return ToolPanelSection(
-      title: 'Accessibility',
+      title: StorybookStrings.accessibilitySection(context),
       children: [
         if (this.accessibleNavigation)
           ListTile(
             key: const Key('accessible-navigation'),
-            title: const Text('Accessible navigation'),
-            subtitle: Text(accessibleNavigation ? 'Enabled' : 'Disabled'),
-            trailing: Icon(
+            title: Text(StorybookStrings.accessibleNavigation(context)),
+            subtitle: Text(
               accessibleNavigation
-                  ? Icons.accessible_forward
-                  : Icons.accessible_rounded,
-              color: baseIconColor.withValues(
-                alpha: accessibleNavigation ? 1.0 : 0.3,
-              ),
+                  ? StorybookStrings.enabled(context)
+                  : StorybookStrings.disabled(context),
+            ),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.accessibleOff,
+              selectedIcon: RightPanelIcons.accessibleOn,
+              isActive: accessibleNavigation,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
@@ -73,15 +77,16 @@ class AccessibilitySection extends StatelessWidget {
         if (this.invertColors)
           ListTile(
             key: const Key('invert-colors'),
-            title: const Text('Invert colors'),
-            subtitle: Text(invertColors ? 'Enabled' : 'Disabled'),
-            trailing: Icon(
+            title: Text(StorybookStrings.invertColors(context)),
+            subtitle: Text(
               invertColors
-                  ? Icons.format_color_reset_rounded
-                  : Icons.format_color_reset_outlined,
-              color: baseIconColor.withValues(
-                alpha: invertColors ? 1.0 : 0.3,
-              ),
+                  ? StorybookStrings.enabled(context)
+                  : StorybookStrings.disabled(context),
+            ),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.invertOff,
+              selectedIcon: RightPanelIcons.invertOn,
+              isActive: invertColors,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
@@ -93,13 +98,15 @@ class AccessibilitySection extends StatelessWidget {
         if (this.boldText)
           ListTile(
             key: const Key('bold-text'),
-            title: const Text('Bold text'),
-            subtitle: Text(boldText ? 'Enabled' : 'Disabled'),
-            trailing: Icon(
-              Icons.format_bold,
-              color: baseIconColor.withValues(
-                alpha: boldText ? 1.0 : 0.3,
-              ),
+            title: Text(StorybookStrings.boldText(context)),
+            subtitle: Text(
+              boldText
+                  ? StorybookStrings.enabled(context)
+                  : StorybookStrings.disabled(context),
+            ),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.boldText,
+              isActive: boldText,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
@@ -111,7 +118,7 @@ class AccessibilitySection extends StatelessWidget {
         if (this.textScalingFactor) ...[
           ListTile(
             key: const Key('text-scaling-factor'),
-            title: const Text('Text scaling factor'),
+            title: Text(StorybookStrings.textScalingFactor(context)),
             subtitle: Text(textScalingFactor.toString()),
             trailing: Transform(
               alignment: Alignment.center,
@@ -121,7 +128,10 @@ class AccessibilitySection extends StatelessWidget {
                       ? 1.0
                       : (textScalingFactor < 1 ? 0.25 : 0.6),
                 ),
-              child: const Icon(Icons.text_format),
+              child: Icon(
+                RightPanelIcons.textScaling,
+                color: rail.iconColor,
+              ),
             ),
           ),
           ListTile(

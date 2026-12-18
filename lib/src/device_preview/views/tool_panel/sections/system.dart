@@ -1,9 +1,9 @@
-﻿
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/src/device_preview/state/store.dart';
 
+import '../panel_option_icon.dart';
+import '../right_panel_icons.dart';
 import 'section.dart';
 import 'subsections/locale.dart';
 
@@ -54,8 +54,8 @@ class SystemSection extends StatelessWidget {
             trailing: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.language),
-                Icon(Icons.chevron_right_rounded),
+                PanelOptionIcon(icon: RightPanelIcons.locale),
+                PanelOptionIcon(icon: RightPanelIcons.navigationChevron),
               ],
             ),
             onTap: () {
@@ -76,8 +76,9 @@ class SystemSection extends StatelessWidget {
             key: const Key('theme'),
             title: const Text('Theme'),
             subtitle: Text(isDarkMode ? 'Dark' : 'Light'),
-            trailing: Icon(
-              isDarkMode ? Icons.brightness_3 : Icons.brightness_high,
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.systemThemeIcon(isDarkMode),
+              isActive: isDarkMode,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();

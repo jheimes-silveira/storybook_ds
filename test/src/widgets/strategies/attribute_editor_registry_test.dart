@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_registry.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_strategy.dart';
@@ -112,7 +111,8 @@ void main() {
       registry.register(strategy1);
       registry.register(strategy2);
 
-      final picked = registry.pick(AttributeModel(type: 'String', name: 'test'));
+      final picked =
+          registry.pick(AttributeModel(type: 'String', name: 'test'));
       expect((picked as TestStrategy).priority, 2);
     });
 
@@ -125,7 +125,8 @@ void main() {
       registry.register(highPriority);
       registry.register(mediumPriority);
 
-      final picked = registry.pick(AttributeModel(type: 'String', name: 'test'));
+      final picked =
+          registry.pick(AttributeModel(type: 'String', name: 'test'));
       expect((picked as TestStrategy).id, 'high');
     });
 

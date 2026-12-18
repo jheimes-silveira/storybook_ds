@@ -147,7 +147,11 @@ Defina explicitamente antes de codificar:
    tokens e mixins do projeto host.
 2. Garanta resiliência visual em qualquer viewport do `DevicePreview` (desktop e
    mobile estreito):
-   - Envolva o conteúdo do preview em `Center` + `SingleChildScrollView` +
+   - **Sempre envolva o conteúdo do preview dentro de um `Scaffold`** (ex.:
+     `Scaffold(backgroundColor: ds.colors.background, body: ...)`), garantindo
+     um ancestral `Material` e `DefaultTextStyle` dentro do device e evitando
+     as linhas amarelas de sublinhado em `Text` ou erros de `No Material widget found`.
+   - Envolva o `body` do `Scaffold` em `Center` + `SingleChildScrollView` +
      `ConstrainedBox(maxWidth: 440)` (ajuste `maxWidth` conforme o tipo de
      componente, ex.: `520` para tabelas/cards largos).
    - Proteja textos em `Row` com `Expanded` / `Flexible` e
@@ -194,6 +198,7 @@ Execute no diretório do app/pacote Flutter onde a story foi criada ou editada:
 - [ ] Há **cenários prontos** em `extraAttributesConfigCustom` com aplicação em 1 clique.
 - [ ] `ValueNotifier` criado na story é liberado em `dispose()`.
 - [ ] Cores/tipografia/bordas derivam do tema ativo (funciona em light e dark).
+- [ ] O preview dentro do device está envolvido em um `Scaffold` (sem linhas amarelas em `Text` nem erro de `Material` ausente).
 - [ ] Preview não estoura layout em telas estreitas nem com texto vazio/longo.
 - [ ] Apenas **1** instância do componente alvo é renderizada no preview por vez.
 - [ ] `flutter analyze` limpo e `flutter test` 100% verde.

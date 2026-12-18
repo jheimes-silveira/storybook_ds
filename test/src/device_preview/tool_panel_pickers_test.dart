@@ -1,6 +1,5 @@
-﻿import 'package:device_frame/device_frame.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:device_frame/device_frame.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -215,8 +214,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Change Width'), findsOneWidget);
-        final controller =
-            tester.widget<TextFormField>(find.byType(TextFormField)).controller!;
+        final controller = tester
+            .widget<TextFormField>(find.byType(TextFormField))
+            .controller!;
 
         // Input nao numerico -> erro exato e dialogo permanece aberto
         await tester.enterText(find.byType(TextFormField), 'abc');

@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Immutable theme model for the DevicePreview tool panels (left attributes panel
 /// and right settings panel).
@@ -34,6 +33,9 @@ class StorybookToolPanelTheme {
   static const StorybookToolPanelTheme defaults = StorybookToolPanelTheme();
 
   /// Panel background color (Scaffold/AppBar). Null preserves the base.
+  ///
+  /// Quando definido, também define o canvas do device preview (atrás do
+  /// frame), a menos que [DevicePreview.backgroundColor] seja passado.
   final Color? backgroundColor;
 
   /// Base text color for panel content. Null preserves the base.
@@ -118,6 +120,13 @@ class StorybookToolPanelTheme {
         scaffoldBackgroundColor: backgroundColor,
         appBarTheme: result.appBarTheme.copyWith(
           backgroundColor: backgroundColor,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          foregroundColor: textColor ?? iconColor,
+          iconTheme: iconColor != null
+              ? IconThemeData(color: iconColor)
+              : result.appBarTheme.iconTheme,
         ),
       );
     }
@@ -146,7 +155,8 @@ class StorybookToolPanelTheme {
         );
       }
       if (textColor != null) {
-        textTheme = textTheme.apply(bodyColor: textColor, displayColor: textColor);
+        textTheme =
+            textTheme.apply(bodyColor: textColor, displayColor: textColor);
       }
       result = result.copyWith(textTheme: textTheme);
     }

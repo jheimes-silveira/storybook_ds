@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/device_preview/locales/locales.dart';
 import 'package:storybook_ds/src/device_preview/locales/default_locales.dart';
@@ -74,7 +73,8 @@ void main() {
         Locale('en'),
       ];
 
-      final result = basicLocaleListResolutionDS(preferredLocales, supportedLocales);
+      final result =
+          basicLocaleListResolutionDS(preferredLocales, supportedLocales);
 
       expect(result, const Locale('pt', 'BR'));
     });
@@ -88,7 +88,8 @@ void main() {
         Locale('pt', 'PT'),
       ];
 
-      final result = basicLocaleListResolutionDS(preferredLocales, supportedLocales);
+      final result =
+          basicLocaleListResolutionDS(preferredLocales, supportedLocales);
 
       expect(result, const Locale('pt', 'BR'));
     });
@@ -102,7 +103,8 @@ void main() {
         Locale('pt', 'MZ'),
       ];
 
-      final result = basicLocaleListResolutionDS(preferredLocales, supportedLocales);
+      final result =
+          basicLocaleListResolutionDS(preferredLocales, supportedLocales);
 
       expect(result, const Locale('pt'));
     });

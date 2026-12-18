@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/custom_chip_selected.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
@@ -88,7 +87,8 @@ void main() {
       expect(find.byIcon(Icons.check), findsNothing);
     });
 
-    testWidgets('shows leading icon when provided and selected', (tester) async {
+    testWidgets('shows leading icon when provided and selected',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: StorybookThemeScope(
@@ -109,7 +109,8 @@ void main() {
       expect(find.byIcon(Icons.check), findsNothing);
     });
 
-    testWidgets('shows leading icon when provided and not selected', (tester) async {
+    testWidgets('shows leading icon when provided and not selected',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: StorybookThemeScope(

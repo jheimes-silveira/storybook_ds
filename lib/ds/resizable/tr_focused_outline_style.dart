@@ -1,7 +1,6 @@
-﻿import 'dart:ui' show lerpDouble;
+import 'dart:ui' show lerpDouble;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual styling for [TrFocusedOutline].
 @immutable
@@ -12,8 +11,8 @@ final class TrFocusedOutlineStyle {
     required this.borderRadius,
     this.width = 2.0,
     this.spacing = 2.0,
-  }) : assert(width >= 0.0, 'width must not be negative'),
-       assert(spacing >= 0.0, 'spacing must not be negative');
+  })  : assert(width >= 0.0, 'width must not be negative'),
+        assert(spacing >= 0.0, 'spacing must not be negative');
 
   /// Derives a [TrFocusedOutlineStyle] from [theme].
   factory TrFocusedOutlineStyle.inherit(ThemeData theme) {
@@ -60,7 +59,7 @@ final class TrFocusedOutlineStyle {
       color: Color.lerp(a.color, b.color, t) ?? a.color,
       borderRadius:
           BorderRadiusGeometry.lerp(a.borderRadius, b.borderRadius, t) ??
-          a.borderRadius,
+              a.borderRadius,
       width: lerpDouble(a.width, b.width, t) ?? a.width,
       spacing: lerpDouble(a.spacing, b.spacing, t) ?? a.spacing,
     );

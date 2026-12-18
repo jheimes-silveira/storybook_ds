@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/annotations.dart';
 
 part 'custom_card.storybook.g.dart';
@@ -327,8 +326,8 @@ class _CustomCardState extends State<CustomCard> {
   }
 
   Widget _buildTitle() {
-    final textColor = widget.settings?.textColor ??
-        widget.variant.contentTextColor(context);
+    final textColor =
+        widget.settings?.textColor ?? widget.variant.contentTextColor(context);
     return Text(
       widget.title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -339,8 +338,8 @@ class _CustomCardState extends State<CustomCard> {
   }
 
   Widget _buildDescription() {
-    final textColor = widget.settings?.textColor ??
-        widget.variant.contentTextColor(context);
+    final textColor =
+        widget.settings?.textColor ?? widget.variant.contentTextColor(context);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Text(

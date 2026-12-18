@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';
@@ -180,7 +179,8 @@ void main() {
       final result = StorybookToolPanelTheme.defaults.applyTo(base);
 
       expect(result.scaffoldBackgroundColor, base.scaffoldBackgroundColor);
-      expect(result.appBarTheme.backgroundColor, base.appBarTheme.backgroundColor);
+      expect(
+          result.appBarTheme.backgroundColor, base.appBarTheme.backgroundColor);
     });
 
     test('CT-009: campos nulos preservam o base', () {
@@ -247,7 +247,8 @@ void main() {
         MaterialApp(
           home: Builder(
             builder: (context) {
-              final retrievedTheme = StorybookToolPanelThemeScope.maybeOf(context);
+              final retrievedTheme =
+                  StorybookToolPanelThemeScope.maybeOf(context);
               expect(retrievedTheme, StorybookToolPanelTheme.defaults);
               return const SizedBox();
             },
@@ -258,7 +259,8 @@ void main() {
 
     testWidgets('CT-013: maybeOf sem scope retorna defaultTheme fornecido',
         (tester) async {
-      const custom = StorybookToolPanelTheme(backgroundColor: Color(0xFFABCDEF));
+      const custom =
+          StorybookToolPanelTheme(backgroundColor: Color(0xFFABCDEF));
 
       await tester.pumpWidget(
         MaterialApp(
@@ -278,7 +280,8 @@ void main() {
 
     testWidgets('CT-014: maybeOf dentro de scope ignora defaultTheme',
         (tester) async {
-      const scoped = StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
+      const scoped =
+          StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
       const fallback =
           StorybookToolPanelTheme(backgroundColor: Color(0xFF667788));
 
@@ -322,8 +325,7 @@ void main() {
 
     testWidgets('CT-016: updateShouldNotify false para themes iguais',
         (tester) async {
-      const theme =
-          StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
+      const theme = StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
 
       const scope1 = StorybookToolPanelThemeScope(
         theme: theme,
@@ -357,8 +359,7 @@ void main() {
           theme: theme,
           home: Builder(
             builder: (context) {
-              resolvedScaffoldColor =
-                  Theme.of(context).scaffoldBackgroundColor;
+              resolvedScaffoldColor = Theme.of(context).scaffoldBackgroundColor;
               return const SizedBox();
             },
           ),

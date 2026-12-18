@@ -14,6 +14,8 @@ class StorybookPanelsConfig {
     this.rightPanelMinWidth = 200.0,
     this.leftPanelMaxWidth,
     this.rightPanelMaxWidth,
+    this.leftPanelPreferredWidth = 360.0,
+    this.autoCollapseRightBelowWidth = 900.0,
   })  : assert(
           leftPanelMinWidth >= 0.0 && leftPanelMinWidth != double.infinity,
           'leftPanelMinWidth must be finite and >= 0.0',
@@ -53,6 +55,17 @@ class StorybookPanelsConfig {
           (leftPanelInitialRatio ?? 0.0) + (rightPanelInitialRatio ?? 0.0) <
               1.0,
           'Sum of leftPanelInitialRatio and rightPanelInitialRatio must be < 1.0',
+        ),
+        assert(
+          leftPanelPreferredWidth >= leftPanelMinWidth &&
+              leftPanelPreferredWidth != double.infinity,
+          'leftPanelPreferredWidth must be finite and >= leftPanelMinWidth',
+        ),
+        assert(
+          autoCollapseRightBelowWidth == null ||
+              (autoCollapseRightBelowWidth > 0.0 &&
+                  autoCollapseRightBelowWidth != double.infinity),
+          'autoCollapseRightBelowWidth must be null or finite and > 0',
         );
 
   /// Whether the preview starts in full-screen mode without a device frame.
@@ -79,6 +92,13 @@ class StorybookPanelsConfig {
   /// Optional maximum width in logical pixels for the right panel.
   final double? rightPanelMaxWidth;
 
+  /// Largura preferida do painel esquerdo quando não modal ([ToolsPanelModel.panelWidth]).
+  final double leftPanelPreferredWidth;
+
+  /// Recolhe automaticamente o painel direito em layouts largos abaixo desta largura.
+  /// `null` desativa o comportamento.
+  final double? autoCollapseRightBelowWidth;
+
   /// Creates a copy of this configuration with the given fields replaced.
   StorybookPanelsConfig copyWith({
     bool? fullScreen,
@@ -89,6 +109,8 @@ class StorybookPanelsConfig {
     double? rightPanelMinWidth,
     double? leftPanelMaxWidth,
     double? rightPanelMaxWidth,
+    double? leftPanelPreferredWidth,
+    double? autoCollapseRightBelowWidth,
   }) {
     return StorybookPanelsConfig(
       fullScreen: fullScreen ?? this.fullScreen,
@@ -102,6 +124,10 @@ class StorybookPanelsConfig {
       rightPanelMinWidth: rightPanelMinWidth ?? this.rightPanelMinWidth,
       leftPanelMaxWidth: leftPanelMaxWidth ?? this.leftPanelMaxWidth,
       rightPanelMaxWidth: rightPanelMaxWidth ?? this.rightPanelMaxWidth,
+      leftPanelPreferredWidth:
+          leftPanelPreferredWidth ?? this.leftPanelPreferredWidth,
+      autoCollapseRightBelowWidth:
+          autoCollapseRightBelowWidth ?? this.autoCollapseRightBelowWidth,
     );
   }
 
@@ -116,7 +142,9 @@ class StorybookPanelsConfig {
         other.centerPreviewMinWidth == centerPreviewMinWidth &&
         other.rightPanelMinWidth == rightPanelMinWidth &&
         other.leftPanelMaxWidth == leftPanelMaxWidth &&
-        other.rightPanelMaxWidth == rightPanelMaxWidth;
+        other.rightPanelMaxWidth == rightPanelMaxWidth &&
+        other.leftPanelPreferredWidth == leftPanelPreferredWidth &&
+        other.autoCollapseRightBelowWidth == autoCollapseRightBelowWidth;
   }
 
   @override
@@ -129,5 +157,7 @@ class StorybookPanelsConfig {
         rightPanelMinWidth,
         leftPanelMaxWidth,
         rightPanelMaxWidth,
+        leftPanelPreferredWidth,
+        autoCollapseRightBelowWidth,
       );
 }

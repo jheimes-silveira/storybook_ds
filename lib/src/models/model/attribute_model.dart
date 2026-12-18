@@ -1,6 +1,5 @@
 ﻿// ignore_for_file: public_member_api_docs, sort_constructors_first
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/utils/utils.dart';
 
 typedef OnChangeValue = void Function(AttributeModel value);

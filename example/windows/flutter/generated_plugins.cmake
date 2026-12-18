@@ -3,10 +3,6 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  file_selector_windows
-  irondash_engine_context
-  pdfx
-  super_native_extensions
   syncfusion_pdfviewer_windows
   url_launcher_windows
 )

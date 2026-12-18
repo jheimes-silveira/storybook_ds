@@ -1,9 +1,9 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 import 'package:trama_ui/trama_ui.dart';
 
 import '../theme/showroom_theme_preset.dart';
+import 'showroom_story_shared.dart';
 
 const _textFieldBuildersAll = <String>[
   '',
@@ -12,6 +12,33 @@ const _textFieldBuildersAll = <String>[
   'email',
   'password',
 ];
+
+enum TrTextFieldPresentationContext {
+  accountForm(
+    label: 'Cadastro',
+    caption: 'Campo isolado em formulário de dados pessoais.',
+  ),
+  inlineFilter(
+    label: 'Filtro',
+    caption: 'Busca ou filtro compacto no topo de uma lista.',
+  ),
+  settingsSection(
+    label: 'Configurações',
+    caption: 'Entrada dentro de seção de preferências.',
+  ),
+  standalone(
+    label: 'Isolado',
+    caption: 'Campo sem chrome adicional.',
+  );
+
+  const TrTextFieldPresentationContext({
+    required this.label,
+    required this.caption,
+  });
+
+  final String label;
+  final String caption;
+}
 
 /// Story interativa do [TrTextField] da biblioteca `trama_ui`.
 class TrTextFieldStorybook extends StatefulWidget {
@@ -23,7 +50,18 @@ class TrTextFieldStorybook extends StatefulWidget {
 
 class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
     with ShowroomStorybookThemeMixin<TrTextFieldStorybook> {
+  final ValueNotifier<TrTextFieldPresentationContext> _presentationContext =
+      ValueNotifier<TrTextFieldPresentationContext>(
+    TrTextFieldPresentationContext.accountForm,
+  );
+
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
+
+  @override
+  void dispose() {
+    _presentationContext.dispose();
+    super.dispose();
+  }
 
   @override
   late final List<AttributeModel> attributes = [
@@ -72,7 +110,45 @@ class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
   String get title => 'TrTextField';
 
   @override
-  OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom => null;
+  OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
+      (context) => showroomBuildQuickPresetsPanel(
+            context: context,
+            subtitle: 'Factories brasileiras e estados de erro comuns.',
+            presets: [
+              (
+                title: 'CPF',
+                onApply: () {
+                  selectedConstructor = 'cpf';
+                  showroomSetStoryAttribute(
+                    attributes,
+                    name: 'label',
+                    value: 'CPF',
+                  );
+                  showroomSetStoryAttribute(attributes,
+                      name: 'error', value: null);
+                  _presentationContext.value =
+                      TrTextFieldPresentationContext.accountForm;
+                  onUpdateAttributes(attributes);
+                  setState(() {});
+                },
+              ),
+              (
+                title: 'Com erro',
+                onApply: () {
+                  selectedConstructor = '';
+                  showroomSetStoryAttribute(
+                    attributes,
+                    name: 'error',
+                    value: 'Campo obrigatório',
+                  );
+                  _presentationContext.value =
+                      TrTextFieldPresentationContext.settingsSection;
+                  onUpdateAttributes(attributes);
+                  setState(() {});
+                },
+              ),
+            ],
+          );
 
   Widget _buildField() {
     final labelText = _knob<String>('label');
@@ -137,20 +213,55 @@ class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
     }
   }
 
+  Widget _buildStage(
+    BuildContext context,
+    TrTextFieldPresentationContext scenario,
+    Widget field,
+  ) {
+    final colors = TrTheme.of(context).colors;
+
+    switch (scenario) {
+      case TrTextFieldPresentationContext.accountForm:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Informações básicas',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            field,
+          ],
+        );
+      case TrTextFieldPresentationContext.inlineFilter:
+        return Row(children: [Expanded(child: field)]);
+      case TrTextFieldPresentationContext.settingsSection:
+        return field;
+      case TrTextFieldPresentationContext.standalone:
+        return field;
+    }
+  }
+
   @override
   Widget buildComponentWidget(BuildContext context) {
-    final canvasColor = Theme.of(context).scaffoldBackgroundColor;
+    final field = _buildField();
 
-    return Scaffold(
-      backgroundColor: canvasColor,
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: _buildField(),
-          ),
-        ),
+    return showroomBuildPresentationScaffold(
+      context: context,
+      presentationContext: _presentationContext,
+      scenarios: [
+        for (final scenario in TrTextFieldPresentationContext.values)
+          (value: scenario, label: scenario.label),
+      ],
+      captionFor: (scenario) =>
+          (scenario as TrTextFieldPresentationContext).caption,
+      stageBuilder: (ctx, scenario) => _buildStage(
+        ctx,
+        scenario as TrTextFieldPresentationContext,
+        field,
       ),
     );
   }

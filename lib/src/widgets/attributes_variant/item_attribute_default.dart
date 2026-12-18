@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/models/model/attribute_model.dart';
 
 import '../custom_chip_selected.dart';
@@ -23,7 +22,6 @@ class ItemAttributeDefault extends StatefulWidget {
 }
 
 class _ItemAttributeDefaultState extends State<ItemAttributeDefault> {
-
   @override
   Widget build(BuildContext context) {
     // O switch de "pode ser null" é renderizado pelo

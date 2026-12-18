@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:storybook_ds/src/models/model/attribute_model.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_strategy.dart';
@@ -102,7 +101,8 @@ class AttributeEditorRegistry {
     // Insert em ordem decrescente de priority. Para listas pequenas
     // (<20 estratégias) a busca linear é mais rápida que binarySearch.
     var i = 0;
-    while (i < _strategies.length && _strategies[i].priority > strategy.priority) {
+    while (
+        i < _strategies.length && _strategies[i].priority > strategy.priority) {
       i++;
     }
     _strategies.insert(i, strategy);

@@ -1,10 +1,9 @@
-﻿// Garante que cada TIPO de editor de atributo, ao expandir o tile
+// Garante que cada TIPO de editor de atributo, ao expandir o tile
 // (estado contraído, idêntico ao do exemplo) e editar o valor, reflete
 // a mudança no "device preview". O bug original crashava ao expandir
 // o tile de "String title *" com `type 'bool' is not a subtype of
 // type 'double?' in type cast` em `ScrollPosition.restoreScrollOffset`.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/item_attribute_string.dart';
@@ -34,7 +33,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('String com chips: expandir não crasha e reatividade funciona', (tester) async {
+  testWidgets('String com chips: expandir não crasha e reatividade funciona',
+      (tester) async {
     final bus = AttributeChangeBus();
     final attr = StorybookAttributeFactories.factoryAttributeDtoString(
       name: 'title',
@@ -63,7 +63,8 @@ void main() {
     );
   });
 
-  testWidgets('bool: expandir não crasha e toggle reflete no device', (tester) async {
+  testWidgets('bool: expandir não crasha e toggle reflete no device',
+      (tester) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel(
       name: 'hidden',
@@ -83,7 +84,7 @@ void main() {
             of: find.text('hidden'),
             matching: find.byType(AttributeVariant),
           ),
-          matching: find.byType(Switch),
+          matching: find.byType(IconButton),
         )
         .first;
     await tester.tap(switchFinder);
@@ -91,7 +92,8 @@ void main() {
     expect(find.text('device-hidden=true'), findsOneWidget);
   });
 
-  testWidgets('bool nullable: trailing switch null<->false<->true', (tester) async {
+  testWidgets('bool nullable: trailing switch null<->false<->true',
+      (tester) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel(
       name: 'flag',
@@ -112,7 +114,7 @@ void main() {
             of: find.text('flag'),
             matching: find.byType(AttributeVariant),
           ),
-          matching: find.byType(Switch),
+          matching: find.byType(IconButton),
         )
         .last;
     await tester.tap(trailing);
@@ -120,16 +122,16 @@ void main() {
     expect(find.text('device-flag=false'), findsOneWidget);
 
     // Toca no switch do título (agora _BoolToggle) para virar true.
-    final titleSwitch = find
+    final titleToggle = find
         .descendant(
           of: find.ancestor(
             of: find.text('flag'),
             matching: find.byType(AttributeVariant),
           ),
-          matching: find.byType(Switch),
+          matching: find.byType(IconButton),
         )
         .first;
-    await tester.tap(titleSwitch);
+    await tester.tap(titleToggle);
     await tester.pumpAndSettle();
     expect(find.text('device-flag=true'), findsOneWidget);
 
@@ -140,7 +142,7 @@ void main() {
             of: find.text('flag'),
             matching: find.byType(AttributeVariant),
           ),
-          matching: find.byType(Switch),
+          matching: find.byType(IconButton),
         )
         .last;
     await tester.tap(trailing2);
@@ -168,7 +170,7 @@ void main() {
             of: find.text('description'),
             matching: find.byType(AttributeVariant),
           ),
-          matching: find.byType(Switch),
+          matching: find.byType(IconButton),
         )
         .last;
     await tester.tap(trailing);
@@ -176,7 +178,8 @@ void main() {
     expect(find.text('device-description=null'), findsOneWidget);
   });
 
-  testWidgets('Enum: expandir não crasha e seleção de chip reflete', (tester) async {
+  testWidgets('Enum: expandir não crasha e seleção de chip reflete',
+      (tester) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel.enumType(
       name: 'variant',
@@ -241,7 +244,8 @@ void main() {
     expect(find.byType(Slider), findsOneWidget);
   });
 
-  testWidgets('ObjectInObject: expandir não crasha e renderiza filhos', (tester) async {
+  testWidgets('ObjectInObject: expandir não crasha e renderiza filhos',
+      (tester) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel.objectInObject(
       name: 'settings',

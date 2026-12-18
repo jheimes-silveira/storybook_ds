@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:storybook_ds/src/widgets/attributes_theme_widget.dart';
@@ -57,8 +56,7 @@ void main() {
       expect(
         chipBWidget.selected,
         isTrue,
-        reason:
-            'Após o tap, o chip "B" deve estar visualmente selecionado. '
+        reason: 'Após o tap, o chip "B" deve estar visualmente selecionado. '
             'Se isto falhar, o AttributesThemeWidget não está chamando '
             'setState após a mudança do tema selecionado.',
       );
@@ -105,8 +103,7 @@ void main() {
       expect(
         darkChipWidget.selected,
         isTrue,
-        reason:
-            'Após o tap em "dark", o chip "dark" deve estar selecionado.',
+        reason: 'Após o tap em "dark", o chip "dark" deve estar selecionado.',
       );
       expect(updates.last.selectedThemes.isDarkMode, isTrue);
     },
@@ -180,15 +177,15 @@ void main() {
             w is Tooltip &&
             w.message == 'Ative o switch à direita para definir o valor',
       );
-      final boolSwitchFinder = find.descendant(
+      final boolToggleFinder = find.descendant(
         of: boolTooltipFinder,
-        matching: find.byType(Switch),
+        matching: find.byType(IconButton),
       );
-      expect(boolSwitchFinder, findsOneWidget);
-      final switchWidget = tester.widget<Switch>(boolSwitchFinder);
-      expect(switchWidget.onChanged, isNull);
+      expect(boolToggleFinder, findsOneWidget);
+      final toggleWidget = tester.widget<IconButton>(boolToggleFinder);
+      expect(toggleWidget.onPressed, isNull);
       expect(
-        find.ancestor(of: boolSwitchFinder, matching: find.byType(Opacity)),
+        find.ancestor(of: boolToggleFinder, matching: find.byType(Opacity)),
         findsNothing,
       );
 

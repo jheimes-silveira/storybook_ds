@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/theme/storybook_theme.dart';
 import 'package:storybook_ds/src/theme/storybook_theme_scope.dart';
 
@@ -71,12 +70,16 @@ class CustomChipSelected extends StatelessWidget {
     final resolvedBorderRadius = borderRadius ?? theme.chipBorderRadius;
     final resolvedBorderColor = borderColor ?? theme.chipBorderColor;
     final resolvedBorderWidth = borderWidth ?? theme.chipBorderWidth;
-    final resolvedSelectedBg = selectedBackgroundColor ?? theme.chipSelectedBackgroundColor;
-    final resolvedUnselectedBg = unselectedBackgroundColor ?? theme.chipUnselectedBackgroundColor;
+    final resolvedSelectedBg =
+        selectedBackgroundColor ?? theme.chipSelectedBackgroundColor;
+    final resolvedUnselectedBg =
+        unselectedBackgroundColor ?? theme.chipUnselectedBackgroundColor;
     final resolvedCheckColor = checkColor ?? theme.checkColor;
     final resolvedCheckBg = checkBackgroundColor ?? theme.checkBackgroundColor;
-    final resolvedSelectedTextColor = selectedTextColor ?? theme.chipSelectedTextColor;
-    final resolvedUnselectedTextColor = unselectedTextColor ?? theme.chipUnselectedTextColor;
+    final resolvedSelectedTextColor =
+        selectedTextColor ?? theme.chipSelectedTextColor;
+    final resolvedUnselectedTextColor =
+        unselectedTextColor ?? theme.chipUnselectedTextColor;
 
     final Widget? avatar;
     if (leadingIcon != null) {
@@ -98,24 +101,36 @@ class CustomChipSelected extends StatelessWidget {
       avatar = null;
     }
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Chip(
-        label: Text(
-          label,
-          style: TextStyle(
-            color: selected ? resolvedSelectedTextColor : resolvedUnselectedTextColor,
-          ),
-        ),
-        backgroundColor: selected ? resolvedSelectedBg : resolvedUnselectedBg,
-        shape: RoundedRectangleBorder(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: resolvedBorderRadius,
-          side: BorderSide(
-            color: resolvedBorderColor,
-            width: resolvedBorderWidth,
+          child: Chip(
+            label: Text(
+              label,
+              style: TextStyle(
+                color: selected
+                    ? resolvedSelectedTextColor
+                    : resolvedUnselectedTextColor,
+              ),
+            ),
+            backgroundColor:
+                selected ? resolvedSelectedBg : resolvedUnselectedBg,
+            shape: RoundedRectangleBorder(
+              borderRadius: resolvedBorderRadius,
+              side: BorderSide(
+                color: resolvedBorderColor,
+                width: resolvedBorderWidth,
+              ),
+            ),
+            avatar: avatar,
           ),
         ),
-        avatar: avatar,
       ),
     );
   }

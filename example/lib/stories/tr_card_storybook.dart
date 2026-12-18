@@ -1,11 +1,39 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 import 'package:trama_ui/trama_ui.dart';
 
 import '../theme/showroom_theme_preset.dart';
+import 'showroom_story_shared.dart';
 
 const _trCardBuildersAll = <String>['', 'raw'];
+
+enum TrCardPresentationContext {
+  dashboardTile(
+    label: 'Dashboard',
+    caption: 'Métrica resumida em grade de painéis.',
+  ),
+  settingsPanel(
+    label: 'Configurações',
+    caption: 'Bloco de preferências com título e subtítulo.',
+  ),
+  selectableRow(
+    label: 'Lista',
+    caption: 'Card clicável em uma listagem de opções.',
+  ),
+  standalone(
+    label: 'Isolado',
+    caption: 'Card sem contexto adicional.',
+  );
+
+  const TrCardPresentationContext({
+    required this.label,
+    required this.caption,
+  });
+
+  final String label;
+  final String caption;
+}
+
 const _trCardDefaultOnly = <String>[''];
 
 /// Story do componente [TrCard] da biblioteca `trama_ui`.
@@ -18,7 +46,18 @@ class TrCardStorybook extends StatefulWidget {
 
 class _TrCardStorybookState extends Storybook<TrCardStorybook>
     with ShowroomStorybookThemeMixin<TrCardStorybook> {
+  final ValueNotifier<TrCardPresentationContext> _presentationContext =
+      ValueNotifier<TrCardPresentationContext>(
+    TrCardPresentationContext.dashboardTile,
+  );
+
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
+
+  @override
+  void dispose() {
+    _presentationContext.dispose();
+    super.dispose();
+  }
 
   @override
   late final List<AttributeModel> attributes = [
@@ -61,7 +100,48 @@ class _TrCardStorybookState extends Storybook<TrCardStorybook>
   String get title => 'TrCard';
 
   @override
-  OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom => null;
+  OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
+      (context) => showroomBuildQuickPresetsPanel(
+            context: context,
+            subtitle: 'Cartões comuns em painéis e listas clicáveis.',
+            presets: [
+              (
+                title: 'Métrica',
+                onApply: () {
+                  selectedConstructor = '';
+                  showroomSetStoryAttribute(
+                    attributes,
+                    name: 'title',
+                    value: 'Receita do mês',
+                  );
+                  showroomSetStoryAttribute(
+                    attributes,
+                    name: 'subtitle',
+                    value: 'Comparado ao mês anterior',
+                  );
+                  _presentationContext.value =
+                      TrCardPresentationContext.dashboardTile;
+                  onUpdateAttributes(attributes);
+                  setState(() {});
+                },
+              ),
+              (
+                title: 'Clicável',
+                onApply: () {
+                  selectedConstructor = '';
+                  showroomSetStoryAttribute(
+                    attributes,
+                    name: 'onTap',
+                    value: '(){}',
+                  );
+                  _presentationContext.value =
+                      TrCardPresentationContext.selectableRow;
+                  onUpdateAttributes(attributes);
+                  setState(() {});
+                },
+              ),
+            ],
+          );
 
   TrCard _buildDefaultCard() {
     final titleText = _knob<String>('title') ?? '';
@@ -90,21 +170,30 @@ class _TrCardStorybookState extends Storybook<TrCardStorybook>
     );
   }
 
+  Widget _buildStage(BuildContext context, TrCard card) {
+    return switch (_presentationContext.value) {
+      TrCardPresentationContext.dashboardTile ||
+      TrCardPresentationContext.settingsPanel ||
+      TrCardPresentationContext.selectableRow ||
+      TrCardPresentationContext.standalone =>
+        card,
+    };
+  }
+
   @override
   Widget buildComponentWidget(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: selectedConstructor == 'raw'
-                ? _buildRawCard()
-                : _buildDefaultCard(),
-          ),
-        ),
-      ),
+    final card =
+        selectedConstructor == 'raw' ? _buildRawCard() : _buildDefaultCard();
+
+    return showroomBuildPresentationScaffold(
+      context: context,
+      presentationContext: _presentationContext,
+      scenarios: [
+        for (final scenario in TrCardPresentationContext.values)
+          (value: scenario, label: scenario.label),
+      ],
+      captionFor: (scenario) => (scenario as TrCardPresentationContext).caption,
+      stageBuilder: (ctx, _) => _buildStage(ctx, card),
     );
   }
 }

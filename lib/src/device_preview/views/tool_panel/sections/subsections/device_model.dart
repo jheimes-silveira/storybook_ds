@@ -1,6 +1,5 @@
-﻿import 'package:device_frame/device_frame.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:device_frame/device_frame.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/src/device_preview/state/store.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/widgets/device_type_icon.dart';
@@ -69,6 +68,11 @@ class _DeviceModelPickerState extends State<DeviceModelPicker>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
+          onPressed: () => Navigator.maybePop(context),
+        ),
         title: const Text('Device model'),
         bottom: TabBar(
           controller: controller,

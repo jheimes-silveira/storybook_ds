@@ -1,11 +1,11 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storybook_ds/src/device_preview/device_preview.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
+import 'helpers/full_storybook_harness.dart';
 import 'helpers/test_helpers.dart';
 
 /// Testes de reatividade em tempo real.
@@ -75,7 +75,7 @@ void main() {
         );
         expect(toggleOff, findsOneWidget);
         await tester.tap(
-          find.descendant(of: toggleOff, matching: find.byType(Switch)),
+          find.descendant(of: toggleOff, matching: find.byType(IconButton)),
         );
         await tester.pumpAndSettle();
 
@@ -88,7 +88,7 @@ void main() {
         );
         expect(toggleOn, findsOneWidget);
         await tester.tap(
-          find.descendant(of: toggleOn, matching: find.byType(Switch)),
+          find.descendant(of: toggleOn, matching: find.byType(IconButton)),
         );
         await tester.pumpAndSettle();
 
@@ -129,8 +129,8 @@ void main() {
         // (initiallyExpanded: true), ambos estão visíveis.
         // Para evitar ambiguidade, usamos o **último** switch
         // (o do trailing, que vem depois na árvore).
-        final switches = find.byType(Switch);
-        await tester.tap(switches.last);
+        final iconToggles = find.byType(IconButton);
+        await tester.tap(iconToggles.last);
         await tester.pumpAndSettle();
 
         expect(find.text('desc=null'), findsOneWidget);
@@ -217,7 +217,7 @@ void main() {
           (w) => w is Tooltip && w.message == 'Desativar',
         );
         await tester.tap(
-          find.descendant(of: toggleOff, matching: find.byType(Switch)),
+          find.descendant(of: toggleOff, matching: find.byType(IconButton)),
         );
         await tester.pumpAndSettle();
         expect(find.text('flag=false'), findsOneWidget);
@@ -354,7 +354,8 @@ void main() {
 
         // Tap the nullable switch (trailing) to activate
         await tester.tap(
-          find.descendant(of: nullableSwitchFinder, matching: find.byType(Switch)),
+          find.descendant(
+              of: nullableSwitchFinder, matching: find.byType(IconButton)),
         );
         await tester.pumpAndSettle();
 
@@ -367,7 +368,9 @@ void main() {
         );
         // Tap the title switch to turn it on (true)
         await tester.tap(
-          find.descendant(of: toggleOnFinder, matching: find.byType(Switch)).first,
+          find
+              .descendant(of: toggleOnFinder, matching: find.byType(IconButton))
+              .first,
         );
         await tester.pumpAndSettle();
 
@@ -379,7 +382,10 @@ void main() {
           (w) => w is Tooltip && w.message == 'Desativar',
         );
         await tester.tap(
-          find.descendant(of: toggleOffFinder, matching: find.byType(Switch)).first,
+          find
+              .descendant(
+                  of: toggleOffFinder, matching: find.byType(IconButton))
+              .first,
         );
         await tester.pumpAndSettle();
         expect(find.text('flag=false'), findsOneWidget);
@@ -389,7 +395,8 @@ void main() {
           (w) => w is Tooltip && w.message == 'Definir como null',
         );
         await tester.tap(
-          find.descendant(of: nullableSwitchOffFinder, matching: find.byType(Switch)),
+          find.descendant(
+              of: nullableSwitchOffFinder, matching: find.byType(IconButton)),
         );
         await tester.pumpAndSettle();
 
@@ -409,7 +416,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Initially, default constructor ('') is selected.
-        expect(find.text('Active constructor label: DefaultConstructor'), findsOneWidget);
+        expect(find.text('Active constructor label: DefaultConstructor'),
+            findsOneWidget);
 
         // Find the button to change constructor
         final customCtorBtn = find.byKey(const ValueKey('change-ctor-btn'));
@@ -420,8 +428,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // The preview should rebuild and show CustomConstructor!
-        expect(find.text('Active constructor label: CustomConstructor'), findsOneWidget);
-        expect(find.text('Active constructor label: DefaultConstructor'), findsNothing);
+        expect(find.text('Active constructor label: CustomConstructor'),
+            findsOneWidget);
+        expect(find.text('Active constructor label: DefaultConstructor'),
+            findsNothing);
       },
     );
 
@@ -509,38 +519,11 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    Future<_FullStorybookState> pumpFullStorybook(
-      WidgetTester tester, {
-      required List<AttributeModel> attributes,
-      VoidCallback? onBuildComponent,
-    }) async {
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      late _FullStorybookState capturedState;
-      await tester.pumpWidget(
-        MaterialApp(
-          debugShowCheckedModeBanner: false,
-          home: _FullStorybookWidget(
-            attributes: attributes,
-            onBuildComponent: onBuildComponent,
-            onStateReady: (state) => capturedState = state,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      return capturedState;
-    }
-
     testWidgets(
       'CT-001: editing attribute updates preview and code view without rebuilding DevicePreview',
       (tester) async {
         var componentBuildCount = 0;
-        await pumpFullStorybook(
+        final state = await pumpFullStorybook(
           tester,
           attributes: [
             AttributeModel(
@@ -558,28 +541,26 @@ void main() {
         await tester.tap(find.text('title'));
         await tester.pumpAndSettle();
 
-        final devicePreviewAntes =
-            tester.widget<DevicePreview>(find.byType(DevicePreview));
+        final devicePreviewFinder = find.byType(DevicePreview);
+        final devicePreviewElement = tester.element(devicePreviewFinder);
         final buildCountBefore = componentBuildCount;
 
         await tester.enterText(find.byType(TextField).first, 'Atualizado');
         await tester.pump(const Duration(milliseconds: 200));
         await tester.pumpAndSettle();
 
-        final devicePreviewDepois =
-            tester.widget<DevicePreview>(find.byType(DevicePreview));
-
         expect(find.text('title=Atualizado'), findsOneWidget);
-        expect(
-          find.byWidgetPredicate(
-            (w) =>
-                w is SelectableText &&
-                (w.data?.contains("title: 'Atualizado',") ?? false),
-          ),
-          findsOneWidget,
+        // ignore: invalid_use_of_protected_member
+        final code = state.updatePreviewCode(
+          state.controller.attributes,
+          selectedConstructor: state.selectedConstructor,
         );
+        expect(code, contains("'Atualizado'"));
         expect(componentBuildCount, greaterThan(buildCountBefore));
-        expect(identical(devicePreviewAntes, devicePreviewDepois), isTrue);
+        expect(
+            identical(
+                devicePreviewElement, tester.element(devicePreviewFinder)),
+            isTrue);
       },
     );
 
@@ -679,52 +660,6 @@ void main() {
   });
 }
 
-class _FullStorybookWidget extends StatefulWidget {
-  const _FullStorybookWidget({
-    required this.attributes,
-    this.onBuildComponent,
-    this.onStateReady,
-  });
-
-  final List<AttributeModel> attributes;
-  final VoidCallback? onBuildComponent;
-  final void Function(_FullStorybookState state)? onStateReady;
-
-  @override
-  _FullStorybookState createState() => _FullStorybookState();
-}
-
-class _FullStorybookState extends Storybook<_FullStorybookWidget> {
-  @override
-  void initState() {
-    super.initState();
-    widget.onStateReady?.call(this);
-  }
-
-  @override
-  String get title => 'Full Storybook Test';
-
-  @override
-  String get nameObjectInDisplay => 'TestComponent';
-
-  @override
-  List<AttributeModel> get attributes => widget.attributes;
-
-  @override
-  OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom => null;
-
-  @override
-  Widget buildComponentWidget(BuildContext context) {
-    widget.onBuildComponent?.call();
-    final titleVal = getWhereAttribut('title');
-    return Scaffold(
-      body: Center(
-        child: Text('title=$titleVal'),
-      ),
-    );
-  }
-}
-
 class _CountingAttributeEditorStrategy implements AttributeEditorStrategy {
   _CountingAttributeEditorStrategy({required this.trackedNames});
 
@@ -794,7 +729,9 @@ class _TestRealStorybookState extends Storybook<_TestRealStorybook> {
   @override
   dynamic getWhereAttribut(String name) {
     final attribute = attributes.firstWhere(
-      (e) => e.name == name && (e.builders.isEmpty || e.builders.contains(selectedConstructor)),
+      (e) =>
+          e.name == name &&
+          (e.builders.isEmpty || e.builders.contains(selectedConstructor)),
       orElse: () => AttributeModel(type: '', name: ''),
     );
     return attribute.selectedValue?.value;

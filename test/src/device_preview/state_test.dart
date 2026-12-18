@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:device_frame/device_frame.dart';
 import 'package:storybook_ds/src/device_preview/state/state.dart';
@@ -245,7 +244,9 @@ void main() {
       expect(data.orientation, Orientation.portrait);
     });
 
-    test('CT-001: panel ratios default to null and copyWith updates each independently', () {
+    test(
+        'CT-001: panel ratios default to null and copyWith updates each independently',
+        () {
       const base = DevicePreviewData(locale: 'pt-BR');
 
       expect(base.leftPanelRatio, isNull);
@@ -262,7 +263,9 @@ void main() {
       expect(withBoth.locale, 'pt-BR');
     });
 
-    test('CT-002: toJson/fromJson round-trip preserves panel ratios including partial and JSON ints', () {
+    test(
+        'CT-002: toJson/fromJson round-trip preserves panel ratios including partial and JSON ints',
+        () {
       const full = DevicePreviewData(
         leftPanelRatio: 0.225,
         rightPanelRatio: 0.275,
@@ -288,7 +291,9 @@ void main() {
       expect(fromInts.rightPanelRatio, allOf(isA<double>(), 1.0));
     });
 
-    test('CT-003: fromJson handles legacy JSON without ratio keys and explicit null values', () {
+    test(
+        'CT-003: fromJson handles legacy JSON without ratio keys and explicit null values',
+        () {
       final legacyJson = <String, dynamic>{
         'isToolbarVisibleLeft': true,
         'isToolbarVisibleRight': false,
@@ -461,13 +466,11 @@ void main() {
       expect(const DevicePreviewSettingsData().toolbarTheme,
           DevicePreviewToolBarThemeData.light);
 
-      expect(
-          DevicePreviewSettingsData.fromJson({}).toolbarTheme,
+      expect(DevicePreviewSettingsData.fromJson({}).toolbarTheme,
           DevicePreviewToolBarThemeData.light);
 
       expect(
-          DevicePreviewSettingsData.fromJson(
-              {'toolbarTheme': 'desconhecido'})
+          DevicePreviewSettingsData.fromJson({'toolbarTheme': 'desconhecido'})
               .toolbarTheme,
           DevicePreviewToolBarThemeData.light);
     });
@@ -490,8 +493,7 @@ void main() {
 
       expect(json['toolbarTheme'], 'light');
 
-      expect(
-          DevicePreviewSettingsData.fromJson(json).toolbarTheme,
+      expect(DevicePreviewSettingsData.fromJson(json).toolbarTheme,
           DevicePreviewToolBarThemeData.light);
 
       expect(settings.copyWith().toolbarTheme,
@@ -504,10 +506,8 @@ void main() {
           settings.copyWith(toolbarTheme: DevicePreviewToolBarThemeData.dark);
 
       expect(updated.toolbarTheme, DevicePreviewToolBarThemeData.dark);
-      expect(updated.toolbarPosition,
-          DevicePreviewToolBarPositionData.bottom);
-      expect(updated.backgroundTheme,
-          DevicePreviewBackgroundThemeData.light);
+      expect(updated.toolbarPosition, DevicePreviewToolBarPositionData.bottom);
+      expect(updated.backgroundTheme, DevicePreviewBackgroundThemeData.light);
     });
   });
 
@@ -516,8 +516,7 @@ void main() {
       final theme = DevicePreviewToolBarThemeData.light.asThemeData();
 
       expect(theme.brightness, Brightness.light);
-      expect(theme.appBarTheme.backgroundColor,
-          isNot(const Color(0xFF303030)));
+      expect(theme.appBarTheme.backgroundColor, isNot(const Color(0xFF303030)));
     });
 
     test('CT-006: branch dark preserva brightness dark', () {

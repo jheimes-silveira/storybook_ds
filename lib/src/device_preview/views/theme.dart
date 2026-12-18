@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/device_preview/state/state.dart';
 import 'package:storybook_ds/src/theme/storybook_toolbar_colors.dart';
 

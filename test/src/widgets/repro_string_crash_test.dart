@@ -1,8 +1,7 @@
-﻿// Reproduz o crash do exemplo ao expandir o atributo "String title *"
+// Reproduz o crash do exemplo ao expandir o atributo "String title *"
 // criado por `factoryAttributeDtoString`. O test_helpers inicia expandido,
 // então aqui usamos o widget real com `initiallyExpanded: false` (default).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.dart';
 import 'package:storybook_ds/storybook_ds.dart';
@@ -111,5 +110,3 @@ class _ReproHarnessState extends State<_ReproHarness> {
     );
   }
 }
-
-

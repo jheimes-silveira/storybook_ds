@@ -1,20 +1,18 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:storybook_ds/src/l10n/storybook_strings.dart';
+import 'package:storybook_ds/src/theme/storybook_spacing.dart';
 import 'package:storybook_ds/src/widgets/custom_chip_selected.dart';
 
 import '../../storybook_ds.dart';
 
 /// Constants for spacing and layout
 class _AttributesThemeWidgetConstants {
-  static const double titleTopPadding = 16.0;
-  static const double titleBottomPadding = 16.0;
-  static const double changeActionTopPadding = 8.0;
-  static const double changeActionBottomPadding = 16.0;
-  static const double expansionTilePadding = 8.0;
-  static const double chipSpacing = 8.0;
-  static const String lightModeLabel = 'light';
-  static const String darkModeLabel = 'dark';
-  static const String themeTitle = 'Thema';
+  static const double titleTopPadding = StorybookSpacing.md;
+  static const double titleBottomPadding = StorybookSpacing.md;
+  static const double changeActionTopPadding = StorybookSpacing.sm;
+  static const double changeActionBottomPadding = StorybookSpacing.md;
+  static const double expansionTilePadding = StorybookSpacing.sm;
+  static const double chipSpacing = StorybookSpacing.sm;
 }
 
 class AttributesThemeWidget extends StatefulWidget {
@@ -72,6 +70,7 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
               ),
               trailing: widget.themeSettings.selectedThemes.switchThemeMode
                   ? _buildVariableOptionTypeBool(
+                      context,
                       widget.themeSettings,
                       widget.onUpdateTheme,
                     )
@@ -104,7 +103,7 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
         bottom: _AttributesThemeWidgetConstants.titleBottomPadding,
       ),
       child: Text(
-        _AttributesThemeWidgetConstants.themeTitle,
+        StorybookStrings.themeSectionTitle(context),
         style: Theme.of(context).textTheme.titleLarge,
       ),
     );
@@ -145,7 +144,8 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
               (entry) => CustomChipSelected(
                 key: ValueKey('theme-${entry.value.title}'),
                 label: entry.value.title,
-                selected: themeSettings.selectedThemes.title == entry.value.title,
+                selected:
+                    themeSettings.selectedThemes.title == entry.value.title,
                 onTap: () => _handleThemeSelection(
                   entry.value,
                   themeSettings,
@@ -160,6 +160,7 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
 
   /// Builds the theme mode toggle widget (light/dark).
   Widget _buildVariableOptionTypeBool(
+    BuildContext context,
     MultipleThemeSettings themeSettings,
     void Function(MultipleThemeSettings multipleThemeSettings) onUpdateTheme,
   ) {
@@ -172,7 +173,7 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
       children: [
         CustomChipSelected(
           key: const ValueKey('theme-mode-light'),
-          label: _AttributesThemeWidgetConstants.lightModeLabel,
+          label: StorybookStrings.themeModeLight(context),
           selected: !themeSettings.selectedThemes.isDarkMode,
           onTap: () => _handleThemeModeChange(
             false,
@@ -182,7 +183,7 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
         ),
         CustomChipSelected(
           key: const ValueKey('theme-mode-dark'),
-          label: _AttributesThemeWidgetConstants.darkModeLabel,
+          label: StorybookStrings.themeModeDark(context),
           selected: themeSettings.selectedThemes.isDarkMode,
           onTap: () => _handleThemeModeChange(
             true,

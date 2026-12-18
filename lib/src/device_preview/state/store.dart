@@ -95,7 +95,7 @@ class DevicePreviewStore extends ChangeNotifier {
     super.dispose();
   }
 
-/// Initializes the state by loading data from storage (if [useStorage]).
+  /// Initializes the state by loading data from storage (if [useStorage]).
   /// Returns a Future that completes when initialization is done.
   /// Multiple calls will wait for the same initialization.
   Future<void> initialize({
@@ -141,13 +141,11 @@ class DevicePreviewStore extends ChangeNotifier {
                 .toList()
             : defaultAvailableLocales;
 
-        final defaultLocale =
-            basicLocaleListResolutionDS(
-              // ignore: deprecated_member_use
-              WidgetsBinding.instance.window.locales,
-              availaiableLocales.map((x) => x!.locale).toList(),
-            )
-                .toString();
+        final defaultLocale = basicLocaleListResolutionDS(
+          // ignore: deprecated_member_use
+          WidgetsBinding.instance.window.locales,
+          availaiableLocales.map((x) => x!.locale).toList(),
+        ).toString();
 
         devices = devices ?? Devices.all;
         DevicePreviewData? data;
@@ -361,7 +359,8 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
       // Escrita imediata para o caso em que debounce é false
       state = state.maybeMap(
         initialized: (state) {
-          final result = state.copyWith(data: this.data.copyWith(customDevice: data));
+          final result =
+              state.copyWith(data: this.data.copyWith(customDevice: data));
           unawaited(storage.save(result.data));
           return result;
         },

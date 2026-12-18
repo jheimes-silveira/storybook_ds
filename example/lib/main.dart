@@ -1,6 +1,8 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 // ignore: implementation_imports
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';
 import 'package:trama_ui/trama_ui.dart';
@@ -23,7 +25,6 @@ class StorybookDemoApp extends StatefulWidget {
 }
 
 class _StorybookDemoAppState extends State<StorybookDemoApp> {
-  String _selectedStoryId = showroomStories.first.id;
   ShowroomThemePreset _selectedPreset = ShowroomThemePreset.tramaDefault;
   Brightness _brightness = Brightness.light;
   bool _isSidebarVisible = true;
@@ -59,12 +60,10 @@ class _StorybookDemoAppState extends State<StorybookDemoApp> {
       title: 'Storybook DS — Trama UI Showroom',
       theme: _themeBundle.themeData,
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
+      localizationsDelegates: [
         TrLocalizations.delegate,
-        // ignore: deprecated_member_use
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
-        // ignore: deprecated_member_use
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
@@ -74,14 +73,10 @@ class _StorybookDemoAppState extends State<StorybookDemoApp> {
       home: StorybookToolPanelThemeScope(
         theme: _themeBundle.toolPanelTheme,
         child: ShowroomShell(
-          selectedStoryId: _selectedStoryId,
+          initialStoryId: showroomStories.first.id,
           selectedPreset: _selectedPreset,
           brightness: _brightness,
           isSidebarVisible: _isSidebarVisible,
-          onStorySelected: (storyId) {
-            if (storyId == _selectedStoryId) return;
-            setState(() => _selectedStoryId = storyId);
-          },
           onSidebarVisibilityChanged: (visible) {
             if (visible == _isSidebarVisible) return;
             setState(() => _isSidebarVisible = visible);

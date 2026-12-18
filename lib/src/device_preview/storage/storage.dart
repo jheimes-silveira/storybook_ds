@@ -1,4 +1,3 @@
-
 import 'package:storybook_ds/src/device_preview/state/state.dart';
 
 import 'preferences/preferences.dart';

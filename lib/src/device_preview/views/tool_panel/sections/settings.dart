@@ -1,13 +1,11 @@
-﻿
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/src/device_preview/state/store.dart';
-import 'package:storybook_ds/src/device_preview/views/theme.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/section.dart';
 
 import '../../../state/state.dart';
-
+import '../panel_option_icon.dart';
+import '../right_panel_icons.dart';
 
 /// All the settings for customizing the preview.
 class SettingsSection extends StatelessWidget {
@@ -16,8 +14,8 @@ class SettingsSection extends StatelessWidget {
   /// The items can be hidden with [backgroundTheme], [toolsTheme] parameters.
   const SettingsSection({
     super.key,
-    this.backgroundTheme = true,
-    this.toolsTheme = true,
+    this.backgroundTheme = false,
+    this.toolsTheme = false,
   });
 
   /// Allow to edit the current background theme.
@@ -28,14 +26,18 @@ class SettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!this.backgroundTheme && !this.toolsTheme) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
     final backgroundTheme = context.select(
       (DevicePreviewStore store) => store.settings.backgroundTheme,
     );
     final toolbarTheme = context.select(
       (DevicePreviewStore store) => store.settings.toolbarTheme,
     );
-    final background = backgroundTheme.asThemeData();
-    final toolbar = toolbarTheme.asThemeData();
+    final backgroundIsDark =
+        backgroundTheme == DevicePreviewBackgroundThemeData.dark;
+    final toolbarIsDark = toolbarTheme == DevicePreviewToolBarThemeData.dark;
     return ToolPanelSection(
       title: 'Preview settings',
       children: [
@@ -43,30 +45,17 @@ class SettingsSection extends StatelessWidget {
           ListTile(
             key: const Key('background-theme'),
             title: const Text('Background color'),
-            subtitle: Text(
-              backgroundTheme == DevicePreviewBackgroundThemeData.dark
-                  ? 'Dark'
-                  : 'Light',
-            ),
-            trailing: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: background.scaffoldBackgroundColor,
-                border: Border.all(
-                  color: toolbar.colorScheme.surface,
-                  width: 1,
-                ),
-              ),
+            subtitle: Text(backgroundIsDark ? 'Dark' : 'Light'),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.backgroundTheme,
+              isActive: backgroundIsDark,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
               state.settings = state.settings.copyWith(
-                backgroundTheme:
-                    backgroundTheme == DevicePreviewBackgroundThemeData.dark
-                        ? DevicePreviewBackgroundThemeData.light
-                        : DevicePreviewBackgroundThemeData.dark,
+                backgroundTheme: backgroundIsDark
+                    ? DevicePreviewBackgroundThemeData.light
+                    : DevicePreviewBackgroundThemeData.dark,
               );
             },
           ),
@@ -74,27 +63,15 @@ class SettingsSection extends StatelessWidget {
           ListTile(
             key: const Key('toolbar-theme'),
             title: const Text('Tools theme'),
-            subtitle: Text(
-              toolbarTheme == DevicePreviewToolBarThemeData.dark
-                  ? 'Dark'
-                  : 'Light',
-            ),
-            trailing: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: toolbar.scaffoldBackgroundColor,
-                border: Border.all(
-                  color: toolbar.colorScheme.surface,
-                  width: 1,
-                ),
-              ),
+            subtitle: Text(toolbarIsDark ? 'Dark' : 'Light'),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.toolsTheme,
+              isActive: toolbarIsDark,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
               state.settings = state.settings.copyWith(
-                toolbarTheme: toolbarTheme == DevicePreviewToolBarThemeData.dark
+                toolbarTheme: toolbarIsDark
                     ? DevicePreviewToolBarThemeData.light
                     : DevicePreviewToolBarThemeData.dark,
               );

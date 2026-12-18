@@ -1,7 +1,6 @@
-﻿import 'package:example/stories/tr_button_storybook.dart';
+import 'package:example/stories/tr_button_storybook.dart';
 import 'package:example/stories/tr_text_field_storybook.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 import 'package:trama_ui/trama_ui.dart';
@@ -186,7 +185,13 @@ void main() {
       final snippetsByConstructor = <String, String>{};
       final countByConstructor = <String, int>{};
 
-      for (final constructor in const ['', 'cpf', 'phone', 'email', 'password']) {
+      for (final constructor in const [
+        '',
+        'cpf',
+        'phone',
+        'email',
+        'password'
+      ]) {
         state.selectedConstructor = constructor;
         await tester.pump(const Duration(milliseconds: 100));
 
@@ -206,7 +211,13 @@ void main() {
       );
       expect(captured.errors, isEmpty);
 
-      for (final constructor in const ['', 'cpf', 'phone', 'email', 'password']) {
+      for (final constructor in const [
+        '',
+        'cpf',
+        'phone',
+        'email',
+        'password'
+      ]) {
         expect(countByConstructor[constructor], equals(1));
         final expectedPrefix =
             constructor.isEmpty ? 'TrTextField(' : 'TrTextField.$constructor(';

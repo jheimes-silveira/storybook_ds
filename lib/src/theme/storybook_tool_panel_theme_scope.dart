@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme.dart';
 
 /// An [InheritedWidget] that provides [StorybookToolPanelTheme] to descendants.
@@ -19,8 +18,8 @@ class StorybookToolPanelThemeScope extends InheritedWidget {
   ///
   /// Returns [StorybookToolPanelTheme.defaults] if no scope is found.
   static StorybookToolPanelTheme of(BuildContext context) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<StorybookToolPanelThemeScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<StorybookToolPanelThemeScope>();
     return scope?.theme ?? StorybookToolPanelTheme.defaults;
   }
 
@@ -30,8 +29,8 @@ class StorybookToolPanelThemeScope extends InheritedWidget {
     BuildContext context, {
     StorybookToolPanelTheme? defaultTheme,
   }) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<StorybookToolPanelThemeScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<StorybookToolPanelThemeScope>();
     return scope?.theme ?? defaultTheme ?? StorybookToolPanelTheme.defaults;
   }
 

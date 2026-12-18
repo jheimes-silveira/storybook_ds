@@ -1,6 +1,4 @@
-﻿
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storybook_ds/src/device_preview/locales/locales.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/widgets/search_field.dart';
@@ -52,6 +50,11 @@ class LocalePickerState extends State<LocalePicker> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
+          onPressed: () => Navigator.maybePop(context),
+        ),
         title: const Text('Locale'),
       ),
       body: Padding(

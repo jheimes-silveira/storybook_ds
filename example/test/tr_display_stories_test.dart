@@ -1,8 +1,7 @@
-﻿import 'package:example/stories/tr_alert_storybook.dart';
+import 'package:example/stories/tr_alert_storybook.dart';
 import 'package:example/stories/tr_badge_storybook.dart';
 import 'package:example/stories/tr_card_storybook.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 import 'package:trama_ui/trama_ui.dart';
@@ -156,7 +155,8 @@ void main() {
         );
 
         final attrNames = state.attributes.map((a) => a.name).toSet();
-        expect(attrNames, containsAll(<String>['title', 'subtitle', 'variant']));
+        expect(
+            attrNames, containsAll(<String>['title', 'subtitle', 'variant']));
         expect(find.byType(TrAlert), findsOneWidget);
 
         for (final factory in const ['success', 'warning', 'destructive']) {

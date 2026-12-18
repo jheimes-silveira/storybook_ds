@@ -1,9 +1,8 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:storybook_ds/ds/resizable/tr_focused_outline.dart';
 import 'package:storybook_ds/ds/resizable/tr_resizable_controller.dart';
@@ -28,8 +27,9 @@ class TrResizable extends StatefulWidget {
     this.onHandleDoubleTap,
     this.onResizeEnd,
     super.key,
-  }) : assert(children.length >= 2, 'TrResizable requires at least 2 children.'),
-       assert(minExtent >= 0.0, 'minExtent must not be negative.');
+  })  : assert(
+            children.length >= 2, 'TrResizable requires at least 2 children.'),
+        assert(minExtent >= 0.0, 'minExtent must not be negative.');
 
   /// Widgets rendered inside each resizable panel.
   final List<Widget> children;
@@ -81,12 +81,13 @@ class _TrResizableState extends State<TrResizable> {
   double _dragAccumulatedDelta = 0.0;
 
   TrResizableController get _effectiveController =>
-      widget.controller ?? (_internalController ??= _createInternalController());
+      widget.controller ??
+      (_internalController ??= _createInternalController());
 
   TrResizableController _createInternalController() {
-    final ratios =
-        widget.initialRatios ??
-        List<double>.filled(widget.children.length, 1.0 / widget.children.length);
+    final ratios = widget.initialRatios ??
+        List<double>.filled(
+            widget.children.length, 1.0 / widget.children.length);
     return TrResizableController(
       initialRatios: ratios,
       minExtents: widget.minExtents,
@@ -149,8 +150,7 @@ class _TrResizableState extends State<TrResizable> {
     final theme = Theme.of(context);
     final effectiveStyle = widget.style ?? TrResizableStyle.inherit(theme);
     final controller = _effectiveController;
-    final textDirection =
-        Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
 
     assert(
       controller.panelCount == widget.children.length,
@@ -182,7 +182,11 @@ class _TrResizableState extends State<TrResizable> {
                   height: widget.axis == Axis.vertical
                       ? panelSizes[i]
                       : crossExtent,
-                  child: ClipRect(child: widget.children[i]),
+                  child: ClipRect(
+                    child: RepaintBoundary(
+                      child: widget.children[i],
+                    ),
+                  ),
                 ),
             ];
 
@@ -263,18 +267,15 @@ class _TrResizableState extends State<TrResizable> {
     final isRtl = isHorizontal && textDirection == TextDirection.rtl;
     final hitExtent = math.min(style.handleHitExtent, totalExtent);
     final rawStart = boundaryOffset - (hitExtent / 2);
-    final clampedStart = rawStart
-        .clamp(0.0, math.max(0.0, totalExtent - hitExtent))
-        .toDouble();
+    final clampedStart =
+        rawStart.clamp(0.0, math.max(0.0, totalExtent - hitExtent)).toDouble();
 
-    final isActive =
-        _hoveredHandleIndex == index ||
+    final isActive = _hoveredHandleIndex == index ||
         _draggingHandleIndex == index ||
         _focusedHandleIndex == index;
     final lineColor = isActive ? style.activeDividerColor : style.dividerColor;
 
-    final semanticLabel =
-        widget.handleSemanticsLabelBuilder?.call(index) ??
+    final semanticLabel = widget.handleSemanticsLabelBuilder?.call(index) ??
         'Divisor redimensionável ${index + 1}';
     final leftPercent = (ratios[index] * 100).round();
     final stepPercent = totalExtent > 0
@@ -320,14 +321,13 @@ class _TrResizableState extends State<TrResizable> {
             ),
             child: Center(
               child: Container(
-                width: isHorizontal ? style.handleWidth : style.handleLength - 8,
-                height: isHorizontal
-                    ? style.handleLength - 8
-                    : style.handleWidth,
+                width:
+                    isHorizontal ? style.handleWidth : style.handleLength - 8,
+                height:
+                    isHorizontal ? style.handleLength - 8 : style.handleWidth,
                 decoration: BoxDecoration(
-                  color: isActive
-                      ? style.activeDividerColor
-                      : style.handleColor,
+                  color:
+                      isActive ? style.activeDividerColor : style.handleColor,
                   borderRadius: style.borderRadius,
                 ),
               ),
@@ -419,6 +419,7 @@ class _TrResizableState extends State<TrResizable> {
                         minExtents: widget.minExtents,
                         maxExtents: widget.maxExtents,
                         minExtentOverride: widget.minExtent,
+                        coalesceNotify: true,
                       );
                     }
                   }
@@ -458,6 +459,7 @@ class _TrResizableState extends State<TrResizable> {
                         minExtents: widget.minExtents,
                         maxExtents: widget.maxExtents,
                         minExtentOverride: widget.minExtent,
+                        coalesceNotify: true,
                       );
                     }
                   }

@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/ds/resizable/tr_focused_outline_style.dart';
 
 /// Draws an accessible focus outline ring around [child] without shifting its
@@ -65,10 +64,8 @@ class _TrFocusedOutlineState extends State<TrFocusedOutline> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveStyle =
-        widget.style ?? TrFocusedOutlineStyle.inherit(theme);
-    final shouldShow =
-        widget.focused &&
+    final effectiveStyle = widget.style ?? TrFocusedOutlineStyle.inherit(theme);
+    final shouldShow = widget.focused &&
         (!widget.respectHighlightMode ||
             _highlightMode == FocusHighlightMode.traditional);
     final showOutline = effectiveStyle.width > 0 && shouldShow;
@@ -81,8 +78,7 @@ class _TrFocusedOutlineState extends State<TrFocusedOutline> {
       );
     }
 
-    final textDirection =
-        Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
     final outset = effectiveStyle.spacing;
     final effectiveRadius = _expandBorderRadius(
       widget.borderRadius ?? effectiveStyle.borderRadius,

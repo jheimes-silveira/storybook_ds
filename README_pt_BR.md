@@ -1,6 +1,7 @@
 # Storybook Design System
 
-> **Idioma:** Português (BR) | [English](README.md)
+> **Idioma:** Português (BR)  
+> **English:** [README in English](README.md) · [cópia no GitHub](https://github.com/jheimes-silveira/storybook_ds/blob/master/README.md)
 
 Biblioteca Flutter para criar um **storybook** do seu Design System: painel de atributos, preview ao vivo do componente e trecho de código gerado automaticamente.
 
@@ -34,7 +35,7 @@ No `pubspec.yaml`:
 dependencies:
   flutter:
     sdk: flutter
-  storybook_ds: ^1.4.2
+  storybook_ds: ^1.5.0
 ```
 
 **Import único** que você vai usar em todo lugar:
@@ -88,7 +89,9 @@ Por padrão (omitindo `panelsConfig` ou usando `StorybookPanelsConfig(fullScreen
 - Os painéis redimensionam **livremente** até o limite que a tela permitir, partindo das proporções atuais.
 - As proporções ajustadas são **persistidas** (via `DevicePreviewStorage`) entre reloads e reinicializações.
 - Um **duplo clique em uma divisória** restaura as proporções padrão apenas dos painéis visíveis no momento (painéis recolhidos continuam recolhidos).
-- Recolher um painel redistribui o espaço restante em uma faixa de `64px`; reabri-lo restaura a última proporção utilizada.
+- Recolher um painel redistribui o espaço restante em um **rail** fixo de `64px` (ícones com tooltip, indicador ativo e botão animado de expandir/recolher — inspirado no fluxo do pacote `drawer_rail`, sem dependência dele); reabri-lo restaura a última proporção utilizada.
+- No rail colapsado, ações **toggle** (ex.: `bool`, frame, teclado virtual) disparam imediatamente; ações **navigation/editor** expandem o painel e abrem o picker ou foco no editor correspondente (seta **Back** explícita nos pickers de modelo e locale).
+- O teclado virtual do preview usa layout responsivo com letras maiores e maior contraste (altura/`viewInsets` de `214px` preservados).
 
 Para restringir o layout programaticamente (proporções iniciais e limites mínimo/máximo), sobrescreva `panelsConfig` e defina `fullScreen: false`:
 

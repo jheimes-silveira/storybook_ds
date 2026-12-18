@@ -16,6 +16,8 @@ void main() {
         expect(config.rightPanelInitialRatio, isNull);
         expect(config.leftPanelMaxWidth, isNull);
         expect(config.rightPanelMaxWidth, isNull);
+        expect(config.leftPanelPreferredWidth, 360.0);
+        expect(config.autoCollapseRightBelowWidth, 900.0);
       },
     );
 
@@ -200,16 +202,16 @@ void main() {
           (
             label: 'leftPanelMaxWidth smaller than leftPanelMinWidth',
             build: () => StorybookPanelsConfig(
-              leftPanelMinWidth: 200.0,
-              leftPanelMaxWidth: 199.9,
-            ),
+                  leftPanelMinWidth: 200.0,
+                  leftPanelMaxWidth: 199.9,
+                ),
           ),
           (
             label: 'rightPanelMaxWidth smaller than rightPanelMinWidth',
             build: () => StorybookPanelsConfig(
-              rightPanelMinWidth: 200.0,
-              rightPanelMaxWidth: 150.0,
-            ),
+                  rightPanelMinWidth: 200.0,
+                  rightPanelMaxWidth: 150.0,
+                ),
           ),
           (
             label: 'infinite leftPanelMaxWidth',
@@ -231,16 +233,16 @@ void main() {
           (
             label: 'sum of initial ratios equal to 1.0',
             build: () => StorybookPanelsConfig(
-              leftPanelInitialRatio: 0.5,
-              rightPanelInitialRatio: 0.5,
-            ),
+                  leftPanelInitialRatio: 0.5,
+                  rightPanelInitialRatio: 0.5,
+                ),
           ),
           (
             label: 'sum of initial ratios greater than 1.0',
             build: () => StorybookPanelsConfig(
-              leftPanelInitialRatio: 0.6,
-              rightPanelInitialRatio: 0.5,
-            ),
+                  leftPanelInitialRatio: 0.6,
+                  rightPanelInitialRatio: 0.5,
+                ),
           ),
         ];
 

@@ -23,7 +23,6 @@ abstract class DevicePreviewState {
 
     /// The list of all available locales.
     required List<NamedLocale> locales,
-
     required DevicePreviewData data,
   }) = _InitializedDevicePreviewState;
 

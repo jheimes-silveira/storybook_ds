@@ -1,6 +1,8 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
+import 'package:storybook_ds/src/device_preview/views/tool_panel/panel_option_icon.dart';
+import 'package:storybook_ds/src/widgets/attributes_variant/attribute_bool_toggle.dart';
+import 'package:storybook_ds/src/widgets/panel_rail_editor_scope.dart';
 
 /// ExpansionTile que renderiza o controle de edição de um único [AttributeModel].
 ///
@@ -53,11 +55,13 @@ class AttributeVariant extends StatefulWidget {
 
 class _AttributeVariantState extends State<AttributeVariant> {
   late bool _isExpanded;
+  bool _highlight = false;
 
   @override
   void initState() {
     super.initState();
     _isExpanded = widget.initiallyExpanded;
+    PanelRailEditorScope.focusNotifier.addListener(_onRailEditorFocus);
     // Ouve o barramento de mudanças para reconstruir quando o
     // usuário edita um atributo. Necessário porque o `AttributeVariant`
     // é construído uma única vez dentro de uma `MaterialPageRoute`
@@ -79,7 +83,20 @@ class _AttributeVariantState extends State<AttributeVariant> {
   @override
   void dispose() {
     widget.changeBus.removeListener(_onChangeBusNotify);
+    PanelRailEditorScope.focusNotifier.removeListener(_onRailEditorFocus);
     super.dispose();
+  }
+
+  void _onRailEditorFocus() {
+    final target = PanelRailEditorScope.focusNotifier.value;
+    if (target == null || target != widget.attribute.name) return;
+    setState(() {
+      _isExpanded = true;
+      _highlight = true;
+    });
+    Future<void>.delayed(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _highlight = false);
+    });
   }
 
   void _onChangeBusNotify() {
@@ -106,34 +123,45 @@ class _AttributeVariantState extends State<AttributeVariant> {
     final theme = StorybookThemeScope.of(context);
     final e = widget.attribute;
 
-    return ExpansionTile(
-      // Usa `ValueKey` (e não `PageStorageKey`) para evitar que o
-      // estado de `PageStorage` do subtree (em particular o offset de
-      // scroll do `TextField` do `ItemAttributeString`) colida com o
-      // `bool` que o `ExpansionTile` salva internamente na mesma key
-      // quando contraído. Isso causava `type 'bool' is not a subtype
-      // of type 'double?' in type cast` em
-      // `ScrollPosition.restoreScrollOffset` ao expandir o tile pela
-      // primeira vez.
-      key: ValueKey('attribute-${e.name}'),
-      initiallyExpanded: _isExpanded,
-      onExpansionChanged: (expanded) {
-        setState(() => _isExpanded = expanded);
-        _onExpansionChanged(expanded);
-      },
-      childrenPadding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
-      tilePadding: const EdgeInsets.only(left: 8, right: 8),
-      expandedAlignment: Alignment.centerLeft,
-      iconColor: theme.expansionTileIconColor,
-      collapsedIconColor: theme.expansionTileIconColor,
-      title: _buildTitle(context, e, theme),
-      trailing: _buildTrailing(context, e),
-      children: [
-        if (_shouldShowNullHint(e))
-          const _NullValueHintBanner()
-        else
-          _buildChangeAction(e, widget.attributes),
-      ],
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeInOutCubic,
+      decoration: _highlight
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+            )
+          : null,
+      child: ExpansionTile(
+        // Usa `ValueKey` (e não `PageStorageKey`) para evitar que o
+        // estado de `PageStorage` do subtree (em particular o offset de
+        // scroll do `TextField` do `ItemAttributeString`) colida com o
+        // `bool` que o `ExpansionTile` salva internamente na mesma key
+        // quando contraído. Isso causava `type 'bool' is not a subtype
+        // of type 'double?' in type cast` em
+        // `ScrollPosition.restoreScrollOffset` ao expandir o tile pela
+        // primeira vez.
+        key: ValueKey('attribute-expansion-${e.name}-$_isExpanded'),
+        initiallyExpanded: _isExpanded,
+        onExpansionChanged: (expanded) {
+          setState(() => _isExpanded = expanded);
+          _onExpansionChanged(expanded);
+        },
+        childrenPadding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
+        tilePadding: const EdgeInsets.only(left: 8, right: 8),
+        expandedAlignment: Alignment.centerLeft,
+        iconColor: theme.expansionTileIconColor,
+        collapsedIconColor: theme.expansionTileIconColor,
+        title: _buildTitle(context, e, theme),
+        trailing: _buildTrailing(context, e),
+        children: [
+          if (_shouldShowNullHint(e))
+            const _NullValueHintBanner()
+          else
+            _buildChangeAction(e, widget.attributes),
+        ],
+      ),
     );
   }
 
@@ -144,7 +172,8 @@ class _AttributeVariantState extends State<AttributeVariant> {
     }
   }
 
-  Widget _buildTitle(BuildContext context, AttributeModel e, StorybookTheme theme) {
+  Widget _buildTitle(
+      BuildContext context, AttributeModel e, StorybookTheme theme) {
     return Row(
       children: [
         _TypeChip(type: e.type),
@@ -258,7 +287,7 @@ class _TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(4),
@@ -304,27 +333,22 @@ class _BoolToggle extends StatelessWidget {
         attribute.selectedValue?.value == null;
     final value = isNull ? false : (attribute.selectedValue?.value == true);
 
-    return Tooltip(
-      message: isNull
+    return PanelBoolIconToggle(
+      value: value,
+      onChanged: isNull
+          ? null
+          : (newValue) {
+              toggleBoolAttribute(
+                attribute: attribute,
+                attributes: attributes,
+                changeBus: changeBus,
+                onAttributes: onAttributes,
+                newValue: newValue,
+              );
+            },
+      semanticsLabel: isNull
           ? 'Ative o switch à direita para definir o valor'
           : (value ? 'Desativar' : 'Ativar'),
-      child: Switch(
-        value: value,
-        onChanged: isNull
-            ? null
-            : (newValue) {
-                if (attribute.selectedValue == null) {
-                  attribute.selectedValue = VariableOption(value: newValue);
-                } else {
-                  attribute.selectedValue!.value = newValue;
-                }
-                // Notificar o bus **antes** do callback para garantir que
-                // `onUpdateAttributes` encontre `hasChanges == true`.
-                changeBus.notifyChanged(attributes, attribute);
-                onAttributes?.call(attributes, attribute);
-                attribute.onChangeValue?.call(attribute);
-              },
-      ),
     );
   }
 }
@@ -344,32 +368,31 @@ class _NullableTrailingSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isActive = attribute.selectedValue?.value != null;
-    return Tooltip(
-      message: isActive ? 'Definir como null' : 'Ativar',
-      child: Switch(
-        value: isActive,
-        onChanged: (newValue) {
-          if (newValue) {
-            // Tenta extrair um valor inicial do tipo correto
-            final opts = attribute.variableOptions;
-            if (opts != null && opts.isNotEmpty && opts.any((o) => o.value is bool)) {
-              attribute.selectedValue = opts.firstWhere((o) => o.value is bool);
-            } else if (attribute.type.contains('bool')) {
-              attribute.selectedValue = VariableOption(value: false);
-            } else if (opts != null && opts.isNotEmpty && opts.first.value != '') {
-              attribute.selectedValue = opts.first;
-            } else {
-              attribute.selectedValue = VariableOption(value: null);
-            }
+    return PanelNullableIconToggle(
+      isActive: isActive,
+      onChanged: (newValue) {
+        if (newValue) {
+          final opts = attribute.variableOptions;
+          if (opts != null &&
+              opts.isNotEmpty &&
+              opts.any((o) => o.value is bool)) {
+            attribute.selectedValue = opts.firstWhere((o) => o.value is bool);
+          } else if (attribute.type.contains('bool')) {
+            attribute.selectedValue = VariableOption(value: false);
+          } else if (opts != null &&
+              opts.isNotEmpty &&
+              opts.first.value != '') {
+            attribute.selectedValue = opts.first;
           } else {
-            attribute.selectedValue = null;
+            attribute.selectedValue = VariableOption(value: null);
           }
-          // Notificar o bus **antes** do callback.
-          changeBus.notifyChanged(attributes, attribute);
-          onAttributes?.call(attributes, attribute);
-          attribute.onChangeValue?.call(attribute);
-        },
-      ),
+        } else {
+          attribute.selectedValue = null;
+        }
+        changeBus.notifyChanged(attributes, attribute);
+        onAttributes?.call(attributes, attribute);
+        attribute.onChangeValue?.call(attribute);
+      },
     );
   }
 }
@@ -385,18 +408,19 @@ class _NullValueHintBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.withValues(alpha: 0.08),
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, size: 18, color: Colors.grey),
+          Icon(Icons.info_outline, size: 18, color: colors.onSurfaceVariant),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

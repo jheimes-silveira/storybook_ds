@@ -1,6 +1,6 @@
 name: storybook_ds
 description: Interactive Storybook for Flutter Design Systems with live component preview, editable attribute knobs, theme switcher, resizable panels, and auto-generated code snippets.
-version: 1.4.2
+version: 1.5.0
 homepage: https://showroom-ds.web.app/#/
 repository: https://github.com/jheimes-silveira/storybook_ds
 issue_tracker: https://github.com/jheimes-silveira/storybook_ds/issues
@@ -23,6 +23,9 @@ dependencies:
   provider: ^6.1.2
   device_frame: ^1.4.0
   shared_preferences: ^2.5.0
+  trama_json_view: ^0.1.0
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

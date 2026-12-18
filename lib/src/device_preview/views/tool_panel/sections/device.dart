@@ -1,10 +1,10 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:storybook_ds/src/device_preview/views/tool_panel/widgets/target_platform_icon.dart';
+import 'package:storybook_ds/src/l10n/storybook_strings.dart';
 
 import '../../../state/store.dart';
-import '../widgets/device_type_icon.dart';
+import '../panel_option_icon.dart';
+import '../right_panel_icons.dart';
 import 'section.dart';
 import 'subsections/device_model.dart';
 
@@ -67,22 +67,27 @@ class DeviceSection extends StatelessWidget {
       (DevicePreviewStore store) => store.data.isEnabled,
     );
 
-    final baseIconColor =
-        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
+    const landscapeRadians = 2.35;
+    const portraitRadians = 0.75;
+    final rotationRadians = orientation == Orientation.landscape
+        ? landscapeRadians
+        : portraitRadians;
 
     return ToolPanelSection(
-      title: 'Device',
+      title: StorybookStrings.deviceSection(context),
       children: [
         if (devicePreview)
           ListTile(
             key: const Key('devicePreview'),
-            title: const Text('Device preview'),
-            subtitle: Text(isEnabled ? 'Visible' : 'Hidden'),
-            trailing: Icon(
-              Icons.devices,
-              color: baseIconColor.withValues(
-                alpha: isEnabled ? 1.0 : 0.3,
-              ),
+            title: Text(StorybookStrings.devicePreviewTile(context)),
+            subtitle: Text(
+              isEnabled
+                  ? StorybookStrings.visible(context)
+                  : StorybookStrings.hidden(context),
+            ),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.devicePreview,
+              isActive: isEnabled,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
@@ -94,21 +99,15 @@ class DeviceSection extends StatelessWidget {
         if (model)
           ListTile(
             key: const Key('model'),
-            title: const Text('Model'),
+            title: Text(StorybookStrings.model(context)),
             subtitle: Text(deviceName),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TargetPlatformIcon(
-                  platform: deviceIdentifier.platform,
+                PanelOptionIcon(
+                  icon: RightPanelIcons.platformIcon(deviceIdentifier.platform),
                 ),
-                const SizedBox(
-                  width: 8,
-                ),
-                DeviceTypeIcon(
-                  type: deviceIdentifier.type,
-                ),
-                const Icon(Icons.chevron_right_rounded),
+                PanelOptionIcon(icon: RightPanelIcons.navigationChevron),
               ],
             ),
             onTap: () {
@@ -127,17 +126,16 @@ class DeviceSection extends StatelessWidget {
         if (this.orientation && canRotate)
           ListTile(
             key: const Key('orientation'),
-            title: const Text('Orientation'),
+            title: Text(StorybookStrings.orientation(context)),
             subtitle: Text(
-              orientation == Orientation.landscape ? 'Landscape' : 'Portrait',
+              orientation == Orientation.landscape
+                  ? StorybookStrings.landscape(context)
+                  : StorybookStrings.portrait(context),
             ),
-            trailing: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              transformAlignment: Alignment.center,
-              transform: Matrix4.rotationZ(
-                orientation == Orientation.landscape ? 2.35 : 0.75,
-              ),
-              child: const Icon(Icons.screen_rotation),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.orientation,
+              isActive: orientation == Orientation.landscape,
+              rotationRadians: rotationRadians,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
@@ -147,15 +145,16 @@ class DeviceSection extends StatelessWidget {
         if (frameVisibility)
           ListTile(
             key: const Key('frame'),
-            title: const Text('Frame visibility'),
-            subtitle: Text(isFrameVisible ? 'Visible' : 'Hidden'),
-            trailing: Icon(
+            title: Text(StorybookStrings.frameVisibility(context)),
+            subtitle: Text(
               isFrameVisible
-                  ? Icons.border_outer_rounded
-                  : Icons.border_clear_rounded,
-              color: baseIconColor.withValues(
-                alpha: isFrameVisible ? 1.0 : 0.3,
-              ),
+                  ? StorybookStrings.visible(context)
+                  : StorybookStrings.hidden(context),
+            ),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.frameOff,
+              selectedIcon: RightPanelIcons.frameOn,
+              isActive: isFrameVisible,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
@@ -165,15 +164,16 @@ class DeviceSection extends StatelessWidget {
         if (virtualKeyboard)
           ListTile(
             key: const Key('keyboard'),
-            title: const Text('Virtual keyboard preview'),
-            subtitle: Text(isVirtualKeyboardVisible ? 'Visible' : 'Hidden'),
-            trailing: Icon(
+            title: Text(StorybookStrings.virtualKeyboard(context)),
+            subtitle: Text(
               isVirtualKeyboardVisible
-                  ? Icons.keyboard
-                  : Icons.keyboard_outlined,
-              color: baseIconColor.withValues(
-                alpha: isVirtualKeyboardVisible ? 1.0 : 0.3,
-              ),
+                  ? StorybookStrings.visible(context)
+                  : StorybookStrings.hidden(context),
+            ),
+            trailing: PanelOptionIcon(
+              icon: RightPanelIcons.keyboardOff,
+              selectedIcon: RightPanelIcons.keyboardOn,
+              isActive: isVirtualKeyboardVisible,
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();

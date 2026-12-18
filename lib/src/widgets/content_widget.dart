@@ -1,6 +1,6 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/models/multiple_theme_settings.dart';
+import 'package:storybook_ds/src/theme/storybook_spacing.dart';
 import 'package:storybook_ds/src/utils/typedef_storybook.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/attributes_variant_widget.dart';
 
@@ -11,12 +11,12 @@ import 'custom_chip_selected.dart';
 
 /// Constants for spacing and layout
 class _ContentWidgetConstants {
-  static const double topMargin = 48.0;
-  static const double horizontalMargin = 16.0;
-  static const double titleTopPadding = 24.0;
-  static const double buildersTopPadding = 16.0;
-  static const double extraAttributesSpacing = 12.0;
-  static const int delayedConstructorMs = 50;
+  static const double topMargin = StorybookSpacing.lg;
+  static const double horizontalMargin = StorybookSpacing.md;
+  static const double titleTopPadding = StorybookSpacing.lg;
+  static const double buildersTopPadding = StorybookSpacing.md;
+  static const double extraAttributesSpacing = StorybookSpacing.sm;
+  static const double descriptionMaxWidth = 560.0;
 }
 
 class ContentWidget extends StatefulWidget {
@@ -44,6 +44,9 @@ class ContentWidget extends StatefulWidget {
   /// para reatividade em tempo real no device preview.
   final AttributeChangeBus changeBus;
 
+  /// Quando true, retorna [SliverMainAxisGroup] para o [CustomScrollView] do painel.
+  final bool asPanelSlivers;
+
   const ContentWidget({
     super.key,
     required this.title,
@@ -58,6 +61,7 @@ class ContentWidget extends StatefulWidget {
     this.multipleThemeSettings,
     this.onUpdateTheme,
     this.extraAttributesConfigCustom,
+    this.asPanelSlivers = false,
   });
 
   @override
@@ -87,6 +91,10 @@ class _ContentWidgetState extends State<ContentWidget> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.asPanelSlivers) {
+      return _buildPanelSlivers(context);
+    }
+
     final hasAncestralScrollable = Scrollable.maybeOf(context) != null;
 
     final content = Container(
@@ -106,7 +114,10 @@ class _ContentWidgetState extends State<ContentWidget> {
             const SizedBox(
               height: _ContentWidgetConstants.extraAttributesSpacing,
             ),
-            widget.extraAttributesConfigCustom!(context),
+            KeyedSubtree(
+              key: const Key('content-extra'),
+              child: widget.extraAttributesConfigCustom!(context),
+            ),
           ],
           _buildAttributesTheme(widget.multipleThemeSettings),
           _buildAttributesVariant(widget.attributes),
@@ -121,15 +132,63 @@ class _ContentWidgetState extends State<ContentWidget> {
     return SingleChildScrollView(child: content);
   }
 
+  Widget _buildPanelSlivers(BuildContext context) {
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Container(
+            margin: const EdgeInsets.only(
+              left: _ContentWidgetConstants.horizontalMargin,
+              right: _ContentWidgetConstants.horizontalMargin,
+              top: _ContentWidgetConstants.topMargin,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTitle(context),
+                _buildDescription(context),
+                _buildBuilders(context, _cachedBuilders, widget.attributes),
+                if (widget.extraAttributesConfigCustom != null) ...[
+                  const SizedBox(
+                    height: _ContentWidgetConstants.extraAttributesSpacing,
+                  ),
+                  KeyedSubtree(
+                    key: const Key('content-extra'),
+                    child: widget.extraAttributesConfigCustom!(context),
+                  ),
+                ],
+                _buildAttributesTheme(widget.multipleThemeSettings),
+              ],
+            ),
+          ),
+        ),
+        AttributesVariantSliverList(
+          key: const ValueKey('attributes-variant'),
+          attributes: widget.attributes,
+          onAttributes: widget.onAttributes,
+          constructor: widget.constructor,
+          title: '',
+          changeBus: widget.changeBus,
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+      ],
+    );
+  }
+
   /// Builds the description widget.
   Widget _buildDescription(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(
         top: _ContentWidgetConstants.titleTopPadding,
       ),
-      child: SelectableText(
-        widget.description,
-        style: Theme.of(context).textTheme.bodyMedium,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: _ContentWidgetConstants.descriptionMaxWidth,
+        ),
+        child: SelectableText(
+          widget.description,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
       ),
     );
   }
@@ -199,9 +258,12 @@ class _ContentWidgetState extends State<ContentWidget> {
       return const SizedBox.shrink();
     }
 
-    return AttributesThemeWidget(
-      themeSettings: multipleThemeSettings,
-      onUpdateTheme: widget.onUpdateTheme!,
+    return KeyedSubtree(
+      key: const Key('content-themes'),
+      child: AttributesThemeWidget(
+        themeSettings: multipleThemeSettings,
+        onUpdateTheme: widget.onUpdateTheme!,
+      ),
     );
   }
 }
@@ -218,7 +280,8 @@ class Builders extends StatefulWidget {
 
   final List<String> builders;
   final String? initConstructor;
-  final Function(List<AttributeModel> attributes, AttributeModel currentAtribute)?
+  final Function(
+          List<AttributeModel> attributes, AttributeModel currentAtribute)?
       onAttributes;
   final List<AttributeModel> attributes;
   final Function(String constructor) onSelectedConstructor;
@@ -260,22 +323,15 @@ class _BuildersState extends State<Builders> {
     _defaultConstructorScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Future<void>.delayed(
-        const Duration(
-          milliseconds: _ContentWidgetConstants.delayedConstructorMs,
-        ),
-        () {
-          if (!mounted) return;
-          if (widget.initConstructor != null) return;
-          widget.onSelectedConstructor(widget.builders.first);
-        },
-      );
+      if (widget.initConstructor != null) return;
+      widget.onSelectedConstructor(widget.builders.first);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
+      key: const Key('content-constructors'),
       padding: const EdgeInsets.only(
         top: _ContentWidgetConstants.buildersTopPadding,
       ),

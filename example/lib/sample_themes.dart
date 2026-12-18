@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 /// Temas de exemplo seguindo a personalização do **Material Design 3**:
 /// partida de uma cor-semente e paleta tonal derivada (`ColorScheme.fromSeed`).

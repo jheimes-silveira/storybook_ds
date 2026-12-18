@@ -1,5 +1,4 @@
-﻿// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +10,7 @@ import 'package:storybook_ds/src/device_preview/state/store.dart';
 import 'package:storybook_ds/src/device_preview/storage/storage.dart';
 import 'package:storybook_ds/src/device_preview/views/large.dart';
 import 'package:storybook_ds/src/device_preview/views/small.dart';
+import 'package:storybook_ds/src/device_preview/views/tool_panel/right_panel_rail_actions.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/accessibility.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/device.dart';
 import 'package:storybook_ds/src/device_preview/views/tool_panel/sections/section.dart';
@@ -68,6 +68,10 @@ Widget _app({
           AccessibilitySection(),
           SettingsSection(),
         ],
+        railActionsBuilder: (ctx) => buildRightPanelRailActions(
+          ctx,
+          const RightPanelRailSections(),
+        ),
       ),
     ),
   );
@@ -127,8 +131,16 @@ Future<void> _drainDebounce(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder get _leftSwitch =>
-    find.descendant(of: find.byKey(_leftKey), matching: find.byType(Switch));
+const _panelToggleLeft = Key('panel-toggle-left');
+const _panelToggleRight = Key('panel-toggle-right');
+
+Finder _collapseSwitchInAppBar(Key panelKey) => find.descendant(
+      of: find.descendant(
+        of: find.byKey(panelKey),
+        matching: find.byType(AppBar),
+      ),
+      matching: find.byType(Switch),
+    );
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -185,7 +197,7 @@ void main() {
       final adjustedLeft = _width(tester, _leftKey);
       final centerBefore = _width(tester, _previewKey);
 
-      await tester.tap(_leftSwitch);
+      await tester.tap(find.byKey(_panelToggleLeft));
       await tester.pumpAndSettle();
 
       expect(find.byKey(_leftKey), findsNothing);
@@ -195,7 +207,7 @@ void main() {
         greaterThanOrEqualTo(centerBefore + adjustedLeft - 64.0 - 2.0),
       );
 
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(find.byKey(_panelToggleLeft));
       await tester.pumpAndSettle();
 
       expect(_width(tester, _leftKey), closeTo(adjustedLeft, 2.0));
@@ -208,16 +220,17 @@ void main() {
         (tester) async {
       await _mount(tester);
 
-      await tester.tap(_leftSwitch);
+      await tester.tap(find.byKey(_panelToggleLeft));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(Switch).last);
+      await tester.tap(find.byKey(_panelToggleRight));
       await tester.pumpAndSettle();
 
       expect(find.byType(TrResizable), findsNothing);
       expect(_width(tester, _previewKey), closeTo(1152.0, 1.0));
-      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-      expect(switches, hasLength(2));
-      expect(switches.every((s) => s.value == false), isTrue);
+      expect(find.byKey(_panelToggleLeft), findsOneWidget);
+      expect(find.byKey(_panelToggleRight), findsOneWidget);
+      expect(_collapseSwitchInAppBar(_leftKey), findsNothing);
+      expect(_collapseSwitchInAppBar(_rightKey), findsNothing);
       expect(tester.takeException(), isNull);
 
       await _drainDebounce(tester);
@@ -250,7 +263,7 @@ void main() {
       await _mount(tester);
       final defaultRight = _width(tester, _rightKey);
 
-      await tester.tap(_leftSwitch);
+      await tester.tap(find.byKey(_panelToggleLeft));
       await tester.pumpAndSettle();
       await _dragHandle(tester, _rightHandleX(tester), -90);
       expect(_width(tester, _rightKey), isNot(closeTo(defaultRight, 2.0)));
@@ -259,7 +272,7 @@ void main() {
 
       expect(find.byKey(_leftKey), findsNothing);
       expect(tester.getTopLeft(find.byKey(_previewKey)).dx, 64.0);
-      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+      expect(find.byKey(_panelToggleLeft), findsOneWidget);
       expect(_width(tester, _rightKey), closeTo(defaultRight, 2.0));
       expect(tester.takeException(), isNull);
 
@@ -282,7 +295,8 @@ void main() {
       expect(saved.rightPanelRatio, isNotNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(_app(storage: DevicePreviewStorage.preferences()));
+      await tester
+          .pumpWidget(_app(storage: DevicePreviewStorage.preferences()));
       await tester.pumpAndSettle();
 
       expect(_width(tester, _leftKey), closeTo(persistedLeft, 2.0));
@@ -290,10 +304,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final c in <({String name, double left, double right, double expLeft, double expRight})>[
-      (name: 'above max', left: 0.60, right: 0.55, expLeft: 320.0, expRight: 300.0),
-      (name: 'below min', left: 0.05, right: 0.05, expLeft: 220.0, expRight: 210.0),
-      (name: 'within limits', left: 0.22, right: 0.20, expLeft: 281.6, expRight: 256.0),
+    for (final c in <({
+      String name,
+      double left,
+      double right,
+      double expLeft,
+      double expRight
+    })>[
+      (
+        name: 'above max',
+        left: 0.60,
+        right: 0.55,
+        expLeft: 320.0,
+        expRight: 300.0
+      ),
+      (
+        name: 'below min',
+        left: 0.05,
+        right: 0.05,
+        expLeft: 220.0,
+        expRight: 210.0
+      ),
+      (
+        name: 'within limits',
+        left: 0.22,
+        right: 0.20,
+        expLeft: 281.6,
+        expRight: 256.0
+      ),
     ]) {
       testWidgets('CT-008: fullScreen false clamps cache (${c.name})',
           (tester) async {

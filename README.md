@@ -1,6 +1,7 @@
 # Storybook Design System
 
-> **Language:** English | [Português (BR)](README_pt_BR.md)
+> **Language:** English  
+> **Portuguese (Brazil):** [README in português (BR)](README_pt_BR.md) · [GitHub copy](https://github.com/jheimes-silveira/storybook_ds/blob/master/README_pt_BR.md)
 
 Flutter package to build a **storybook** for your Design System: an attribute panel, a live preview of your component, and an auto-generated code snippet.
 
@@ -34,7 +35,7 @@ In `pubspec.yaml`:
 dependencies:
   flutter:
     sdk: flutter
-  storybook_ds: ^1.4.2
+  storybook_ds: ^1.5.0
 ```
 
 Single import you'll use everywhere:
@@ -88,7 +89,9 @@ By default (omitting `panelsConfig` or `StorybookPanelsConfig(fullScreen: true)`
 - Panels resize **freely** up to what the screen allows, starting from the current proportions.
 - Adjusted proportions are **persisted** (via `DevicePreviewStorage`) across reloads and restarts.
 - A **double-click on a divider** restores the default proportions of the currently visible panels only (collapsed panels stay collapsed).
-- Collapsing a panel redistributes the remaining space into a `64px` strip; reopening it restores the last used proportion.
+- Collapsing a panel redistributes the remaining space into a fixed `64px` **icon rail** (tooltips, active pill, animated expand/collapse control — inspired by `drawer_rail` interaction patterns, without adding that package); reopening restores the last used proportion.
+- From the collapsed rail, **toggle** actions apply immediately; **navigation/editor** actions expand the panel and open the matching picker or scroll to the editor (explicit **Back** on model/locale pickers).
+- The virtual keyboard overlay uses responsive layout, larger glyphs, and higher contrast while keeping the `214px` height and `viewInsets` semantics.
 
 To constrain the layout programmatically (initial proportions and min/max limits), override `panelsConfig` and set `fullScreen: false`:
 

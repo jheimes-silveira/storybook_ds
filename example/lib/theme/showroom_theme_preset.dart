@@ -1,6 +1,5 @@
-﻿import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 // ignore: implementation_imports
 import 'package:storybook_ds/src/theme/storybook_tool_panel_theme_scope.dart';
 import 'package:storybook_ds/storybook_ds.dart';
@@ -63,7 +62,7 @@ class ShowroomThemeBundle {
 }
 
 final Map<(ShowroomThemePreset, Brightness), ShowroomThemeBundle>
-_showroomThemeBundleCache = {};
+    _showroomThemeBundleCache = {};
 
 /// Pré-aquece o cálculo puro de paletas [ColorScheme.fromSeed] em um Isolate
 /// secundário (via [compute] em Mobile/Desktop; fallback seguro na Web) para
@@ -104,8 +103,7 @@ ShowroomThemeBundle buildShowroomThemeBundle(
 
   final isDark = brightness == Brightness.dark;
   final baseTheme = isDark ? TrTheme.dark() : TrTheme.light();
-  final baseTrTheme =
-      baseTheme.extension<TrTheme>() ??
+  final baseTrTheme = baseTheme.extension<TrTheme>() ??
       TrTheme(
         colors: isDark ? TrColors.dark() : TrColors.light(),
         typography: TrTypography.regular(),
@@ -289,9 +287,8 @@ StorybookTheme _buildStorybookTheme({
   required TrColors colors,
   required bool isDark,
 }) {
-  final base = isDark
-      ? StorybookThemePresets.dark
-      : StorybookThemePresets.light;
+  final base =
+      isDark ? StorybookThemePresets.dark : StorybookThemePresets.light;
   final toolbarColors = StorybookToolbarColors(
     color: colors.primary,
     onColor: colors.onPrimary,
