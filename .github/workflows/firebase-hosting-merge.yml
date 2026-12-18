@@ -14,10 +14,14 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
-          channel: 'stable'
+          channel: stable
           cache: true
+          cache-key: flutter-3.50.3-material-ui
+      - name: Verify Flutter / Dart SDK
+        run: flutter --version
       - name: Get dependencies
         run: |
+          flutter pub get
           cd example
           flutter pub get
       - name: Run build_runner (storybook_ds_builder)
