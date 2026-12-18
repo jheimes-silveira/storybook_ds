@@ -18,10 +18,7 @@ enum TrStepIndicatorPresentationContext {
     label: 'Assistente',
     caption: 'Formulário longo dividido em seções navegáveis.',
   ),
-  standalone(
-    label: 'Isolado',
-    caption: 'Indicador sem chrome adicional.',
-  );
+  standalone(label: 'Isolado', caption: 'Indicador sem chrome adicional.');
 
   const TrStepIndicatorPresentationContext({
     required this.label,
@@ -85,8 +82,8 @@ class _TrStepIndicatorStorybookState extends Storybook<TrStepIndicatorStorybook>
     with ShowroomStorybookThemeMixin<TrStepIndicatorStorybook> {
   final ValueNotifier<TrStepIndicatorPresentationContext> _presentationContext =
       ValueNotifier<TrStepIndicatorPresentationContext>(
-    TrStepIndicatorPresentationContext.checkout,
-  );
+        TrStepIndicatorPresentationContext.checkout,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -130,16 +127,13 @@ class _TrStepIndicatorStorybookState extends Storybook<TrStepIndicatorStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Cenários típicos de checkout, onboarding e assistentes.',
-            presets: [
-              for (final preset in _stepQuickPresets)
-                (
-                  title: preset.title,
-                  onApply: () => _applyQuickPreset(preset),
-                ),
-            ],
-          );
+        context: context,
+        subtitle: 'Cenários típicos de checkout, onboarding e assistentes.',
+        presets: [
+          for (final preset in _stepQuickPresets)
+            (title: preset.title, onApply: () => _applyQuickPreset(preset)),
+        ],
+      );
 
   void _applyQuickPreset(_StepQuickPreset preset) {
     showroomSetStoryAttribute(
@@ -180,8 +174,10 @@ class _TrStepIndicatorStorybookState extends Storybook<TrStepIndicatorStorybook>
 
   TrStepIndicator _buildIndicator(TrStepIndicatorPresentationContext context) {
     final totalSteps = _knob<int>('totalSteps') ?? 4;
-    final currentStep =
-        (_knob<int>('currentStep') ?? 0).clamp(0, totalSteps - 1);
+    final currentStep = (_knob<int>('currentStep') ?? 0).clamp(
+      0,
+      totalSteps - 1,
+    );
     final labels = _labelsForContext(context);
 
     return TrStepIndicator(
@@ -191,8 +187,11 @@ class _TrStepIndicatorStorybookState extends Storybook<TrStepIndicatorStorybook>
           ? labels.sublist(0, totalSteps)
           : null,
       onStepTapped: (index) {
-        showroomSetStoryAttribute(attributes,
-            name: 'currentStep', value: index);
+        showroomSetStoryAttribute(
+          attributes,
+          name: 'currentStep',
+          value: index,
+        );
         onUpdateAttributes(attributes);
         setState(() {});
       },

@@ -96,10 +96,6 @@ class FullStorybookHarnessState extends Storybook<FullStorybookHarness> {
   Widget buildComponentWidget(BuildContext context) {
     widget.onBuildComponent?.call();
     final titleVal = getWhereAttribut('title');
-    return Scaffold(
-      body: Center(
-        child: Text('title=$titleVal'),
-      ),
-    );
+    return Scaffold(body: Center(child: Text('title=$titleVal')));
   }
 }

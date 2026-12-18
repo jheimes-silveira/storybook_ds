@@ -7,10 +7,7 @@ import 'package:storybook_ds/src/models/model/attribute_model.dart';
 void main() {
   group('EditorContext', () {
     testWidgets('creates instance with required parameters', (tester) async {
-      final attribute = AttributeModel(
-        type: 'String',
-        name: 'test',
-      );
+      final attribute = AttributeModel(type: 'String', name: 'test');
 
       await tester.pumpWidget(
         MaterialApp(
@@ -38,10 +35,7 @@ void main() {
     });
 
     testWidgets('creates instance with optional parameters', (tester) async {
-      final attribute = AttributeModel(
-        type: 'String',
-        name: 'test',
-      );
+      final attribute = AttributeModel(type: 'String', name: 'test');
 
       void onChanged(List<AttributeModel> attrs, AttributeModel attr) {}
 
@@ -86,9 +80,7 @@ void main() {
 
 /// Test implementation of AttributeEditorStrategy
 class _TestStrategyImpl implements AttributeEditorStrategy {
-  const _TestStrategyImpl({
-    this.id = 'test',
-  });
+  const _TestStrategyImpl({this.id = 'test'});
 
   @override
   final String id;

@@ -2,10 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Notifica widgets filhos para expandir/destacar editores após ação do rail.
 class PanelRailEditorScope extends InheritedWidget {
-  const PanelRailEditorScope({
-    super.key,
-    required super.child,
-  });
+  const PanelRailEditorScope({super.key, required super.child});
 
   static final _focusNotifier = ValueNotifier<String?>(null);
 

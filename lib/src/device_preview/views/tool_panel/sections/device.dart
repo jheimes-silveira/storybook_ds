@@ -91,9 +91,7 @@ class DeviceSection extends StatelessWidget {
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
-              state.data = state.data.copyWith(
-                isEnabled: !isEnabled,
-              );
+              state.data = state.data.copyWith(isEnabled: !isEnabled);
             },
           ),
         if (model)
@@ -115,10 +113,8 @@ class DeviceSection extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => Theme(
-                    data: theme,
-                    child: const DeviceModelPicker(),
-                  ),
+                  builder: (context) =>
+                      Theme(data: theme, child: const DeviceModelPicker()),
                 ),
               );
             },

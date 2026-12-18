@@ -18,5 +18,6 @@ export '../model/attribute_model.dart'
         ObjectInObjectType;
 
 @Deprecated(
-    'Use AttributeModel instead. This will be removed in a future version.')
+  'Use AttributeModel instead. This will be removed in a future version.',
+)
 typedef AttributeDto = AttributeModel;

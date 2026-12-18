@@ -19,12 +19,11 @@ final class TrResizableStyle {
     this.handleLength = 32.0,
     this.handleHitExtent = 32.0,
     this.keyboardStep = 16.0,
-  })  : assert(
-            dividerThickness >= 0.0, 'dividerThickness must not be negative'),
-        assert(handleWidth >= 0.0, 'handleWidth must not be negative'),
-        assert(handleLength >= 0.0, 'handleLength must not be negative'),
-        assert(handleHitExtent > 0.0, 'handleHitExtent must be positive'),
-        assert(keyboardStep > 0.0, 'keyboardStep must be positive');
+  }) : assert(dividerThickness >= 0.0, 'dividerThickness must not be negative'),
+       assert(handleWidth >= 0.0, 'handleWidth must not be negative'),
+       assert(handleLength >= 0.0, 'handleLength must not be negative'),
+       assert(handleHitExtent > 0.0, 'handleHitExtent must be positive'),
+       assert(keyboardStep > 0.0, 'keyboardStep must be positive');
 
   /// Derives a [TrResizableStyle] from [theme].
   factory TrResizableStyle.inherit(ThemeData theme) {
@@ -113,25 +112,27 @@ final class TrResizableStyle {
           Color.lerp(a.dividerColor, b.dividerColor, t) ?? a.dividerColor,
       activeDividerColor:
           Color.lerp(a.activeDividerColor, b.activeDividerColor, t) ??
-              a.activeDividerColor,
+          a.activeDividerColor,
       handleColor: Color.lerp(a.handleColor, b.handleColor, t) ?? a.handleColor,
       handleBackgroundColor:
           Color.lerp(a.handleBackgroundColor, b.handleBackgroundColor, t) ??
-              a.handleBackgroundColor,
+          a.handleBackgroundColor,
       borderRadius:
           BorderRadiusGeometry.lerp(a.borderRadius, b.borderRadius, t) ??
-              a.borderRadius,
+          a.borderRadius,
       focusedOutlineStyle: TrFocusedOutlineStyle.lerp(
         a.focusedOutlineStyle,
         b.focusedOutlineStyle,
         t,
       ),
-      dividerThickness: lerpDouble(a.dividerThickness, b.dividerThickness, t) ??
+      dividerThickness:
+          lerpDouble(a.dividerThickness, b.dividerThickness, t) ??
           a.dividerThickness,
       handleWidth: lerpDouble(a.handleWidth, b.handleWidth, t) ?? a.handleWidth,
       handleLength:
           lerpDouble(a.handleLength, b.handleLength, t) ?? a.handleLength,
-      handleHitExtent: lerpDouble(a.handleHitExtent, b.handleHitExtent, t) ??
+      handleHitExtent:
+          lerpDouble(a.handleHitExtent, b.handleHitExtent, t) ??
           a.handleHitExtent,
       keyboardStep:
           lerpDouble(a.keyboardStep, b.keyboardStep, t) ?? a.keyboardStep,
@@ -157,16 +158,16 @@ final class TrResizableStyle {
 
   @override
   int get hashCode => Object.hash(
-        dividerColor,
-        activeDividerColor,
-        handleColor,
-        handleBackgroundColor,
-        borderRadius,
-        focusedOutlineStyle,
-        dividerThickness,
-        handleWidth,
-        handleLength,
-        handleHitExtent,
-        keyboardStep,
-      );
+    dividerColor,
+    activeDividerColor,
+    handleColor,
+    handleBackgroundColor,
+    borderRadius,
+    focusedOutlineStyle,
+    dividerThickness,
+    handleWidth,
+    handleLength,
+    handleHitExtent,
+    keyboardStep,
+  );
 }

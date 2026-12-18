@@ -90,10 +90,9 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
       parent: _animationController,
       curve: Curves.ease,
     );
-    _rotateAnimation = Tween(begin: 0.0, end: 0.5).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.ease,
-    ));
+    _rotateAnimation = Tween(begin: 0.0, end: 0.5).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.ease),
+    );
 
     if (widget.controller != null) {
       _controller = widget.controller!;
@@ -147,33 +146,33 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
   OverlayEntry _createFloatingDropdown() {
     final parentInfo = _getDropdownInfo();
 
-    return OverlayEntry(builder: (context) {
-      return Stack(
-        children: [
-          GestureDetector(
-            onTap: () => _controller.isOpened = false,
-            behavior: HitTestBehavior.opaque,
-          ),
-          Container(
-            width: parentInfo.size.width,
-            margin: EdgeInsets.only(
-              top: parentInfo.offset.dy + parentInfo.size.height,
-              left: parentInfo.offset.dx,
+    return OverlayEntry(
+      builder: (context) {
+        return Stack(
+          children: [
+            GestureDetector(
+              onTap: () => _controller.isOpened = false,
+              behavior: HitTestBehavior.opaque,
             ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: SizeTransition(
-              sizeFactor: _expandAnimation,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: widget.child,
+            Container(
+              width: parentInfo.size.width,
+              margin: EdgeInsets.only(
+                top: parentInfo.offset.dy + parentInfo.size.height,
+                left: parentInfo.offset.dx,
+              ),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
+              child: SizeTransition(
+                sizeFactor: _expandAnimation,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: widget.child,
+                ),
               ),
             ),
-          ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -190,16 +189,12 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
               constraints: BoxConstraints(
                 maxWidth: widget.constraints?.maxWidth ?? 360,
               ),
-              child: Text(
-                widget.label!,
-              ),
+              child: Text(widget.label!),
             ),
           ConstrainedBox(
-            constraints: widget.constraints ??
-                BoxConstraints(
-                  maxWidth: 360,
-                  maxHeight: widget.buttonHeight,
-                ),
+            constraints:
+                widget.constraints ??
+                BoxConstraints(maxWidth: 360, maxHeight: widget.buttonHeight),
             child: InputDecorator(
               decoration: InputDecoration(
                 enabledBorder: widget.enabledBorder,
@@ -208,9 +203,7 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
                 contentPadding: EdgeInsets.zero,
                 suffixIcon: RotationTransition(
                   turns: _rotateAnimation,
-                  child: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                  ),
+                  child: const Icon(Icons.keyboard_arrow_down_rounded),
                 ),
               ),
               isFocused: _controller.isOpened,
@@ -222,10 +215,8 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.start,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        height: 1.4,
-                        fontSize: 14,
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(height: 1.4, fontSize: 14),
                 ),
               ),
             ),
@@ -235,9 +226,7 @@ class _DSDropdownContainerState extends State<DSDropdownContainer>
               constraints: BoxConstraints(
                 maxWidth: widget.constraints?.maxWidth ?? 360,
               ),
-              child: Text(
-                _error!,
-              ),
+              child: Text(_error!),
             ),
         ],
       ),
@@ -249,8 +238,5 @@ class _WidgetInfo {
   final Offset offset;
   final Size size;
 
-  _WidgetInfo({
-    required this.offset,
-    required this.size,
-  });
+  _WidgetInfo({required this.offset, required this.size});
 }

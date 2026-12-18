@@ -78,9 +78,7 @@ void main() {
       test('falls back to orElse when handler is null', () {
         const state = DevicePreviewState.notInitialized();
 
-        final result = state.maybeWhen(
-          orElse: () => 'fallback',
-        );
+        final result = state.maybeWhen(orElse: () => 'fallback');
 
         expect(result, 'fallback');
       });
@@ -187,15 +185,9 @@ void main() {
     });
 
     test('copyWith creates new instance with updated values', () {
-      const original = DevicePreviewData(
-        locale: 'en-US',
-        isDarkMode: false,
-      );
+      const original = DevicePreviewData(locale: 'en-US', isDarkMode: false);
 
-      final updated = original.copyWith(
-        locale: 'pt-BR',
-        isDarkMode: true,
-      );
+      final updated = original.copyWith(locale: 'pt-BR', isDarkMode: true);
 
       expect(updated.locale, 'pt-BR');
       expect(updated.isDarkMode, true);
@@ -244,9 +236,7 @@ void main() {
       expect(data.orientation, Orientation.portrait);
     });
 
-    test(
-        'CT-001: panel ratios default to null and copyWith updates each independently',
-        () {
+    test('CT-001: panel ratios default to null and copyWith updates each independently', () {
       const base = DevicePreviewData(locale: 'pt-BR');
 
       expect(base.leftPanelRatio, isNull);
@@ -263,9 +253,7 @@ void main() {
       expect(withBoth.locale, 'pt-BR');
     });
 
-    test(
-        'CT-002: toJson/fromJson round-trip preserves panel ratios including partial and JSON ints',
-        () {
+    test('CT-002: toJson/fromJson round-trip preserves panel ratios including partial and JSON ints', () {
       const full = DevicePreviewData(
         leftPanelRatio: 0.225,
         rightPanelRatio: 0.275,
@@ -291,9 +279,7 @@ void main() {
       expect(fromInts.rightPanelRatio, allOf(isA<double>(), 1.0));
     });
 
-    test(
-        'CT-003: fromJson handles legacy JSON without ratio keys and explicit null values',
-        () {
+    test('CT-003: fromJson handles legacy JSON without ratio keys and explicit null values', () {
       final legacyJson = <String, dynamic>{
         'isToolbarVisibleLeft': true,
         'isToolbarVisibleRight': false,
@@ -359,10 +345,7 @@ void main() {
         screenSize: Size(375, 812),
       );
 
-      final updated = original.copyWith(
-        name: 'Updated Phone',
-        pixelRatio: 3.0,
-      );
+      final updated = original.copyWith(name: 'Updated Phone', pixelRatio: 3.0);
 
       expect(updated.name, 'Updated Phone');
       expect(updated.pixelRatio, 3.0);
@@ -463,28 +446,35 @@ void main() {
 
   group('DevicePreviewSettingsData - T2 default light', () {
     test('CT-001: default do toolbarTheme e light', () {
-      expect(const DevicePreviewSettingsData().toolbarTheme,
-          DevicePreviewToolBarThemeData.light);
-
-      expect(DevicePreviewSettingsData.fromJson({}).toolbarTheme,
-          DevicePreviewToolBarThemeData.light);
+      expect(
+        const DevicePreviewSettingsData().toolbarTheme,
+        DevicePreviewToolBarThemeData.light,
+      );
 
       expect(
-          DevicePreviewSettingsData.fromJson({'toolbarTheme': 'desconhecido'})
-              .toolbarTheme,
-          DevicePreviewToolBarThemeData.light);
+        DevicePreviewSettingsData.fromJson({}).toolbarTheme,
+        DevicePreviewToolBarThemeData.light,
+      );
+
+      expect(
+        DevicePreviewSettingsData.fromJson({'toolbarTheme': 'desconhecido'})
+            .toolbarTheme,
+        DevicePreviewToolBarThemeData.light,
+      );
     });
 
     test('CT-002: escolha explicita no fromJson e preservada', () {
       expect(
-          DevicePreviewSettingsData.fromJson({'toolbarTheme': 'dark'})
-              .toolbarTheme,
-          DevicePreviewToolBarThemeData.dark);
+        DevicePreviewSettingsData.fromJson({'toolbarTheme': 'dark'})
+            .toolbarTheme,
+        DevicePreviewToolBarThemeData.dark,
+      );
 
       expect(
-          DevicePreviewSettingsData.fromJson({'toolbarTheme': 'light'})
-              .toolbarTheme,
-          DevicePreviewToolBarThemeData.light);
+        DevicePreviewSettingsData.fromJson({'toolbarTheme': 'light'})
+            .toolbarTheme,
+        DevicePreviewToolBarThemeData.light,
+      );
     });
 
     test('CT-003: toJson serializa default light e round-trip', () {
@@ -493,17 +483,22 @@ void main() {
 
       expect(json['toolbarTheme'], 'light');
 
-      expect(DevicePreviewSettingsData.fromJson(json).toolbarTheme,
-          DevicePreviewToolBarThemeData.light);
+      expect(
+        DevicePreviewSettingsData.fromJson(json).toolbarTheme,
+        DevicePreviewToolBarThemeData.light,
+      );
 
-      expect(settings.copyWith().toolbarTheme,
-          DevicePreviewToolBarThemeData.light);
+      expect(
+        settings.copyWith().toolbarTheme,
+        DevicePreviewToolBarThemeData.light,
+      );
     });
 
     test('CT-004: copyWith permite override explicito para dark', () {
       const settings = DevicePreviewSettingsData();
-      final updated =
-          settings.copyWith(toolbarTheme: DevicePreviewToolBarThemeData.dark);
+      final updated = settings.copyWith(
+        toolbarTheme: DevicePreviewToolBarThemeData.dark,
+      );
 
       expect(updated.toolbarTheme, DevicePreviewToolBarThemeData.dark);
       expect(updated.toolbarPosition, DevicePreviewToolBarPositionData.bottom);

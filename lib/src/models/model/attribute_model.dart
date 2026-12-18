@@ -1,4 +1,4 @@
-﻿// ignore_for_file: public_member_api_docs, sort_constructors_first
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/src/utils/utils.dart';
 
@@ -146,11 +146,13 @@ class AttributeModel {
       type: '${values[0].runtimeType}${canBeNull ? '?' : ''}',
       name: name,
       variableOptions: values
-          .map((e) => VariableOption(
-                value: e,
-                textInDisplay: '$e',
-                textInSelectedOptions: e.name,
-              ))
+          .map(
+            (e) => VariableOption(
+              value: e,
+              textInDisplay: '$e',
+              textInSelectedOptions: e.name,
+            ),
+          )
           .toList(),
       selectedValue: selectedValue != null
           ? VariableOption(
@@ -242,16 +244,20 @@ class AttributeModel {
     OnChangeValue? onChangeValue,
   }) {
     final options = variableOptions
-        .map((e) => VariableOption(
-              value: e,
-              textInSelectedOptions: Utils.colorToHex(e),
-            ))
+        .map(
+          (e) => VariableOption(
+            value: e,
+            textInSelectedOptions: Utils.colorToHex(e),
+          ),
+        )
         .toList();
     if (options.isEmpty && selectedValue != null) {
-      options.add(VariableOption(
-        value: selectedValue,
-        textInSelectedOptions: Utils.colorToHex(selectedValue),
-      ));
+      options.add(
+        VariableOption(
+          value: selectedValue,
+          textInSelectedOptions: Utils.colorToHex(selectedValue),
+        ),
+      );
     }
     return AttributeModel._raw(
       type: 'Color${canBeNull ? '?' : ''}',
@@ -259,8 +265,9 @@ class AttributeModel {
       variableOptions: options,
       selectedValue: VariableOption(
         value: selectedValue,
-        textInSelectedOptions:
-            selectedValue != null ? Utils.colorToHex(selectedValue) : null,
+        textInSelectedOptions: selectedValue != null
+            ? Utils.colorToHex(selectedValue)
+            : null,
       ),
       defaultValue: VariableOption(value: defaultValue),
       builders: builders,
@@ -344,17 +351,12 @@ class FunctionType extends VariableOptionType {
   dynamic function;
   List<FunctionCallbackScenario> scenarios;
 
-  FunctionType({
-    required this.function,
-    this.scenarios = const [],
-  });
+  FunctionType({required this.function, this.scenarios = const []});
 }
 
 class StringType extends VariableOptionType {
   String? mask;
-  StringType({
-    this.mask,
-  });
+  StringType({this.mask});
 }
 
 class EnumType extends VariableOptionType {}
@@ -364,19 +366,13 @@ class ColorType extends VariableOptionType {}
 class RangeIntIntervalType extends VariableOptionType {
   int begin;
   int end;
-  RangeIntIntervalType(
-    this.begin,
-    this.end,
-  );
+  RangeIntIntervalType(this.begin, this.end);
 }
 
 class RangeDoubleIntervalType extends VariableOptionType {
   double begin;
   double end;
-  RangeDoubleIntervalType(
-    this.begin,
-    this.end,
-  );
+  RangeDoubleIntervalType(this.begin, this.end);
 }
 
 class HtmlType extends VariableOptionType {
@@ -397,10 +393,7 @@ class ObjectInObjectType extends VariableOptionType {
   List<AttributeModel> children;
   final StorybookNestedMerge? merge;
 
-  ObjectInObjectType({
-    required this.children,
-    this.merge,
-  });
+  ObjectInObjectType({required this.children, this.merge});
 }
 
 class VariableOption {
@@ -424,8 +417,8 @@ class VariableOption {
     this.ignoreInSelectedOptions = false,
     String? textInDisplay,
     String? textInSelectedOptions,
-  })  : _textInDisplay = textInDisplay,
-        _textInSelectedOptions = textInSelectedOptions;
+  }) : _textInDisplay = textInDisplay,
+       _textInSelectedOptions = textInSelectedOptions;
 
   VariableOption copyWith({
     dynamic value,

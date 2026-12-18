@@ -44,34 +44,30 @@ void main() {
 
     test('handles any attribute', () {
       const fallback = SafeNoOpFallback();
-      final attribute = AttributeModel(
-        type: 'Unknown',
-        name: 'test',
-      );
+      final attribute = AttributeModel(type: 'Unknown', name: 'test');
 
       expect(fallback.handles(attribute), true);
     });
 
     testWidgets('builds help text widget', (tester) async {
       const fallback = SafeNoOpFallback();
-      final attribute = AttributeModel(
-        type: 'Unknown',
-        name: 'testAttribute',
-      );
+      final attribute = AttributeModel(type: 'Unknown', name: 'testAttribute');
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: Builder(
               builder: (ctx) {
-                return fallback.build(EditorContext(
-                  attribute: attribute,
-                  attributes: const [],
-                  onChanged: null,
-                  widgetKey: const Key('test'),
-                  buildContext: ctx,
-                  changeBus: AttributeChangeBus(),
-                ));
+                return fallback.build(
+                  EditorContext(
+                    attribute: attribute,
+                    attributes: const [],
+                    onChanged: null,
+                    widgetKey: const Key('test'),
+                    buildContext: ctx,
+                    changeBus: AttributeChangeBus(),
+                  ),
+                );
               },
             ),
           ),
@@ -91,8 +87,10 @@ void main() {
     });
 
     test('has default fallback', () {
-      expect(registry.pick(AttributeModel(type: 'String', name: 'test')),
-          isA<SafeNoOpFallback>());
+      expect(
+        registry.pick(AttributeModel(type: 'String', name: 'test')),
+        isA<SafeNoOpFallback>(),
+      );
     });
 
     test('register adds strategy', () {
@@ -100,8 +98,10 @@ void main() {
 
       registry.register(strategy);
 
-      expect(registry.pick(AttributeModel(type: 'String', name: 'test')).id,
-          'new-strategy');
+      expect(
+        registry.pick(AttributeModel(type: 'String', name: 'test')).id,
+        'new-strategy',
+      );
     });
 
     test('register replaces existing strategy with same id', () {
@@ -111,8 +111,9 @@ void main() {
       registry.register(strategy1);
       registry.register(strategy2);
 
-      final picked =
-          registry.pick(AttributeModel(type: 'String', name: 'test'));
+      final picked = registry.pick(
+        AttributeModel(type: 'String', name: 'test'),
+      );
       expect((picked as TestStrategy).priority, 2);
     });
 
@@ -125,8 +126,9 @@ void main() {
       registry.register(highPriority);
       registry.register(mediumPriority);
 
-      final picked =
-          registry.pick(AttributeModel(type: 'String', name: 'test'));
+      final picked = registry.pick(
+        AttributeModel(type: 'String', name: 'test'),
+      );
       expect((picked as TestStrategy).id, 'high');
     });
 
@@ -135,8 +137,10 @@ void main() {
 
       registry.setFallback(customFallback);
 
-      expect(registry.pick(AttributeModel(type: 'Unknown', name: 'test')).id,
-          'custom-fallback');
+      expect(
+        registry.pick(AttributeModel(type: 'Unknown', name: 'test')).id,
+        'custom-fallback',
+      );
     });
 
     test('pick returns first matching strategy', () {
@@ -146,8 +150,10 @@ void main() {
       registry.register(strategy1);
       registry.register(strategy2);
 
-      expect(registry.pick(AttributeModel(type: 'String', name: 'test')).id,
-          'strat2');
+      expect(
+        registry.pick(AttributeModel(type: 'String', name: 'test')).id,
+        'strat2',
+      );
     });
 
     testWidgets('buildFor delegates to pick and build', (tester) async {

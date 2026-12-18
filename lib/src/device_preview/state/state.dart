@@ -43,7 +43,8 @@ abstract class DevicePreviewState {
       List<DeviceInfo> devices,
       List<NamedLocale> locales,
       DevicePreviewData data,
-    )? initialized,
+    )?
+    initialized,
     required T Function() orElse,
   }) {
     if (this is _NotInitializedDevicePreviewState) {
@@ -300,20 +301,21 @@ class DevicePreviewData {
       highContrast: json['highContrast'] as bool? ?? false,
       accessibleNavigation: json['accessibleNavigation'] as bool? ?? false,
       invertColors: json['invertColors'] as bool? ?? false,
-      pluginData: (json['pluginData'] as Map<String, dynamic>?)
-              ?.map((key, value) => MapEntry(
-                    key,
-                    value as Map<String, dynamic>,
-                  )) ??
+      pluginData:
+          (json['pluginData'] as Map<String, dynamic>?)?.map(
+            (key, value) => MapEntry(key, value as Map<String, dynamic>),
+          ) ??
           const <String, Map<String, dynamic>>{},
       textScaleFactor: (json['textScaleFactor'] as num?)?.toDouble() ?? 1.0,
       settings: json['settings'] != null
           ? DevicePreviewSettingsData.fromJson(
-              json['settings'] as Map<String, dynamic>)
+              json['settings'] as Map<String, dynamic>,
+            )
           : null,
       customDevice: json['customDevice'] != null
           ? CustomDeviceInfoData.fromJson(
-              json['customDevice'] as Map<String, dynamic>)
+              json['customDevice'] as Map<String, dynamic>,
+            )
           : null,
       leftPanelRatio: (json['leftPanelRatio'] as num?)?.toDouble(),
       rightPanelRatio: (json['rightPanelRatio'] as num?)?.toDouble(),
@@ -412,14 +414,17 @@ class CustomDeviceInfoData {
       ),
       name: json['name'] as String,
       rotatedSafeAreas: json['rotatedSafeAreas'] != null
-          ? const NullableEdgeInsetsJsonConverter()
-              .fromJson(json['rotatedSafeAreas'])
+          ? const NullableEdgeInsetsJsonConverter().fromJson(
+              json['rotatedSafeAreas'],
+            )
           : null,
-      safeAreas: const EdgeInsetsJsonConverter()
-          .fromJson(json['safeAreas'] as Object?),
+      safeAreas: const EdgeInsetsJsonConverter().fromJson(
+        json['safeAreas'] as Object?,
+      ),
       pixelRatio: (json['pixelRatio'] as num).toDouble(),
-      screenSize:
-          const SizeJsonConverter().fromJson(json['screenSize'] as Object?),
+      screenSize: const SizeJsonConverter().fromJson(
+        json['screenSize'] as Object?,
+      ),
     );
   }
 }
@@ -489,19 +494,8 @@ class DevicePreviewSettingsData {
   }
 }
 
-enum DevicePreviewToolBarThemeData {
-  dark,
-  light,
-}
+enum DevicePreviewToolBarThemeData { dark, light }
 
-enum DevicePreviewBackgroundThemeData {
-  dark,
-  light,
-}
+enum DevicePreviewBackgroundThemeData { dark, light }
 
-enum DevicePreviewToolBarPositionData {
-  bottom,
-  top,
-  left,
-  right,
-}
+enum DevicePreviewToolBarPositionData { bottom, top, left, right }

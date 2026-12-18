@@ -33,8 +33,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('String com chips: expandir não crasha e reatividade funciona',
-      (tester) async {
+  testWidgets('String com chips: expandir não crasha e reatividade funciona', (
+    tester,
+  ) async {
     final bus = AttributeChangeBus();
     final attr = StorybookAttributeFactories.factoryAttributeDtoString(
       name: 'title',
@@ -63,8 +64,9 @@ void main() {
     );
   });
 
-  testWidgets('bool: expandir não crasha e toggle reflete no device',
-      (tester) async {
+  testWidgets('bool: expandir não crasha e toggle reflete no device', (
+    tester,
+  ) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel(
       name: 'hidden',
@@ -92,8 +94,9 @@ void main() {
     expect(find.text('device-hidden=true'), findsOneWidget);
   });
 
-  testWidgets('bool nullable: trailing switch null<->false<->true',
-      (tester) async {
+  testWidgets('bool nullable: trailing switch null<->false<->true', (
+    tester,
+  ) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel(
       name: 'flag',
@@ -178,8 +181,9 @@ void main() {
     expect(find.text('device-description=null'), findsOneWidget);
   });
 
-  testWidgets('Enum: expandir não crasha e seleção de chip reflete',
-      (tester) async {
+  testWidgets('Enum: expandir não crasha e seleção de chip reflete', (
+    tester,
+  ) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel.enumType(
       name: 'variant',
@@ -244,8 +248,9 @@ void main() {
     expect(find.byType(Slider), findsOneWidget);
   });
 
-  testWidgets('ObjectInObject: expandir não crasha e renderiza filhos',
-      (tester) async {
+  testWidgets('ObjectInObject: expandir não crasha e renderiza filhos', (
+    tester,
+  ) async {
     final bus = AttributeChangeBus();
     final attr = AttributeModel.objectInObject(
       name: 'settings',
@@ -272,9 +277,7 @@ void main() {
           selectedValue: VariableOption(value: 'hello'),
         ),
       ],
-      selectedValue: VariableOption(
-        value: const _TestSettings(42, 'hello'),
-      ),
+      selectedValue: VariableOption(value: const _TestSettings(42, 'hello')),
     );
     await pumpOne(tester, attributes: [attr], bus: bus);
 
@@ -378,9 +381,7 @@ class _HarnessState extends State<_Harness> {
       child: Column(
         children: [
           for (final attr in widget.attributes)
-            Text(
-              'device-${attr.name}=${attr.selectedValue?.value ?? 'null'}',
-            ),
+            Text('device-${attr.name}=${attr.selectedValue?.value ?? 'null'}'),
           for (final attr in widget.attributes)
             AttributeVariant(
               key: ValueKey('av-${attr.name}'),

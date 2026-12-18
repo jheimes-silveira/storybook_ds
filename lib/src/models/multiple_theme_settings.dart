@@ -7,8 +7,8 @@ class MultipleThemeSettings {
   MultipleThemeSettings({
     required List<ThemeSettings> selectableThemes,
     ThemeSettings? initSelectedTheme,
-  })  : _selectableThemes = selectableThemes,
-        selectedThemes = initSelectedTheme ?? selectableThemes.first;
+  }) : _selectableThemes = selectableThemes,
+       selectedThemes = initSelectedTheme ?? selectableThemes.first;
 
   List<ThemeSettings> get selectableThemes => _selectableThemes;
 }

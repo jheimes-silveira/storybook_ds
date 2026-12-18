@@ -12,11 +12,7 @@ import 'package:storybook_ds/src/widgets/attributes_variant/attribute_variant.da
 ///   diretamente (sem `ContentWidget`) para permitir controle total
 ///   sobre o estado de expansão nos testes.
 class TestStorybook extends StatefulWidget {
-  const TestStorybook({
-    super.key,
-    required this.attributes,
-    this.onStateReady,
-  });
+  const TestStorybook({super.key, required this.attributes, this.onStateReady});
 
   final List<AttributeModel> attributes;
   final void Function(TestStorybookState state)? onStateReady;

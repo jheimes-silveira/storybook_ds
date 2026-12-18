@@ -33,28 +33,19 @@ void main() {
     test('fromJson throws for empty list', () {
       const converter = SizeJsonConverter();
 
-      expect(
-        () => converter.fromJson([]),
-        throwsException,
-      );
+      expect(() => converter.fromJson([]), throwsException);
     });
 
     test('fromJson throws for single element list', () {
       const converter = SizeJsonConverter();
 
-      expect(
-        () => converter.fromJson([100.0]),
-        throwsException,
-      );
+      expect(() => converter.fromJson([100.0]), throwsException);
     });
 
     test('fromJson throws for invalid data', () {
       const converter = SizeJsonConverter();
 
-      expect(
-        () => converter.fromJson('invalid'),
-        throwsException,
-      );
+      expect(() => converter.fromJson('invalid'), throwsException);
     });
 
     test('toJson converts Size to list', () {
@@ -89,39 +80,27 @@ void main() {
     test('fromJson throws for empty list', () {
       const converter = EdgeInsetsJsonConverter();
 
-      expect(
-        () => converter.fromJson([]),
-        throwsException,
-      );
+      expect(() => converter.fromJson([]), throwsException);
     });
 
     test('fromJson throws for list with less than 4 elements', () {
       const converter = EdgeInsetsJsonConverter();
 
-      expect(
-        () => converter.fromJson([10.0, 20.0, 30.0]),
-        throwsException,
-      );
+      expect(() => converter.fromJson([10.0, 20.0, 30.0]), throwsException);
     });
 
     test('fromJson throws for invalid data', () {
       const converter = EdgeInsetsJsonConverter();
 
-      expect(
-        () => converter.fromJson('invalid'),
-        throwsException,
-      );
+      expect(() => converter.fromJson('invalid'), throwsException);
     });
 
     test('toJson converts EdgeInsets to list', () {
       const converter = EdgeInsetsJsonConverter();
 
-      final json = converter.toJson(const EdgeInsets.only(
-        left: 10,
-        top: 20,
-        right: 30,
-        bottom: 40,
-      ));
+      final json = converter.toJson(
+        const EdgeInsets.only(left: 10, top: 20, right: 30, bottom: 40),
+      );
 
       expect(json, [10.0, 20.0, 30.0, 40.0]);
     });
@@ -150,12 +129,9 @@ void main() {
     test('toJson converts EdgeInsets to list', () {
       const converter = NullableEdgeInsetsJsonConverter();
 
-      final json = converter.toJson(const EdgeInsets.only(
-        left: 10,
-        top: 20,
-        right: 30,
-        bottom: 40,
-      ));
+      final json = converter.toJson(
+        const EdgeInsets.only(left: 10, top: 20, right: 30, bottom: 40),
+      );
 
       expect(json, [10.0, 20.0, 30.0, 40.0]);
     });

@@ -25,7 +25,8 @@ class ItemAttributeFunction extends StatefulWidget {
   final Function(
     List<AttributeModel> attributes,
     AttributeModel currentAtribute,
-  )? onAttributes;
+  )?
+  onAttributes;
 
   const ItemAttributeFunction({
     super.key,
@@ -92,8 +93,9 @@ class _ItemAttributeFunctionState extends State<ItemAttributeFunction> {
 
   Widget _buildHeader(BuildContext context, dynamic function) {
     final typeLabel = widget.attribute.type;
-    final runtimeName =
-        function == null ? 'null' : function.runtimeType.toString();
+    final runtimeName = function == null
+        ? 'null'
+        : function.runtimeType.toString();
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,9 +112,8 @@ class _ItemAttributeFunctionState extends State<ItemAttributeFunction> {
             children: [
               Text(
                 widget.attribute.name,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
@@ -205,10 +206,7 @@ class _ItemAttributeFunctionState extends State<ItemAttributeFunction> {
             children: [
               const Icon(Icons.history, size: 14),
               const SizedBox(width: 4),
-              Text(
-                'Histórico',
-                style: theme.textTheme.labelSmall,
-              ),
+              Text('Histórico', style: theme.textTheme.labelSmall),
               const Spacer(),
               InkWell(
                 onTap: () {
@@ -285,11 +283,7 @@ class _ItemAttributeFunctionState extends State<ItemAttributeFunction> {
     widget.attribute.onChangeValue?.call(widget.attribute);
   }
 
-  void _addHistoryRecord(
-    List<Object?> args, {
-    Object? result,
-    Object? error,
-  }) {
+  void _addHistoryRecord(List<Object?> args, {Object? result, Object? error}) {
     setState(() {
       _history.insert(
         0,

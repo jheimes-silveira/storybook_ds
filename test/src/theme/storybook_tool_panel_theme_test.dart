@@ -180,7 +180,9 @@ void main() {
 
       expect(result.scaffoldBackgroundColor, base.scaffoldBackgroundColor);
       expect(
-          result.appBarTheme.backgroundColor, base.appBarTheme.backgroundColor);
+        result.appBarTheme.backgroundColor,
+        base.appBarTheme.backgroundColor,
+      );
     });
 
     test('CT-009: campos nulos preservam o base', () {
@@ -194,11 +196,10 @@ void main() {
   });
 
   group('StorybookToolPanelThemeScope', () {
-    testWidgets('CT-010: scope.of fornece theme do scope mais proximo',
-        (tester) async {
-      const theme = StorybookToolPanelTheme(
-        backgroundColor: Color(0xFF112233),
-      );
+    testWidgets('CT-010: scope.of fornece theme do scope mais proximo', (
+      tester,
+    ) async {
+      const theme = StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
 
       await tester.pumpWidget(
         MaterialApp(
@@ -216,8 +217,9 @@ void main() {
       );
     });
 
-    testWidgets('CT-011: scope.of retorna o scope mais interno',
-        (tester) async {
+    testWidgets('CT-011: scope.of retorna o scope mais interno', (
+      tester,
+    ) async {
       const outer = StorybookToolPanelTheme(backgroundColor: Color(0xFF111111));
       const inner = StorybookToolPanelTheme(backgroundColor: Color(0xFF222222));
 
@@ -229,8 +231,9 @@ void main() {
               theme: inner,
               child: Builder(
                 builder: (context) {
-                  final retrievedTheme =
-                      StorybookToolPanelThemeScope.of(context);
+                  final retrievedTheme = StorybookToolPanelThemeScope.of(
+                    context,
+                  );
                   expect(retrievedTheme, inner);
                   expect(retrievedTheme, isNot(outer));
                   return const SizedBox();
@@ -247,8 +250,9 @@ void main() {
         MaterialApp(
           home: Builder(
             builder: (context) {
-              final retrievedTheme =
-                  StorybookToolPanelThemeScope.maybeOf(context);
+              final retrievedTheme = StorybookToolPanelThemeScope.maybeOf(
+                context,
+              );
               expect(retrievedTheme, StorybookToolPanelTheme.defaults);
               return const SizedBox();
             },
@@ -257,10 +261,12 @@ void main() {
       );
     });
 
-    testWidgets('CT-013: maybeOf sem scope retorna defaultTheme fornecido',
-        (tester) async {
-      const custom =
-          StorybookToolPanelTheme(backgroundColor: Color(0xFFABCDEF));
+    testWidgets('CT-013: maybeOf sem scope retorna defaultTheme fornecido', (
+      tester,
+    ) async {
+      const custom = StorybookToolPanelTheme(
+        backgroundColor: Color(0xFFABCDEF),
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -278,12 +284,15 @@ void main() {
       );
     });
 
-    testWidgets('CT-014: maybeOf dentro de scope ignora defaultTheme',
-        (tester) async {
-      const scoped =
-          StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
-      const fallback =
-          StorybookToolPanelTheme(backgroundColor: Color(0xFF667788));
+    testWidgets('CT-014: maybeOf dentro de scope ignora defaultTheme', (
+      tester,
+    ) async {
+      const scoped = StorybookToolPanelTheme(
+        backgroundColor: Color(0xFF112233),
+      );
+      const fallback = StorybookToolPanelTheme(
+        backgroundColor: Color(0xFF667788),
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -304,12 +313,15 @@ void main() {
       );
     });
 
-    testWidgets('CT-015: updateShouldNotify true para themes diferentes',
-        (tester) async {
-      const theme1 =
-          StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
-      const theme2 =
-          StorybookToolPanelTheme(backgroundColor: Color(0xFF445566));
+    testWidgets('CT-015: updateShouldNotify true para themes diferentes', (
+      tester,
+    ) async {
+      const theme1 = StorybookToolPanelTheme(
+        backgroundColor: Color(0xFF112233),
+      );
+      const theme2 = StorybookToolPanelTheme(
+        backgroundColor: Color(0xFF445566),
+      );
 
       const scope1 = StorybookToolPanelThemeScope(
         theme: theme1,
@@ -323,8 +335,9 @@ void main() {
       expect(scope1.updateShouldNotify(scope2), isTrue);
     });
 
-    testWidgets('CT-016: updateShouldNotify false para themes iguais',
-        (tester) async {
+    testWidgets('CT-016: updateShouldNotify false para themes iguais', (
+      tester,
+    ) async {
       const theme = StorybookToolPanelTheme(backgroundColor: Color(0xFF112233));
 
       const scope1 = StorybookToolPanelThemeScope(

@@ -27,7 +27,8 @@ class StorybookGeneratedCodeView extends StatefulWidget {
     required String selectedConstructor,
     String? newNameClass,
     int level,
-  }) updatePreviewCode;
+  })
+  updatePreviewCode;
 
   /// Título acima do editor (aba dedicada). No painel lateral, use `false`.
   final bool showHeading;
@@ -111,10 +112,7 @@ class _StorybookGeneratedCodeViewState
           if (widget.showHeading)
             Padding(
               padding: const EdgeInsets.only(bottom: StorybookSpacing.sm),
-              child: Text(
-                heading,
-                style: parentTheme.textTheme.titleMedium,
-              ),
+              child: Text(heading, style: parentTheme.textTheme.titleMedium),
             ),
           Expanded(
             child: MaterialUiLocalizationsScope(
@@ -152,7 +150,8 @@ class GeneratedCodeSidePanelSliver extends StatelessWidget {
     required String selectedConstructor,
     String? newNameClass,
     int level,
-  }) updatePreviewCode;
+  })
+  updatePreviewCode;
 
   @override
   Widget build(BuildContext context) {

@@ -14,7 +14,9 @@ void main() {
               child: Column(
                 children: [
                   const SizedBox(
-                      height: 400, child: ColoredBox(color: Colors.blue)),
+                    height: 400,
+                    child: ColoredBox(color: Colors.blue),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: TrJsonView.code(

@@ -54,15 +54,13 @@ void main() {
       );
     });
 
-    testWidgets('updateShouldNotify returns true for different themes',
-        (tester) async {
+    testWidgets('updateShouldNotify returns true for different themes', (
+      tester,
+    ) async {
       final theme1 = StorybookTheme.defaults();
       final theme2 = StorybookThemePresets.dark;
 
-      final scope = StorybookThemeScope(
-        theme: theme1,
-        child: const SizedBox(),
-      );
+      final scope = StorybookThemeScope(theme: theme1, child: const SizedBox());
 
       // Create a new scope with different theme
       final newScope = StorybookThemeScope(
@@ -73,19 +71,14 @@ void main() {
       expect(scope.updateShouldNotify(newScope), isTrue);
     });
 
-    testWidgets('updateShouldNotify returns false for same themes',
-        (tester) async {
+    testWidgets('updateShouldNotify returns false for same themes', (
+      tester,
+    ) async {
       final theme = StorybookTheme.defaults();
 
-      final scope1 = StorybookThemeScope(
-        theme: theme,
-        child: const SizedBox(),
-      );
+      final scope1 = StorybookThemeScope(theme: theme, child: const SizedBox());
 
-      final scope2 = StorybookThemeScope(
-        theme: theme,
-        child: const SizedBox(),
-      );
+      final scope2 = StorybookThemeScope(theme: theme, child: const SizedBox());
 
       expect(scope1.updateShouldNotify(scope2), isFalse);
     });

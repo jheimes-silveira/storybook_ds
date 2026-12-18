@@ -119,10 +119,7 @@ void main() {
     });
 
     test('creates instance with ignoreInDisplay flag', () {
-      final option = VariableOption(
-        value: 'test',
-        ignoreInDisplay: false,
-      );
+      final option = VariableOption(value: 'test', ignoreInDisplay: false);
 
       expect(option.ignoreInDisplay, false);
     });
@@ -185,10 +182,7 @@ void main() {
         return newValue;
       };
 
-      final type = ObjectInObjectType(
-        children: [child],
-        merge: mergeFn,
-      );
+      final type = ObjectInObjectType(children: [child], merge: mergeFn);
 
       expect(type.merge, isNotNull);
       type.merge!('instance', 'field', 'newValue');

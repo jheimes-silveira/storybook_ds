@@ -5,12 +5,7 @@ import 'package:trama_ui/trama_ui.dart';
 import '../theme/showroom_theme_preset.dart';
 import 'showroom_story_shared.dart';
 
-enum TrIconButtonIconOption {
-  search,
-  favorite,
-  settings,
-  close,
-}
+enum TrIconButtonIconOption { search, favorite, settings, close }
 
 enum TrIconButtonPresentationContext {
   appBarAction(
@@ -105,8 +100,8 @@ class _TrIconButtonStorybookState extends Storybook<TrIconButtonStorybook>
     with ShowroomStorybookThemeMixin<TrIconButtonStorybook> {
   final ValueNotifier<TrIconButtonPresentationContext> _presentationContext =
       ValueNotifier<TrIconButtonPresentationContext>(
-    TrIconButtonPresentationContext.appBarAction,
-  );
+        TrIconButtonPresentationContext.appBarAction,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -148,23 +143,26 @@ class _TrIconButtonStorybookState extends Storybook<TrIconButtonStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Combinações usadas em barras, listas e toolbars.',
-            presets: [
-              for (final preset in _iconQuickPresets)
-                (
-                  title: preset.title,
-                  onApply: () => _applyQuickPreset(preset),
-                ),
-            ],
-          );
+        context: context,
+        subtitle: 'Combinações usadas em barras, listas e toolbars.',
+        presets: [
+          for (final preset in _iconQuickPresets)
+            (title: preset.title, onApply: () => _applyQuickPreset(preset)),
+        ],
+      );
 
   void _applyQuickPreset(_IconQuickPreset preset) {
     showroomSetStoryAttribute(attributes, name: 'icon', value: preset.icon);
-    showroomSetStoryAttribute(attributes,
-        name: 'tooltip', value: preset.tooltip);
-    showroomSetStoryAttribute(attributes,
-        name: 'enabled', value: preset.enabled);
+    showroomSetStoryAttribute(
+      attributes,
+      name: 'tooltip',
+      value: preset.tooltip,
+    );
+    showroomSetStoryAttribute(
+      attributes,
+      name: 'enabled',
+      value: preset.enabled,
+    );
     _presentationContext.value = preset.context;
     onUpdateAttributes(attributes);
     setState(() {});
@@ -245,10 +243,7 @@ class _TrIconButtonStorybookState extends Storybook<TrIconButtonStorybook>
             children: [
               Text(
                 'Ferramentas',
-                style: TextStyle(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
               ),
               const SizedBox(width: 8),
               button,
@@ -273,11 +268,8 @@ class _TrIconButtonStorybookState extends Storybook<TrIconButtonStorybook>
       ],
       captionFor: (scenario) =>
           (scenario as TrIconButtonPresentationContext).caption,
-      stageBuilder: (ctx, scenario) => _buildStage(
-        ctx,
-        scenario as TrIconButtonPresentationContext,
-        button,
-      ),
+      stageBuilder: (ctx, scenario) =>
+          _buildStage(ctx, scenario as TrIconButtonPresentationContext, button),
     );
   }
 }

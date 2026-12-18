@@ -1,11 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Tipo de interação de um item do rail colapsado.
-enum PanelRailActionKind {
-  toggle,
-  navigation,
-  editor,
-}
+enum PanelRailActionKind { toggle, navigation, editor }
 
 /// Ação declarativa exibida no rail colapsado de um painel lateral.
 class PanelRailAction {

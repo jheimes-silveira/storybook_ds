@@ -79,8 +79,8 @@ class _TrTooltipStorybookState extends Storybook<TrTooltipStorybook>
     with ShowroomStorybookThemeMixin<TrTooltipStorybook> {
   final ValueNotifier<TrTooltipPresentationContext> _presentationContext =
       ValueNotifier<TrTooltipPresentationContext>(
-    TrTooltipPresentationContext.formField,
-  );
+        TrTooltipPresentationContext.formField,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -122,16 +122,13 @@ class _TrTooltipStorybookState extends Storybook<TrTooltipStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Presets para formulários, toolbars e listas densas.',
-            presets: [
-              for (final preset in _tooltipQuickPresets)
-                (
-                  title: preset.title,
-                  onApply: () => _applyQuickPreset(preset),
-                ),
-            ],
-          );
+        context: context,
+        subtitle: 'Presets para formulários, toolbars e listas densas.',
+        presets: [
+          for (final preset in _tooltipQuickPresets)
+            (title: preset.title, onApply: () => _applyQuickPreset(preset)),
+        ],
+      );
 
   void _applyQuickPreset(_TooltipQuickPreset preset) {
     showroomSetStoryAttribute(attributes, name: 'tip', value: preset.tip);
@@ -199,18 +196,17 @@ class _TrTooltipStorybookState extends Storybook<TrTooltipStorybook>
           context,
           ListTile(
             dense: true,
-            title: Text('Sincronização automática',
-                style: TextStyle(color: colors.onSurface)),
+            title: Text(
+              'Sincronização automática',
+              style: TextStyle(color: colors.onSurface),
+            ),
             trailing: Icon(Icons.help_outline, color: colors.onSurfaceVariant),
           ),
         );
       case TrTooltipPresentationContext.standalone:
         return _buildTooltip(
           context,
-          TrButton(
-            label: 'Passe o mouse ou toque longo',
-            onPressed: () {},
-          ),
+          TrButton(label: 'Passe o mouse ou toque longo', onPressed: () {}),
         );
     }
   }
@@ -226,10 +222,8 @@ class _TrTooltipStorybookState extends Storybook<TrTooltipStorybook>
       ],
       captionFor: (scenario) =>
           (scenario as TrTooltipPresentationContext).caption,
-      stageBuilder: (ctx, scenario) => _buildStage(
-        ctx,
-        scenario as TrTooltipPresentationContext,
-      ),
+      stageBuilder: (ctx, scenario) =>
+          _buildStage(ctx, scenario as TrTooltipPresentationContext),
     );
   }
 }

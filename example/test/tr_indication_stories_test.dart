@@ -16,8 +16,9 @@ Widget _wrapWithTramaApp(Widget child) {
 }
 
 void main() {
-  testWidgets('TrIconButtonStorybook renderiza um TrIconButton',
-      (tester) async {
+  testWidgets('TrIconButtonStorybook renderiza um TrIconButton', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrapWithTramaApp(const TrIconButtonStorybook()));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(TrIconButton), findsOneWidget);
@@ -38,8 +39,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TrStepIndicatorStorybook renderiza um TrStepIndicator',
-      (tester) async {
+  testWidgets('TrStepIndicatorStorybook renderiza um TrStepIndicator', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrapWithTramaApp(const TrStepIndicatorStorybook()),
     );
@@ -48,8 +50,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TrStepIndicatorStorybook expõe atributos de etapas',
-      (tester) async {
+  testWidgets('TrStepIndicatorStorybook expõe atributos de etapas', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrapWithTramaApp(const TrStepIndicatorStorybook()),
     );
@@ -60,7 +63,9 @@ void main() {
     );
     final names = state.attributes.map((a) => a.name).toSet();
 
-    expect(names,
-        containsAll(<String>['totalSteps', 'currentStep', 'showLabels']));
+    expect(
+      names,
+      containsAll(<String>['totalSteps', 'currentStep', 'showLabels']),
+    );
   });
 }

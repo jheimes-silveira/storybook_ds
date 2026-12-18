@@ -11,7 +11,8 @@ class ItemAttributeString extends StatefulWidget {
   final Function(
     List<AttributeModel> attributes,
     AttributeModel currentAtribute,
-  )? onAttributes;
+  )?
+  onAttributes;
   const ItemAttributeString({
     super.key,
     required this.attribute,
@@ -152,8 +153,9 @@ class _ItemAttributeStringState extends State<ItemAttributeString> {
     if (widget.attribute.selectedValue == null) {
       widget.attribute.selectedValue = VariableOption(value: text);
     } else {
-      widget.attribute.selectedValue =
-          widget.attribute.selectedValue!.copyWith(value: text);
+      widget.attribute.selectedValue = widget.attribute.selectedValue!.copyWith(
+        value: text,
+      );
     }
     _debounceTimer?.cancel();
     _debounceTimer = Timer(_debounceDuration, _commitTextChange);
@@ -207,11 +209,7 @@ class _Chip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (selected) ...[
-                Icon(
-                  Icons.check,
-                  size: 14,
-                  color: theme.colorScheme.primary,
-                ),
+                Icon(Icons.check, size: 14, color: theme.colorScheme.primary),
                 const SizedBox(width: 4),
               ],
               Text(

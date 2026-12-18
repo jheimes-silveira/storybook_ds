@@ -87,8 +87,9 @@ void main() {
       expect(find.byIcon(Icons.check), findsNothing);
     });
 
-    testWidgets('shows leading icon when provided and selected',
-        (tester) async {
+    testWidgets('shows leading icon when provided and selected', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: StorybookThemeScope(
@@ -109,8 +110,9 @@ void main() {
       expect(find.byIcon(Icons.check), findsNothing);
     });
 
-    testWidgets('shows leading icon when provided and not selected',
-        (tester) async {
+    testWidgets('shows leading icon when provided and not selected', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: StorybookThemeScope(

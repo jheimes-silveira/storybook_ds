@@ -41,10 +41,7 @@ void main() {
 
   group('basicLocaleListResolutionDS', () {
     test('returns first supported locale when preferredLocales is null', () {
-      const supportedLocales = [
-        Locale('en'),
-        Locale('es'),
-      ];
+      const supportedLocales = [Locale('en'), Locale('es')];
 
       final result = basicLocaleListResolutionDS(null, supportedLocales);
 
@@ -52,10 +49,7 @@ void main() {
     });
 
     test('returns first supported locale when preferredLocales is empty', () {
-      const supportedLocales = [
-        Locale('en'),
-        Locale('es'),
-      ];
+      const supportedLocales = [Locale('en'), Locale('es')];
 
       final result = basicLocaleListResolutionDS([], supportedLocales);
 
@@ -63,48 +57,37 @@ void main() {
     });
 
     test('returns exact match when found', () {
-      const supportedLocales = [
-        Locale('en'),
-        Locale('es'),
-        Locale('pt', 'BR'),
-      ];
-      const preferredLocales = [
-        Locale('pt', 'BR'),
-        Locale('en'),
-      ];
+      const supportedLocales = [Locale('en'), Locale('es'), Locale('pt', 'BR')];
+      const preferredLocales = [Locale('pt', 'BR'), Locale('en')];
 
-      final result =
-          basicLocaleListResolutionDS(preferredLocales, supportedLocales);
+      final result = basicLocaleListResolutionDS(
+        preferredLocales,
+        supportedLocales,
+      );
 
       expect(result, const Locale('pt', 'BR'));
     });
 
     test('returns language match when country differs', () {
-      const supportedLocales = [
-        Locale('en'),
-        Locale('pt', 'BR'),
-      ];
-      const preferredLocales = [
-        Locale('pt', 'PT'),
-      ];
+      const supportedLocales = [Locale('en'), Locale('pt', 'BR')];
+      const preferredLocales = [Locale('pt', 'PT')];
 
-      final result =
-          basicLocaleListResolutionDS(preferredLocales, supportedLocales);
+      final result = basicLocaleListResolutionDS(
+        preferredLocales,
+        supportedLocales,
+      );
 
       expect(result, const Locale('pt', 'BR'));
     });
 
     test('returns language-only match when no better match exists', () {
-      const supportedLocales = [
-        Locale('en'),
-        Locale('pt'),
-      ];
-      const preferredLocales = [
-        Locale('pt', 'MZ'),
-      ];
+      const supportedLocales = [Locale('en'), Locale('pt')];
+      const preferredLocales = [Locale('pt', 'MZ')];
 
-      final result =
-          basicLocaleListResolutionDS(preferredLocales, supportedLocales);
+      final result = basicLocaleListResolutionDS(
+        preferredLocales,
+        supportedLocales,
+      );
 
       expect(result, const Locale('pt'));
     });

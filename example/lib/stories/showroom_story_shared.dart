@@ -92,10 +92,7 @@ Widget showroomBuildQuickPresetsPanel({
         runSpacing: 8,
         children: [
           for (final preset in presets)
-            ShowroomStoryOptionChip(
-              label: preset.title,
-              onTap: preset.onApply,
-            ),
+            ShowroomStoryOptionChip(label: preset.title, onTap: preset.onApply),
         ],
       ),
     ],

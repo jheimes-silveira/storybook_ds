@@ -4,21 +4,14 @@ import 'package:storybook_ds/annotations.dart';
 part 'custom_card.storybook.g.dart';
 
 /// Variante visual do card (layout / borda).
-enum CustomCardVariant {
-  outline,
-  inline,
-}
+enum CustomCardVariant { outline, inline }
 
 /// Como o card exibe a área de imagem no topo.
 ///
 /// - [none] → sem imagem
 /// - [image] → renderiza `Image.network(imageUrl)` (ou placeholder se vazio)
 /// - [emptyState] → renderiza um placeholder visual (ícone + texto)
-enum CardImageDisplay {
-  none,
-  image,
-  emptyState,
-}
+enum CardImageDisplay { none, image, emptyState }
 
 extension CardImageDisplayX on CardImageDisplay {
   bool get showsImage => this == CardImageDisplay.image;
@@ -48,10 +41,7 @@ extension CustomCardVariantTheming on CustomCardVariant {
   /// para garantir visibilidade em light/dark.
   BoxBorder? borderForInline(BuildContext context) {
     if (this != CustomCardVariant.inline) return null;
-    return Border.all(
-      color: Theme.of(context).colorScheme.outline,
-      width: 1.5,
-    );
+    return Border.all(color: Theme.of(context).colorScheme.outline, width: 1.5);
   }
 }
 
@@ -194,7 +184,8 @@ class _CustomCardState extends State<CustomCard> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final cardColor = widget.settings?.backgroundColor ??
+    final cardColor =
+        widget.settings?.backgroundColor ??
         widget.variant.backgroundFill(context);
 
     // Borda: prioriza `settings.borderColor` quando o usuário optou por uma
@@ -206,9 +197,9 @@ class _CustomCardState extends State<CustomCard> {
             width: 1.5,
           )
         : (widget.variant == CustomCardVariant.inline
-            ? (widget.variant.borderForInline(context) as Border?)?.top ??
-                BorderSide.none
-            : BorderSide.none);
+              ? (widget.variant.borderForInline(context) as Border?)?.top ??
+                    BorderSide.none
+              : BorderSide.none);
 
     Widget cardContent = Card(
       color: cardColor,
@@ -220,9 +211,7 @@ class _CustomCardState extends State<CustomCard> {
       child: Container(
         width: widget.width,
         height: widget.height,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,9 +304,8 @@ class _CustomCardState extends State<CustomCard> {
             const SizedBox(height: 8),
             Text(
               'Sem imagem',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -330,10 +318,8 @@ class _CustomCardState extends State<CustomCard> {
         widget.settings?.textColor ?? widget.variant.contentTextColor(context);
     return Text(
       widget.title,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: textColor,
-          ),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w700, color: textColor),
     );
   }
 
@@ -344,9 +330,8 @@ class _CustomCardState extends State<CustomCard> {
       padding: const EdgeInsets.only(top: 12),
       child: Text(
         widget.description!,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: textColor,
-            ),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: textColor),
       ),
     );
   }

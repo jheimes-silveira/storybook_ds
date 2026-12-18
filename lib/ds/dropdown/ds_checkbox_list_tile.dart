@@ -38,11 +38,7 @@ class DSCheckboxListTile extends StatelessWidget {
                 ),
               ),
             ),
-            Expanded(
-              child: Text(
-                label,
-              ),
-            ),
+            Expanded(child: Text(label)),
           ],
         ),
       ),

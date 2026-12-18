@@ -61,9 +61,7 @@ class DevicePreviewSmallLayout extends StatelessWidget {
                   appBarTitle: model.appBarTitle,
                 ),
               ),
-              constraints: BoxConstraints(
-                maxHeight: maxMenuHeight,
-              ),
+              constraints: BoxConstraints(maxHeight: maxMenuHeight),
               backgroundColor: Colors.transparent,
             );
             await sheet?.closed;
@@ -100,8 +98,9 @@ class _BottomToolbar extends StatelessWidget {
                 child: _BottomToolbarAction(
                   icon: Icons.tune_rounded,
                   label: StorybookStrings.bottomBarAttributes(context),
-                  semanticsLabel:
-                      StorybookStrings.attributesPanelTitle(context),
+                  semanticsLabel: StorybookStrings.attributesPanelTitle(
+                    context,
+                  ),
                   onPressed: () => showPanel(toolsPanelLeft),
                 ),
               ),

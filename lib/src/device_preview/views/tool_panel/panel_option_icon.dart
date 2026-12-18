@@ -24,8 +24,9 @@ class PanelOptionIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final rail = PanelRailThemeData.of(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 220);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
     final iconData = isActive && selectedIcon != null ? selectedIcon! : icon;
     final color = isActive ? rail.iconColor : rail.mutedIconColor;
 
@@ -74,15 +75,17 @@ class PanelBoolIconToggle extends StatelessWidget {
     final rail = PanelRailThemeData.of(context);
     final enabled = onChanged != null;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 220);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     final icon = value ? Icons.toggle_on_rounded : Icons.toggle_off_outlined;
     final color = enabled
         ? (value ? rail.activeIconColor : rail.iconColor)
         : rail.mutedIconColor;
 
-    final tooltipMessage = semanticsLabel ??
+    final tooltipMessage =
+        semanticsLabel ??
         (enabled
             ? (value ? 'Desativar' : 'Ativar')
             : 'Defina um valor para alternar');
@@ -98,8 +101,10 @@ class PanelBoolIconToggle extends StatelessWidget {
           onPressed: enabled ? () => onChanged!(!value) : null,
           iconSize: size,
           padding: EdgeInsets.zero,
-          constraints:
-              BoxConstraints.tightFor(width: size + 8, height: size + 8),
+          constraints: BoxConstraints.tightFor(
+            width: size + 8,
+            height: size + 8,
+          ),
           icon: AnimatedSwitcher(
             duration: duration,
             transitionBuilder: (child, animation) => ScaleTransition(

@@ -25,7 +25,8 @@ class PanelRailThemeData {
     final theme = Theme.of(context);
     final panelScope = StorybookToolPanelThemeScope.maybeOf(context);
     final bg = panelScope.backgroundColor ?? theme.scaffoldBackgroundColor;
-    final icon = panelScope.iconColor ??
+    final icon =
+        panelScope.iconColor ??
         theme.iconTheme.color ??
         theme.colorScheme.onSurface;
     final onSurface = panelScope.textColor ?? theme.colorScheme.onSurface;
@@ -34,10 +35,7 @@ class PanelRailThemeData {
     return PanelRailThemeData(
       panelBackground: bg,
       iconColor: icon,
-      mutedIconColor: Color.alphaBlend(
-        onSurface.withValues(alpha: 0.45),
-        bg,
-      ),
+      mutedIconColor: Color.alphaBlend(onSurface.withValues(alpha: 0.45), bg),
       activeIconColor: primary,
       borderColor: theme.dividerColor.withValues(alpha: 0.4),
       focusFill: primary.withValues(alpha: 0.1),

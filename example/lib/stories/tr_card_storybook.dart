@@ -20,15 +20,9 @@ enum TrCardPresentationContext {
     label: 'Lista',
     caption: 'Card clicável em uma listagem de opções.',
   ),
-  standalone(
-    label: 'Isolado',
-    caption: 'Card sem contexto adicional.',
-  );
+  standalone(label: 'Isolado', caption: 'Card sem contexto adicional.');
 
-  const TrCardPresentationContext({
-    required this.label,
-    required this.caption,
-  });
+  const TrCardPresentationContext({required this.label, required this.caption});
 
   final String label;
   final String caption;
@@ -48,8 +42,8 @@ class _TrCardStorybookState extends Storybook<TrCardStorybook>
     with ShowroomStorybookThemeMixin<TrCardStorybook> {
   final ValueNotifier<TrCardPresentationContext> _presentationContext =
       ValueNotifier<TrCardPresentationContext>(
-    TrCardPresentationContext.dashboardTile,
-  );
+        TrCardPresentationContext.dashboardTile,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -102,46 +96,46 @@ class _TrCardStorybookState extends Storybook<TrCardStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Cartões comuns em painéis e listas clicáveis.',
-            presets: [
-              (
-                title: 'Métrica',
-                onApply: () {
-                  selectedConstructor = '';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'title',
-                    value: 'Receita do mês',
-                  );
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'subtitle',
-                    value: 'Comparado ao mês anterior',
-                  );
-                  _presentationContext.value =
-                      TrCardPresentationContext.dashboardTile;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-              (
-                title: 'Clicável',
-                onApply: () {
-                  selectedConstructor = '';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'onTap',
-                    value: '(){}',
-                  );
-                  _presentationContext.value =
-                      TrCardPresentationContext.selectableRow;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-            ],
-          );
+        context: context,
+        subtitle: 'Cartões comuns em painéis e listas clicáveis.',
+        presets: [
+          (
+            title: 'Métrica',
+            onApply: () {
+              selectedConstructor = '';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'title',
+                value: 'Receita do mês',
+              );
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'subtitle',
+                value: 'Comparado ao mês anterior',
+              );
+              _presentationContext.value =
+                  TrCardPresentationContext.dashboardTile;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+          (
+            title: 'Clicável',
+            onApply: () {
+              selectedConstructor = '';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'onTap',
+                value: '(){}',
+              );
+              _presentationContext.value =
+                  TrCardPresentationContext.selectableRow;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+        ],
+      );
 
   TrCard _buildDefaultCard() {
     final titleText = _knob<String>('title') ?? '';
@@ -175,15 +169,15 @@ class _TrCardStorybookState extends Storybook<TrCardStorybook>
       TrCardPresentationContext.dashboardTile ||
       TrCardPresentationContext.settingsPanel ||
       TrCardPresentationContext.selectableRow ||
-      TrCardPresentationContext.standalone =>
-        card,
+      TrCardPresentationContext.standalone => card,
     };
   }
 
   @override
   Widget buildComponentWidget(BuildContext context) {
-    final card =
-        selectedConstructor == 'raw' ? _buildRawCard() : _buildDefaultCard();
+    final card = selectedConstructor == 'raw'
+        ? _buildRawCard()
+        : _buildDefaultCard();
 
     return showroomBuildPresentationScaffold(
       context: context,

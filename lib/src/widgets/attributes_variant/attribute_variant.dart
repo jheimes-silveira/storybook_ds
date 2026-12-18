@@ -26,7 +26,7 @@ class AttributeVariant extends StatefulWidget {
   final List<AttributeModel> attributes;
   final AttributeModel attribute;
   final Function(List<AttributeModel> attributes, AttributeModel attribute)?
-      onAttributes;
+  onAttributes;
   final String? constructor;
 
   /// Barramento de mudanças da `Storybook` dona deste widget. Usado
@@ -129,8 +129,8 @@ class _AttributeVariantState extends State<AttributeVariant> {
       decoration: _highlight
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+              color: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.08),
             )
           : null,
       child: ExpansionTile(
@@ -173,7 +173,10 @@ class _AttributeVariantState extends State<AttributeVariant> {
   }
 
   Widget _buildTitle(
-      BuildContext context, AttributeModel e, StorybookTheme theme) {
+    BuildContext context,
+    AttributeModel e,
+    StorybookTheme theme,
+  ) {
     return Row(
       children: [
         _TypeChip(type: e.type),
@@ -183,9 +186,7 @@ class _AttributeVariantState extends State<AttributeVariant> {
             message: e.description ?? e.name,
             child: Text(
               e.name,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
+              style: Theme.of(context).textTheme.bodyLarge
                   ?.copyWith(fontWeight: FontWeight.w600),
               overflow: TextOverflow.ellipsis,
             ),
@@ -232,10 +233,7 @@ class _AttributeVariantState extends State<AttributeVariant> {
   /// Substitui a cadeia de `if (e.variableOptionType is XType)` que existia
   /// aqui antes. A seleção é responsabilidade do
   /// [AttributeEditorRegistry].
-  Widget _buildChangeAction(
-    AttributeModel e,
-    List<AttributeModel> attributes,
-  ) {
+  Widget _buildChangeAction(AttributeModel e, List<AttributeModel> attributes) {
     final ctx = EditorContext(
       attribute: e,
       attributes: attributes,
@@ -292,10 +290,7 @@ class _TypeChip extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
-        type,
-        style: Theme.of(context).textTheme.labelSmall,
-      ),
+      child: Text(type, style: Theme.of(context).textTheme.labelSmall),
     );
   }
 }
@@ -308,9 +303,9 @@ class _RequiredBadge extends StatelessWidget {
     return Text(
       '*',
       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.requiredAsteriskColor,
-          ),
+        fontWeight: FontWeight.bold,
+        color: theme.requiredAsteriskColor,
+      ),
     );
   }
 }
@@ -329,7 +324,8 @@ class _BoolToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNull = attribute.selectedValue == null ||
+    final isNull =
+        attribute.selectedValue == null ||
         attribute.selectedValue?.value == null;
     final value = isNull ? false : (attribute.selectedValue?.value == true);
 

@@ -9,7 +9,8 @@ class ItemAttributeDefault extends StatefulWidget {
   final Function(
     List<AttributeModel> attributes,
     AttributeModel currentAtribute,
-  )? onAttributes;
+  )?
+  onAttributes;
   const ItemAttributeDefault({
     super.key,
     required this.attribute,
@@ -27,11 +28,7 @@ class _ItemAttributeDefaultState extends State<ItemAttributeDefault> {
     // O switch de "pode ser null" é renderizado pelo
     // `_NullableTrailingSwitch` no trailing do `AttributeVariant`
     // (ao lado do nome e tipo), para evitar duplicação.
-    return _buildChangeAction(
-      context,
-      widget.attribute,
-      widget.attributes,
-    );
+    return _buildChangeAction(context, widget.attribute, widget.attributes);
   }
 
   Widget _buildChangeAction(
@@ -50,18 +47,19 @@ class _ItemAttributeDefaultState extends State<ItemAttributeDefault> {
         children: e.variableOptions!
             .map(
               (e2) => CustomChipSelected(
-                  label: e2.textInSelectedOptions,
-                  selected: e.selectedValue?.value == e2.value,
-                  onTap: () {
-                    if (widget.onAttributes != null) {
-                      e.selectedValue = e2;
+                label: e2.textInSelectedOptions,
+                selected: e.selectedValue?.value == e2.value,
+                onTap: () {
+                  if (widget.onAttributes != null) {
+                    e.selectedValue = e2;
 
-                      setState(() {
-                        widget.onAttributes!(attributes, e);
-                        e.onChangeValue?.call(e);
-                      });
-                    }
-                  }),
+                    setState(() {
+                      widget.onAttributes!(attributes, e);
+                      e.onChangeValue?.call(e);
+                    });
+                  }
+                },
+              ),
             )
             .toList(),
       ),

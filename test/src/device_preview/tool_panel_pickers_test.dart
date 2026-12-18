@@ -34,9 +34,7 @@ void main() {
         await tester.pumpWidget(
           ChangeNotifierProvider.value(
             value: store,
-            child: const MaterialApp(
-              home: LocalePicker(),
-            ),
+            child: const MaterialApp(home: LocalePicker()),
           ),
         );
         await tester.pumpAndSettle();
@@ -72,9 +70,7 @@ void main() {
         await tester.pumpWidget(
           ChangeNotifierProvider.value(
             value: store,
-            child: const MaterialApp(
-              home: LocalePicker(),
-            ),
+            child: const MaterialApp(home: LocalePicker()),
           ),
         );
         await tester.pumpAndSettle();
@@ -102,9 +98,7 @@ void main() {
         await tester.pumpWidget(
           ChangeNotifierProvider.value(
             value: store,
-            child: const MaterialApp(
-              home: DeviceModelPicker(),
-            ),
+            child: const MaterialApp(home: DeviceModelPicker()),
           ),
         );
         await tester.pumpAndSettle();
@@ -140,19 +134,16 @@ void main() {
             value: store,
             child: const MaterialApp(
               home: Scaffold(
-                body: CustomScrollView(
-                  slivers: [
-                    SystemSection(),
-                  ],
-                ),
+                body: CustomScrollView(slivers: [SystemSection()]),
               ),
             ),
           ),
         );
         await tester.pumpAndSettle();
 
-        final expectedPtBrName =
-            store.locales.firstWhere((l) => l.code == 'pt_BR').name;
+        final expectedPtBrName = store.locales
+            .firstWhere((l) => l.code == 'pt_BR')
+            .name;
 
         store.data = store.data.copyWith(locale: 'pt_BR');
         await tester.pumpAndSettle();
@@ -191,9 +182,7 @@ void main() {
         await tester.pumpWidget(
           ChangeNotifierProvider.value(
             value: store,
-            child: const MaterialApp(
-              home: DeviceModelPicker(),
-            ),
+            child: const MaterialApp(home: DeviceModelPicker()),
           ),
         );
         await tester.pumpAndSettle();
@@ -202,14 +191,11 @@ void main() {
           of: find.text('Width'),
           matching: find.byType(ListTile),
         );
-        final initialWidthText =
-            store.data.customDevice!.screenSize.width.toString();
+        final initialWidthText = store.data.customDevice!.screenSize.width
+            .toString();
 
         await tester.tap(
-          find.descendant(
-            of: widthTile,
-            matching: find.text(initialWidthText),
-          ),
+          find.descendant(of: widthTile, matching: find.text(initialWidthText)),
         );
         await tester.pumpAndSettle();
 
@@ -245,10 +231,7 @@ void main() {
 
         // Reabrir e fechar via Close sem excecoes
         await tester.tap(
-          find.descendant(
-            of: widthTile,
-            matching: find.text('800.0'),
-          ),
+          find.descendant(of: widthTile, matching: find.text('800.0')),
         );
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsOneWidget);

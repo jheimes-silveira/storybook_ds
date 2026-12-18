@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 class StoryBookComponentState extends StatefulWidget {
@@ -27,9 +27,8 @@ class StoryBookComponentState extends StatefulWidget {
   final StoryBookComponentController? controller;
   final MultipleThemeSettings? multipleThemeSettings;
   final Color? backgroundColor;
-  final void Function(
-    MultipleThemeSettings multipleThemeSettings,
-  )? onUpdateTheme;
+  final void Function(MultipleThemeSettings multipleThemeSettings)?
+  onUpdateTheme;
   final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
   final Function(String constructor)? onSelectedConstructor;
 

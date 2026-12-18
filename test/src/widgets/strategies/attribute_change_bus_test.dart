@@ -135,27 +135,29 @@ void main() {
       expect(clearNotifications, 0);
     });
 
-    test('notifyChanged with empty name preserves lastChangedAttributeName',
-        () {
-      final bus = AttributeChangeBus();
-      final validAttr = AttributeModel(
-        type: 'String',
-        name: 'title',
-        selectedValue: VariableOption(value: 'A'),
-      );
+    test(
+      'notifyChanged with empty name preserves lastChangedAttributeName',
+      () {
+        final bus = AttributeChangeBus();
+        final validAttr = AttributeModel(
+          type: 'String',
+          name: 'title',
+          selectedValue: VariableOption(value: 'A'),
+        );
 
-      bus.notifyChanged([], validAttr);
-      expect(bus.lastChangedAttributeName, 'title');
+        bus.notifyChanged([], validAttr);
+        expect(bus.lastChangedAttributeName, 'title');
 
-      var listenerCalls = 0;
-      bus.addListener(() {
-        listenerCalls++;
-      });
+        var listenerCalls = 0;
+        bus.addListener(() {
+          listenerCalls++;
+        });
 
-      bus.notifyChanged([], AttributeModel(type: 'String', name: ''));
+        bus.notifyChanged([], AttributeModel(type: 'String', name: ''));
 
-      expect(bus.lastChangedAttributeName, 'title');
-      expect(listenerCalls, 0);
-    });
+        expect(bus.lastChangedAttributeName, 'title');
+        expect(listenerCalls, 0);
+      },
+    );
   });
 }

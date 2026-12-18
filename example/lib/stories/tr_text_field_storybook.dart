@@ -5,13 +5,7 @@ import 'package:trama_ui/trama_ui.dart';
 import '../theme/showroom_theme_preset.dart';
 import 'showroom_story_shared.dart';
 
-const _textFieldBuildersAll = <String>[
-  '',
-  'cpf',
-  'phone',
-  'email',
-  'password',
-];
+const _textFieldBuildersAll = <String>['', 'cpf', 'phone', 'email', 'password'];
 
 enum TrTextFieldPresentationContext {
   accountForm(
@@ -26,10 +20,7 @@ enum TrTextFieldPresentationContext {
     label: 'Configurações',
     caption: 'Entrada dentro de seção de preferências.',
   ),
-  standalone(
-    label: 'Isolado',
-    caption: 'Campo sem chrome adicional.',
-  );
+  standalone(label: 'Isolado', caption: 'Campo sem chrome adicional.');
 
   const TrTextFieldPresentationContext({
     required this.label,
@@ -52,8 +43,8 @@ class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
     with ShowroomStorybookThemeMixin<TrTextFieldStorybook> {
   final ValueNotifier<TrTextFieldPresentationContext> _presentationContext =
       ValueNotifier<TrTextFieldPresentationContext>(
-    TrTextFieldPresentationContext.accountForm,
-  );
+        TrTextFieldPresentationContext.accountForm,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -112,43 +103,42 @@ class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Factories brasileiras e estados de erro comuns.',
-            presets: [
-              (
-                title: 'CPF',
-                onApply: () {
-                  selectedConstructor = 'cpf';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'label',
-                    value: 'CPF',
-                  );
-                  showroomSetStoryAttribute(attributes,
-                      name: 'error', value: null);
-                  _presentationContext.value =
-                      TrTextFieldPresentationContext.accountForm;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-              (
-                title: 'Com erro',
-                onApply: () {
-                  selectedConstructor = '';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'error',
-                    value: 'Campo obrigatório',
-                  );
-                  _presentationContext.value =
-                      TrTextFieldPresentationContext.settingsSection;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-            ],
-          );
+        context: context,
+        subtitle: 'Factories brasileiras e estados de erro comuns.',
+        presets: [
+          (
+            title: 'CPF',
+            onApply: () {
+              selectedConstructor = 'cpf';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'label',
+                value: 'CPF',
+              );
+              showroomSetStoryAttribute(attributes, name: 'error', value: null);
+              _presentationContext.value =
+                  TrTextFieldPresentationContext.accountForm;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+          (
+            title: 'Com erro',
+            onApply: () {
+              selectedConstructor = '';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'error',
+                value: 'Campo obrigatório',
+              );
+              _presentationContext.value =
+                  TrTextFieldPresentationContext.settingsSection;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+        ],
+      );
 
   Widget _buildField() {
     final labelText = _knob<String>('label');
@@ -157,12 +147,15 @@ class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
     final clearable = _knob<bool>('clearable') ?? false;
     final enabled = _knob<bool>('enabled') ?? true;
 
-    final labelWidget =
-        (labelText != null && labelText.isNotEmpty) ? Text(labelText) : null;
-    final errorWidget =
-        (errorText != null && errorText.isNotEmpty) ? Text(errorText) : null;
-    final effectiveHint =
-        (hintText != null && hintText.isNotEmpty) ? hintText : null;
+    final labelWidget = (labelText != null && labelText.isNotEmpty)
+        ? Text(labelText)
+        : null;
+    final errorWidget = (errorText != null && errorText.isNotEmpty)
+        ? Text(errorText)
+        : null;
+    final effectiveHint = (hintText != null && hintText.isNotEmpty)
+        ? hintText
+        : null;
 
     switch (selectedConstructor) {
       case 'cpf':
@@ -258,11 +251,8 @@ class _TrTextFieldStorybookState extends Storybook<TrTextFieldStorybook>
       ],
       captionFor: (scenario) =>
           (scenario as TrTextFieldPresentationContext).caption,
-      stageBuilder: (ctx, scenario) => _buildStage(
-        ctx,
-        scenario as TrTextFieldPresentationContext,
-        field,
-      ),
+      stageBuilder: (ctx, scenario) =>
+          _buildStage(ctx, scenario as TrTextFieldPresentationContext, field),
     );
   }
 }

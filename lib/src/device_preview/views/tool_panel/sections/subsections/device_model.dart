@@ -22,9 +22,7 @@ Map<K, List<T>> groupBy<T, K>(Iterable<T> iterable, K Function(T) key) {
 /// A page for picking a simulated device model.
 class DeviceModelPicker extends StatefulWidget {
   /// Create a new page for picking a simulated device model.
-  const DeviceModelPicker({
-    super.key,
-  });
+  const DeviceModelPicker({super.key});
 
   @override
   State<DeviceModelPicker> createState() => _DeviceModelPickerState();
@@ -48,14 +46,12 @@ class _DeviceModelPickerState extends State<DeviceModelPicker>
   @override
   void initState() {
     super.initState();
-    controller.addListener(
-      () {
-        if (controller.index == _allPlatforms.length) {
-          final state = context.read<DevicePreviewStore>();
-          state.enableCustomDevice();
-        }
-      },
-    );
+    controller.addListener(() {
+      if (controller.index == _allPlatforms.length) {
+        final state = context.read<DevicePreviewStore>();
+        state.enableCustomDevice();
+      }
+    });
   }
 
   @override
@@ -84,10 +80,7 @@ class _DeviceModelPickerState extends State<DeviceModelPicker>
                 text: e.name,
               ),
             ),
-            const Tab(
-              icon: Icon(Icons.tune),
-              text: 'Custom',
-            ),
+            const Tab(icon: Icon(Icons.tune), text: 'Custom'),
           ],
         ),
       ),
@@ -95,16 +88,8 @@ class _DeviceModelPickerState extends State<DeviceModelPicker>
         controller: controller,
         physics: const NeverScrollableScrollPhysics(),
         children: [
-          ..._allPlatforms.map(
-            (e) => _PlatformModelPicker(
-              platform: e,
-            ),
-          ),
-          CustomScrollView(
-            slivers: [
-              ...buildCustomDeviceTiles(context),
-            ],
-          ),
+          ..._allPlatforms.map((e) => _PlatformModelPicker(platform: e)),
+          CustomScrollView(slivers: [...buildCustomDeviceTiles(context)]),
         ],
       ),
     );
@@ -112,9 +97,7 @@ class _DeviceModelPickerState extends State<DeviceModelPicker>
 }
 
 class _PlatformModelPicker extends StatelessWidget {
-  const _PlatformModelPicker({
-    required this.platform,
-  });
+  const _PlatformModelPicker({required this.platform});
 
   final TargetPlatform platform;
 
@@ -123,24 +106,20 @@ class _PlatformModelPicker extends StatelessWidget {
     final allDevices = context.select(
       (DevicePreviewStore store) => store.devices,
     );
-    final devices = allDevices
-        .where(
-          (x) => platform == x.identifier.platform,
-        )
-        .toList()
-      ..sort((x, y) {
-        final result = x.screenSize.width.compareTo(y.screenSize.width);
-        return result == 0
-            ? x.screenSize.height.compareTo(y.screenSize.height)
-            : result;
-      });
-    final byDeviceType =
-        groupBy<DeviceInfo, DeviceType>(devices, (d) => d.identifier.type);
+    final devices =
+        allDevices.where((x) => platform == x.identifier.platform).toList()
+          ..sort((x, y) {
+            final result = x.screenSize.width.compareTo(y.screenSize.width);
+            return result == 0
+                ? x.screenSize.height.compareTo(y.screenSize.height)
+                : result;
+          });
+    final byDeviceType = groupBy<DeviceInfo, DeviceType>(
+      devices,
+      (d) => d.identifier.type,
+    );
     final items = <Object>[
-      for (final entry in byDeviceType.entries) ...[
-        entry.key,
-        ...entry.value,
-      ],
+      for (final entry in byDeviceType.entries) ...[entry.key, ...entry.value],
     ];
     return ListView.builder(
       itemCount: items.length,
@@ -156,9 +135,7 @@ class _PlatformModelPicker extends StatelessWidget {
 }
 
 class _TypeSectionHeader extends StatelessWidget {
-  _TypeSectionHeader({
-    required this.type,
-  }) : super(key: ValueKey(type));
+  _TypeSectionHeader({required this.type}) : super(key: ValueKey(type));
 
   final DeviceType type;
 
@@ -181,21 +158,15 @@ class _TypeSectionHeader extends StatelessWidget {
             default:
               return 'Phone';
           }
-        }()
-            .toUpperCase(),
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.hintColor,
-        ),
+        }().toUpperCase(),
+        style: theme.textTheme.titleSmall?.copyWith(color: theme.hintColor),
       ),
     );
   }
 }
 
 class DeviceTile extends StatelessWidget {
-  const DeviceTile({
-    super.key,
-    required this.info,
-  });
+  const DeviceTile({super.key, required this.info});
 
   final DeviceInfo info;
 
@@ -206,9 +177,7 @@ class DeviceTile extends StatelessWidget {
       leading: DeviceTypeIcon(type: info.identifier.type),
       subtitle: Text(
         '${info.screenSize.width}x${info.screenSize.height} @${info.pixelRatio}',
-        style: const TextStyle(
-          fontSize: 10,
-        ),
+        style: const TextStyle(fontSize: 10),
       ),
       onTap: () {
         final state = context.read<DevicePreviewStore>();

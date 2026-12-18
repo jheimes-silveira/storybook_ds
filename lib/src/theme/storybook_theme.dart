@@ -154,58 +154,89 @@ class StorybookTheme extends ThemeExtension<StorybookTheme> {
     return copyWith(
       panelBorderColor:
           Color.lerp(panelBorderColor, other.panelBorderColor, t) ??
-              panelBorderColor,
-      panelBorderWidth:
-          _lerpDouble(panelBorderWidth, other.panelBorderWidth, t),
+          panelBorderColor,
+      panelBorderWidth: _lerpDouble(
+        panelBorderWidth,
+        other.panelBorderWidth,
+        t,
+      ),
       panelBorderRadius:
           BorderRadius.lerp(panelBorderRadius, other.panelBorderRadius, t) ??
-              panelBorderRadius,
-      chipBorderColor: Color.lerp(chipBorderColor, other.chipBorderColor, t) ??
+          panelBorderRadius,
+      chipBorderColor:
+          Color.lerp(chipBorderColor, other.chipBorderColor, t) ??
           chipBorderColor,
       chipBorderWidth: _lerpDouble(chipBorderWidth, other.chipBorderWidth, t),
       chipBorderRadius:
           BorderRadius.lerp(chipBorderRadius, other.chipBorderRadius, t) ??
-              chipBorderRadius,
-      chipSelectedBackgroundColor: Color.lerp(chipSelectedBackgroundColor,
-              other.chipSelectedBackgroundColor, t) ??
+          chipBorderRadius,
+      chipSelectedBackgroundColor:
+          Color.lerp(
+            chipSelectedBackgroundColor,
+            other.chipSelectedBackgroundColor,
+            t,
+          ) ??
           chipSelectedBackgroundColor,
-      chipUnselectedBackgroundColor: Color.lerp(chipUnselectedBackgroundColor,
-              other.chipUnselectedBackgroundColor, t) ??
+      chipUnselectedBackgroundColor:
+          Color.lerp(
+            chipUnselectedBackgroundColor,
+            other.chipUnselectedBackgroundColor,
+            t,
+          ) ??
           chipUnselectedBackgroundColor,
       chipSelectedTextColor:
           Color.lerp(chipSelectedTextColor, other.chipSelectedTextColor, t) ??
-              chipSelectedTextColor,
-      chipUnselectedTextColor: Color.lerp(
-              chipUnselectedTextColor, other.chipUnselectedTextColor, t) ??
+          chipSelectedTextColor,
+      chipUnselectedTextColor:
+          Color.lerp(
+            chipUnselectedTextColor,
+            other.chipUnselectedTextColor,
+            t,
+          ) ??
           chipUnselectedTextColor,
       checkColor: Color.lerp(checkColor, other.checkColor, t) ?? checkColor,
       checkBackgroundColor:
           Color.lerp(checkBackgroundColor, other.checkBackgroundColor, t) ??
-              checkBackgroundColor,
-      toolbarLightColors: StorybookToolbarColors.lerp(
-              toolbarLightColors, other.toolbarLightColors, t) ??
+          checkBackgroundColor,
+      toolbarLightColors:
+          StorybookToolbarColors.lerp(
+            toolbarLightColors,
+            other.toolbarLightColors,
+            t,
+          ) ??
           toolbarLightColors,
-      toolbarDarkColors: StorybookToolbarColors.lerp(
-              toolbarDarkColors, other.toolbarDarkColors, t) ??
+      toolbarDarkColors:
+          StorybookToolbarColors.lerp(
+            toolbarDarkColors,
+            other.toolbarDarkColors,
+            t,
+          ) ??
           toolbarDarkColors,
       appBarTitle: t < 0.5 ? appBarTitle : other.appBarTitle,
       appBarTitleStyle:
           TextStyle.lerp(appBarTitleStyle, other.appBarTitleStyle, t) ??
-              appBarTitleStyle,
+          appBarTitleStyle,
       expansionTileIconColor:
           Color.lerp(expansionTileIconColor, other.expansionTileIconColor, t) ??
-              expansionTileIconColor,
+          expansionTileIconColor,
       expansionTileTextColor:
           Color.lerp(expansionTileTextColor, other.expansionTileTextColor, t) ??
-              expansionTileTextColor,
-      expansionTileBackgroundColor: Color.lerp(expansionTileBackgroundColor,
-              other.expansionTileBackgroundColor, t) ??
+          expansionTileTextColor,
+      expansionTileBackgroundColor:
+          Color.lerp(
+            expansionTileBackgroundColor,
+            other.expansionTileBackgroundColor,
+            t,
+          ) ??
           expansionTileBackgroundColor,
       requiredAsteriskColor:
           Color.lerp(requiredAsteriskColor, other.requiredAsteriskColor, t) ??
-              requiredAsteriskColor,
-      collapsiblePanelWidth:
-          _lerpDouble(collapsiblePanelWidth, other.collapsiblePanelWidth, t),
+          requiredAsteriskColor,
+      collapsiblePanelWidth: _lerpDouble(
+        collapsiblePanelWidth,
+        other.collapsiblePanelWidth,
+        t,
+      ),
     );
   }
 
@@ -272,114 +303,114 @@ class StorybookThemePresets {
   StorybookThemePresets._();
 
   static StorybookTheme get light => const StorybookTheme(
-        panelBorderColor: Color(0xFF9E9E9E),
-        panelBorderWidth: 1.0,
-        panelBorderRadius: BorderRadius.all(Radius.circular(8)),
-        chipBorderColor: Color(0xFF9E9E9E),
-        chipBorderWidth: 1.0,
-        chipBorderRadius: BorderRadius.all(Radius.circular(24)),
-        chipSelectedBackgroundColor: Color(0xFFE0E0E0),
-        chipUnselectedBackgroundColor: Color(0xFFFFFFFF),
-        chipSelectedTextColor: Color(0xFF212121),
-        chipUnselectedTextColor: Color(0xFF424242),
-        checkColor: Color(0xFFFFFFFF),
-        checkBackgroundColor: Color(0xFF424242),
-        toolbarLightColors: StorybookToolbarColors.light,
-        toolbarDarkColors: StorybookToolbarColors.dark,
-        appBarTitle: 'Dispositivo e acessibilidade',
-        appBarTitleStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF212121),
-        ),
-        expansionTileIconColor: Color(0xFF757575),
-        expansionTileTextColor: Color(0xFF212121),
-        expansionTileBackgroundColor: Color(0xFFFFFFFF),
-        requiredAsteriskColor: Color(0xFFD32F2F),
-        collapsiblePanelWidth: 64.0,
-      );
+    panelBorderColor: Color(0xFF9E9E9E),
+    panelBorderWidth: 1.0,
+    panelBorderRadius: BorderRadius.all(Radius.circular(8)),
+    chipBorderColor: Color(0xFF9E9E9E),
+    chipBorderWidth: 1.0,
+    chipBorderRadius: BorderRadius.all(Radius.circular(24)),
+    chipSelectedBackgroundColor: Color(0xFFE0E0E0),
+    chipUnselectedBackgroundColor: Color(0xFFFFFFFF),
+    chipSelectedTextColor: Color(0xFF212121),
+    chipUnselectedTextColor: Color(0xFF424242),
+    checkColor: Color(0xFFFFFFFF),
+    checkBackgroundColor: Color(0xFF424242),
+    toolbarLightColors: StorybookToolbarColors.light,
+    toolbarDarkColors: StorybookToolbarColors.dark,
+    appBarTitle: 'Dispositivo e acessibilidade',
+    appBarTitleStyle: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFF212121),
+    ),
+    expansionTileIconColor: Color(0xFF757575),
+    expansionTileTextColor: Color(0xFF212121),
+    expansionTileBackgroundColor: Color(0xFFFFFFFF),
+    requiredAsteriskColor: Color(0xFFD32F2F),
+    collapsiblePanelWidth: 64.0,
+  );
 
   static StorybookTheme get dark => const StorybookTheme(
-        panelBorderColor: Color(0xFF424242),
-        panelBorderWidth: 1.0,
-        panelBorderRadius: BorderRadius.all(Radius.circular(8)),
-        chipBorderColor: Color(0xFF616161),
-        chipBorderWidth: 1.0,
-        chipBorderRadius: BorderRadius.all(Radius.circular(24)),
-        chipSelectedBackgroundColor: Color(0xFF424242),
-        chipUnselectedBackgroundColor: Color(0xFF303030),
-        chipSelectedTextColor: Color(0xFFFFFFFF),
-        chipUnselectedTextColor: Color(0xFFE0E0E0),
-        checkColor: Color(0xFF212121),
-        checkBackgroundColor: Color(0xFFE0E0E0),
-        toolbarLightColors: StorybookToolbarColors.light,
-        toolbarDarkColors: StorybookToolbarColors.dark,
-        appBarTitle: 'Dispositivo e acessibilidade',
-        appBarTitleStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFFFFFFFF),
-        ),
-        expansionTileIconColor: Color(0xFFBDBDBD),
-        expansionTileTextColor: Color(0xFFFFFFFF),
-        expansionTileBackgroundColor: Color(0xFF303030),
-        requiredAsteriskColor: Color(0xFFEF5350),
-        collapsiblePanelWidth: 64.0,
-      );
+    panelBorderColor: Color(0xFF424242),
+    panelBorderWidth: 1.0,
+    panelBorderRadius: BorderRadius.all(Radius.circular(8)),
+    chipBorderColor: Color(0xFF616161),
+    chipBorderWidth: 1.0,
+    chipBorderRadius: BorderRadius.all(Radius.circular(24)),
+    chipSelectedBackgroundColor: Color(0xFF424242),
+    chipUnselectedBackgroundColor: Color(0xFF303030),
+    chipSelectedTextColor: Color(0xFFFFFFFF),
+    chipUnselectedTextColor: Color(0xFFE0E0E0),
+    checkColor: Color(0xFF212121),
+    checkBackgroundColor: Color(0xFFE0E0E0),
+    toolbarLightColors: StorybookToolbarColors.light,
+    toolbarDarkColors: StorybookToolbarColors.dark,
+    appBarTitle: 'Dispositivo e acessibilidade',
+    appBarTitleStyle: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFFFFFFFF),
+    ),
+    expansionTileIconColor: Color(0xFFBDBDBD),
+    expansionTileTextColor: Color(0xFFFFFFFF),
+    expansionTileBackgroundColor: Color(0xFF303030),
+    requiredAsteriskColor: Color(0xFFEF5350),
+    collapsiblePanelWidth: 64.0,
+  );
 
   static StorybookTheme get cupertino => const StorybookTheme(
-        panelBorderColor: Color(0xFFC0C0C0),
-        panelBorderWidth: 1.0,
-        panelBorderRadius: BorderRadius.all(Radius.circular(6)),
-        chipBorderColor: Color(0xFFC0C0C0),
-        chipBorderWidth: 1.0,
-        chipBorderRadius: BorderRadius.all(Radius.circular(16)),
-        chipSelectedBackgroundColor: Color(0xFF007AFF),
-        chipUnselectedBackgroundColor: Color(0xFFFFFFFF),
-        chipSelectedTextColor: Color(0xFFFFFFFF),
-        chipUnselectedTextColor: Color(0xFF007AFF),
-        checkColor: Color(0xFFFFFFFF),
-        checkBackgroundColor: Color(0xFF007AFF),
-        toolbarLightColors: StorybookToolbarColors.light,
-        toolbarDarkColors: StorybookToolbarColors.dark,
-        appBarTitle: 'Dispositivo e acessibilidade',
-        appBarTitleStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF212121),
-        ),
-        expansionTileIconColor: Color(0xFF007AFF),
-        expansionTileTextColor: Color(0xFF212121),
-        expansionTileBackgroundColor: Color(0xFFFFFFFF),
-        requiredAsteriskColor: Color(0xFFFF3B30),
-        collapsiblePanelWidth: 64.0,
-      );
+    panelBorderColor: Color(0xFFC0C0C0),
+    panelBorderWidth: 1.0,
+    panelBorderRadius: BorderRadius.all(Radius.circular(6)),
+    chipBorderColor: Color(0xFFC0C0C0),
+    chipBorderWidth: 1.0,
+    chipBorderRadius: BorderRadius.all(Radius.circular(16)),
+    chipSelectedBackgroundColor: Color(0xFF007AFF),
+    chipUnselectedBackgroundColor: Color(0xFFFFFFFF),
+    chipSelectedTextColor: Color(0xFFFFFFFF),
+    chipUnselectedTextColor: Color(0xFF007AFF),
+    checkColor: Color(0xFFFFFFFF),
+    checkBackgroundColor: Color(0xFF007AFF),
+    toolbarLightColors: StorybookToolbarColors.light,
+    toolbarDarkColors: StorybookToolbarColors.dark,
+    appBarTitle: 'Dispositivo e acessibilidade',
+    appBarTitleStyle: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFF212121),
+    ),
+    expansionTileIconColor: Color(0xFF007AFF),
+    expansionTileTextColor: Color(0xFF212121),
+    expansionTileBackgroundColor: Color(0xFFFFFFFF),
+    requiredAsteriskColor: Color(0xFFFF3B30),
+    collapsiblePanelWidth: 64.0,
+  );
 
   static StorybookTheme get material3 => const StorybookTheme(
-        panelBorderColor: Color(0xFF6750A4),
-        panelBorderWidth: 1.0,
-        panelBorderRadius: BorderRadius.all(Radius.circular(12)),
-        chipBorderColor: Color(0xFF6750A4),
-        chipBorderWidth: 1.0,
-        chipBorderRadius: BorderRadius.all(Radius.circular(8)),
-        chipSelectedBackgroundColor: Color(0xFF6750A4),
-        chipUnselectedBackgroundColor: Color(0xFFFFFFFF),
-        chipSelectedTextColor: Color(0xFFFFFFFF),
-        chipUnselectedTextColor: Color(0xFF6750A4),
-        checkColor: Color(0xFFFFFFFF),
-        checkBackgroundColor: Color(0xFF6750A4),
-        toolbarLightColors: StorybookToolbarColors.light,
-        toolbarDarkColors: StorybookToolbarColors.dark,
-        appBarTitle: 'Dispositivo e acessibilidade',
-        appBarTitleStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF212121),
-        ),
-        expansionTileIconColor: Color(0xFF6750A4),
-        expansionTileTextColor: Color(0xFF212121),
-        expansionTileBackgroundColor: Color(0xFFFFFFFF),
-        requiredAsteriskColor: Color(0xFFB3261E),
-        collapsiblePanelWidth: 64.0,
-      );
+    panelBorderColor: Color(0xFF6750A4),
+    panelBorderWidth: 1.0,
+    panelBorderRadius: BorderRadius.all(Radius.circular(12)),
+    chipBorderColor: Color(0xFF6750A4),
+    chipBorderWidth: 1.0,
+    chipBorderRadius: BorderRadius.all(Radius.circular(8)),
+    chipSelectedBackgroundColor: Color(0xFF6750A4),
+    chipUnselectedBackgroundColor: Color(0xFFFFFFFF),
+    chipSelectedTextColor: Color(0xFFFFFFFF),
+    chipUnselectedTextColor: Color(0xFF6750A4),
+    checkColor: Color(0xFFFFFFFF),
+    checkBackgroundColor: Color(0xFF6750A4),
+    toolbarLightColors: StorybookToolbarColors.light,
+    toolbarDarkColors: StorybookToolbarColors.dark,
+    appBarTitle: 'Dispositivo e acessibilidade',
+    appBarTitleStyle: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFF212121),
+    ),
+    expansionTileIconColor: Color(0xFF6750A4),
+    expansionTileTextColor: Color(0xFF212121),
+    expansionTileBackgroundColor: Color(0xFFFFFFFF),
+    requiredAsteriskColor: Color(0xFFB3261E),
+    collapsiblePanelWidth: 64.0,
+  );
 }

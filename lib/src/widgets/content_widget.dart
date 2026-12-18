@@ -27,14 +27,14 @@ class ContentWidget extends StatefulWidget {
   final List<AttributeModel> attributes;
   final MultipleThemeSettings? multipleThemeSettings;
 
-  final void Function(
-    MultipleThemeSettings multipleThemeSettings,
-  )? onUpdateTheme;
+  final void Function(MultipleThemeSettings multipleThemeSettings)?
+  onUpdateTheme;
 
   final Function(
     List<AttributeModel> attributes,
     AttributeModel currentAtribute,
-  )? onAttributes;
+  )?
+  onAttributes;
 
   final Function(String constructor) onSelectedConstructor;
   final String Function(List<AttributeModel> attributes) updatePreviewCode;
@@ -195,10 +195,7 @@ class _ContentWidgetState extends State<ContentWidget> {
 
   /// Builds the title widget.
   Widget _buildTitle(BuildContext context) {
-    return Text(
-      widget.title,
-      style: Theme.of(context).textTheme.headlineSmall,
-    );
+    return Text(widget.title, style: Theme.of(context).textTheme.headlineSmall);
   }
 
   /// Builds the constructors selection widget.
@@ -281,8 +278,10 @@ class Builders extends StatefulWidget {
   final List<String> builders;
   final String? initConstructor;
   final Function(
-          List<AttributeModel> attributes, AttributeModel currentAtribute)?
-      onAttributes;
+    List<AttributeModel> attributes,
+    AttributeModel currentAtribute,
+  )?
+  onAttributes;
   final List<AttributeModel> attributes;
   final Function(String constructor) onSelectedConstructor;
 
@@ -338,10 +337,7 @@ class _BuildersState extends State<Builders> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Construtores',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Construtores', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: _ContentWidgetConstants.buildersTopPadding),
           Wrap(
             alignment: WrapAlignment.start,

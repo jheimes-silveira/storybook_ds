@@ -53,9 +53,7 @@ class _ShowroomShellState extends State<ShowroomShell> {
     super.initState();
     _selectedStoryId = widget.initialStoryId;
     _sidebarNavController = TrSidebarController(
-      expandedGroups: {
-        for (final group in ShowroomStoryGroup.values) group.id,
-      },
+      expandedGroups: {for (final group in ShowroomStoryGroup.values) group.id},
     );
   }
 
@@ -97,9 +95,7 @@ class _ShowroomShellState extends State<ShowroomShell> {
       elevation: 0,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
-      shape: Border(
-        bottom: BorderSide(color: colors.outlineVariant),
-      ),
+      shape: Border(bottom: BorderSide(color: colors.outlineVariant)),
       leading: isWide
           ? IconButton(
               tooltip: widget.isSidebarVisible
@@ -134,10 +130,7 @@ class _ShowroomShellState extends State<ShowroomShell> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               '/',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
             ),
           ),
           Flexible(
@@ -181,8 +174,9 @@ class _ShowroomShellState extends State<ShowroomShell> {
                         width: 12,
                         height: 12,
                         decoration: BoxDecoration(
-                          color: widget.selectedPreset
-                              .swatchFor(widget.brightness),
+                          color: widget.selectedPreset.swatchFor(
+                            widget.brightness,
+                          ),
                           shape: BoxShape.circle,
                           border: Border.all(color: colors.outline),
                         ),
@@ -213,8 +207,9 @@ class _ShowroomShellState extends State<ShowroomShell> {
         ),
         const SizedBox(width: 4),
         IconButton(
-          tooltip:
-              isDark ? 'Alternar para modo claro' : 'Alternar para modo escuro',
+          tooltip: isDark
+              ? 'Alternar para modo claro'
+              : 'Alternar para modo escuro',
           icon: Icon(
             isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             color: colors.onSurface,
@@ -437,9 +432,7 @@ class _StoryTransitionHostState extends State<_StoryTransitionHost> {
         Positioned.fill(
           child: IndexedStack(
             index: activeIndex < 0 ? 0 : activeIndex,
-            children: [
-              for (final id in _loadedStoryIds) _cachedStories[id]!,
-            ],
+            children: [for (final id in _loadedStoryIds) _cachedStories[id]!],
           ),
         ),
         if (_isLoading)

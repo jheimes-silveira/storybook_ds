@@ -65,7 +65,8 @@ class _TrFocusedOutlineState extends State<TrFocusedOutline> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final effectiveStyle = widget.style ?? TrFocusedOutlineStyle.inherit(theme);
-    final shouldShow = widget.focused &&
+    final shouldShow =
+        widget.focused &&
         (!widget.respectHighlightMode ||
             _highlightMode == FocusHighlightMode.traditional);
     final showOutline = effectiveStyle.width > 0 && shouldShow;

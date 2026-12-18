@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storybook_ds/storybook_ds.dart';
 
 import 'attributes_variant_widget.dart';
@@ -14,7 +14,8 @@ class ItemAttributeObject extends StatefulWidget {
   final Function(
     List<AttributeModel> attributes,
     AttributeModel currentAtribute,
-  )? onAttributes;
+  )?
+  onAttributes;
   final AttributeChangeBus? changeBus;
   const ItemAttributeObject({
     super.key,
@@ -76,8 +77,9 @@ class _ItemAttributeObjectState extends State<ItemAttributeObject> {
     if (widget.attribute.selectedValue == null) {
       widget.attribute.selectedValue = VariableOption(value: newValue);
     } else {
-      widget.attribute.selectedValue =
-          widget.attribute.selectedValue!.copyWith(value: newValue);
+      widget.attribute.selectedValue = widget.attribute.selectedValue!.copyWith(
+        value: newValue,
+      );
     }
     widget.onAttributes?.call(widget.attributes, widget.attribute);
     widget.attribute.onChangeValue?.call(widget.attribute);
@@ -138,10 +140,7 @@ class _HintBanner extends StatelessWidget {
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(message, style: Theme.of(context).textTheme.bodySmall),
           ),
         ],
       ),

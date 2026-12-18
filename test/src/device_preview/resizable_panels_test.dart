@@ -50,9 +50,7 @@ Widget _app({
               ContentWidget(
                 title: 'Title',
                 description: 'Description of the component under test.',
-                attributes: [
-                  AttributeModel(type: 'String', name: 'label'),
-                ],
+                attributes: [AttributeModel(type: 'String', name: 'label')],
                 nameObjectInDisplay: 'Widget',
                 onSelectedConstructor: (_) {},
                 updatePreviewCode: (_) => '',
@@ -68,10 +66,8 @@ Widget _app({
           AccessibilitySection(),
           SettingsSection(),
         ],
-        railActionsBuilder: (ctx) => buildRightPanelRailActions(
-          ctx,
-          const RightPanelRailSections(),
-        ),
+        railActionsBuilder: (ctx) =>
+            buildRightPanelRailActions(ctx, const RightPanelRailSections()),
       ),
     ),
   );
@@ -135,41 +131,41 @@ const _panelToggleLeft = Key('panel-toggle-left');
 const _panelToggleRight = Key('panel-toggle-right');
 
 Finder _collapseSwitchInAppBar(Key panelKey) => find.descendant(
-      of: find.descendant(
-        of: find.byKey(panelKey),
-        matching: find.byType(AppBar),
-      ),
-      matching: find.byType(Switch),
-    );
+  of: find.descendant(of: find.byKey(panelKey), matching: find.byType(AppBar)),
+  matching: find.byType(Switch),
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('DevicePreview resizable panels', () {
-    testWidgets('CT-001: >= 700px renders TrResizable and resizes both handles',
-        (tester) async {
-      await _mount(tester);
+    testWidgets(
+      'CT-001: >= 700px renders TrResizable and resizes both handles',
+      (tester) async {
+        await _mount(tester);
 
-      expect(find.byType(TrResizable), findsOneWidget);
-      final left0 = _width(tester, _leftKey);
-      final right0 = _width(tester, _rightKey);
+        expect(find.byType(TrResizable), findsOneWidget);
+        final left0 = _width(tester, _leftKey);
+        final right0 = _width(tester, _rightKey);
 
-      await _dragHandle(tester, _leftHandleX(tester), 80);
-      await _dragHandle(tester, _rightHandleX(tester), -60);
+        await _dragHandle(tester, _leftHandleX(tester), 80);
+        await _dragHandle(tester, _rightHandleX(tester), -60);
 
-      final left = _width(tester, _leftKey);
-      final right = _width(tester, _rightKey);
-      final center = _width(tester, _previewKey);
-      expect(left - left0, closeTo(80.0, 2.0));
-      expect(right - right0, closeTo(60.0, 2.0));
-      expect(left + center + right, closeTo(1280.0, 1.0));
-      expect(tester.takeException(), isNull);
+        final left = _width(tester, _leftKey);
+        final right = _width(tester, _rightKey);
+        final center = _width(tester, _previewKey);
+        expect(left - left0, closeTo(80.0, 2.0));
+        expect(right - right0, closeTo(60.0, 2.0));
+        expect(left + center + right, closeTo(1280.0, 1.0));
+        expect(tester.takeException(), isNull);
 
-      await _drainDebounce(tester);
-    });
+        await _drainDebounce(tester);
+      },
+    );
 
-    testWidgets('CT-002: extreme drags respect 200/240/200 without overflow',
-        (tester) async {
+    testWidgets('CT-002: extreme drags respect 200/240/200 without overflow', (
+      tester,
+    ) async {
       await _mount(tester, size: const Size(900, 800));
 
       await _dragHandle(tester, _leftHandleX(tester), -600);
@@ -189,35 +185,38 @@ void main() {
       await _drainDebounce(tester);
     });
 
-    testWidgets('CT-003: collapse keeps a 64px strip and reopen restores width',
-        (tester) async {
-      await _mount(tester);
+    testWidgets(
+      'CT-003: collapse keeps a 64px strip and reopen restores width',
+      (tester) async {
+        await _mount(tester);
 
-      await _dragHandle(tester, _leftHandleX(tester), 100);
-      final adjustedLeft = _width(tester, _leftKey);
-      final centerBefore = _width(tester, _previewKey);
+        await _dragHandle(tester, _leftHandleX(tester), 100);
+        final adjustedLeft = _width(tester, _leftKey);
+        final centerBefore = _width(tester, _previewKey);
 
-      await tester.tap(find.byKey(_panelToggleLeft));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(_panelToggleLeft));
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(_leftKey), findsNothing);
-      expect(tester.getTopLeft(find.byKey(_previewKey)).dx, 64.0);
-      expect(
-        _width(tester, _previewKey),
-        greaterThanOrEqualTo(centerBefore + adjustedLeft - 64.0 - 2.0),
-      );
+        expect(find.byKey(_leftKey), findsNothing);
+        expect(tester.getTopLeft(find.byKey(_previewKey)).dx, 64.0);
+        expect(
+          _width(tester, _previewKey),
+          greaterThanOrEqualTo(centerBefore + adjustedLeft - 64.0 - 2.0),
+        );
 
-      await tester.tap(find.byKey(_panelToggleLeft));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(_panelToggleLeft));
+        await tester.pumpAndSettle();
 
-      expect(_width(tester, _leftKey), closeTo(adjustedLeft, 2.0));
-      expect(tester.takeException(), isNull);
+        expect(_width(tester, _leftKey), closeTo(adjustedLeft, 2.0));
+        expect(tester.takeException(), isNull);
 
-      await _drainDebounce(tester);
-    });
+        await _drainDebounce(tester);
+      },
+    );
 
-    testWidgets('CT-004: collapsing both panels removes TrResizable',
-        (tester) async {
+    testWidgets('CT-004: collapsing both panels removes TrResizable', (
+      tester,
+    ) async {
       await _mount(tester);
 
       await tester.tap(find.byKey(_panelToggleLeft));
@@ -236,8 +235,9 @@ void main() {
       await _drainDebounce(tester);
     });
 
-    testWidgets('CT-005: double tap restores defaults and persists them',
-        (tester) async {
+    testWidgets('CT-005: double tap restores defaults and persists them', (
+      tester,
+    ) async {
       final storage = DevicePreviewStorage.preferences();
       await _mount(tester, storage: storage);
       final defaultLeft = _width(tester, _leftKey);
@@ -258,29 +258,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('CT-006: double tap with a collapsed panel keeps it collapsed',
-        (tester) async {
-      await _mount(tester);
-      final defaultRight = _width(tester, _rightKey);
+    testWidgets(
+      'CT-006: double tap with a collapsed panel keeps it collapsed',
+      (tester) async {
+        await _mount(tester);
+        final defaultRight = _width(tester, _rightKey);
 
-      await tester.tap(find.byKey(_panelToggleLeft));
-      await tester.pumpAndSettle();
-      await _dragHandle(tester, _rightHandleX(tester), -90);
-      expect(_width(tester, _rightKey), isNot(closeTo(defaultRight, 2.0)));
+        await tester.tap(find.byKey(_panelToggleLeft));
+        await tester.pumpAndSettle();
+        await _dragHandle(tester, _rightHandleX(tester), -90);
+        expect(_width(tester, _rightKey), isNot(closeTo(defaultRight, 2.0)));
 
-      await _doubleTap(tester, _rightHandleX(tester));
+        await _doubleTap(tester, _rightHandleX(tester));
 
-      expect(find.byKey(_leftKey), findsNothing);
-      expect(tester.getTopLeft(find.byKey(_previewKey)).dx, 64.0);
-      expect(find.byKey(_panelToggleLeft), findsOneWidget);
-      expect(_width(tester, _rightKey), closeTo(defaultRight, 2.0));
-      expect(tester.takeException(), isNull);
+        expect(find.byKey(_leftKey), findsNothing);
+        expect(tester.getTopLeft(find.byKey(_previewKey)).dx, 64.0);
+        expect(find.byKey(_panelToggleLeft), findsOneWidget);
+        expect(_width(tester, _rightKey), closeTo(defaultRight, 2.0));
+        expect(tester.takeException(), isNull);
 
-      await _drainDebounce(tester);
-    });
+        await _drainDebounce(tester);
+      },
+    );
 
-    testWidgets('CT-007: ratios persist and are restored after remount',
-        (tester) async {
+    testWidgets('CT-007: ratios persist and are restored after remount', (
+      tester,
+    ) async {
       final storage = DevicePreviewStorage.preferences();
       await _mount(tester, storage: storage);
 
@@ -295,8 +298,9 @@ void main() {
       expect(saved.rightPanelRatio, isNotNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester
-          .pumpWidget(_app(storage: DevicePreviewStorage.preferences()));
+      await tester.pumpWidget(
+        _app(storage: DevicePreviewStorage.preferences()),
+      );
       await tester.pumpAndSettle();
 
       expect(_width(tester, _leftKey), closeTo(persistedLeft, 2.0));
@@ -304,44 +308,45 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final c in <({
-      String name,
-      double left,
-      double right,
-      double expLeft,
-      double expRight
-    })>[
-      (
-        name: 'above max',
-        left: 0.60,
-        right: 0.55,
-        expLeft: 320.0,
-        expRight: 300.0
-      ),
-      (
-        name: 'below min',
-        left: 0.05,
-        right: 0.05,
-        expLeft: 220.0,
-        expRight: 210.0
-      ),
-      (
-        name: 'within limits',
-        left: 0.22,
-        right: 0.20,
-        expLeft: 281.6,
-        expRight: 256.0
-      ),
-    ]) {
-      testWidgets('CT-008: fullScreen false clamps cache (${c.name})',
-          (tester) async {
+    for (final c
+        in <
+          ({
+            String name,
+            double left,
+            double right,
+            double expLeft,
+            double expRight,
+          })
+        >[
+          (
+            name: 'above max',
+            left: 0.60,
+            right: 0.55,
+            expLeft: 320.0,
+            expRight: 300.0,
+          ),
+          (
+            name: 'below min',
+            left: 0.05,
+            right: 0.05,
+            expLeft: 220.0,
+            expRight: 210.0,
+          ),
+          (
+            name: 'within limits',
+            left: 0.22,
+            right: 0.20,
+            expLeft: 281.6,
+            expRight: 256.0,
+          ),
+        ]) {
+      testWidgets('CT-008: fullScreen false clamps cache (${c.name})', (
+        tester,
+      ) async {
         final storage = DevicePreviewStorage.preferences();
         await tester.runAsync(
           () => storage.save(
-            DevicePreviewData(
-              leftPanelRatio: c.left,
-              rightPanelRatio: c.right,
-            ),
+            DevicePreviewData(leftPanelRatio: c.left, rightPanelRatio: c.right),
           ),
         );
 
@@ -363,55 +368,59 @@ void main() {
       });
     }
 
-    testWidgets('CT-009: Storybook.panelsConfig is forwarded to DevicePreview',
-        (tester) async {
-      _setViewport(tester, const Size(1280, 800));
+    testWidgets(
+      'CT-009: Storybook.panelsConfig is forwarded to DevicePreview',
+      (tester) async {
+        _setViewport(tester, const Size(1280, 800));
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(splashFactory: InkRipple.splashFactory),
-          home: const _DefaultStorybook(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(TrResizable), findsOneWidget);
-      await _dragHandle(tester, _leftHandleX(tester), 300);
-      expect(_width(tester, _leftKey), greaterThan(400.0));
-      expect(tester.takeException(), isNull);
-      await _drainDebounce(tester);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-      SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(splashFactory: InkRipple.splashFactory),
-          home: const _LimitedStorybook(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await _dragHandle(tester, _leftHandleX(tester), 300);
-      expect(_width(tester, _leftKey), lessThanOrEqualTo(320.0));
-      expect(tester.takeException(), isNull);
-      await _drainDebounce(tester);
-    });
-
-    testWidgets('CT-010: < 700px keeps SmallLayout, >= 700px uses TrResizable',
-        (tester) async {
-      for (final width in [500.0, 699.0]) {
-        await _mount(tester, size: Size(width, 800));
-        expect(find.byType(DevicePreviewSmallLayout), findsOneWidget);
-        expect(find.byType(TrResizable), findsNothing);
-        expect(find.byType(DevicePreviewLargeLayout), findsNothing);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(splashFactory: InkRipple.splashFactory),
+            home: const _DefaultStorybook(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TrResizable), findsOneWidget);
+        await _dragHandle(tester, _leftHandleX(tester), 300);
+        expect(_width(tester, _leftKey), greaterThan(400.0));
         expect(tester.takeException(), isNull);
-      }
+        await _drainDebounce(tester);
 
-      await _mount(tester, size: const Size(700, 800));
-      expect(find.byType(DevicePreviewSmallLayout), findsNothing);
-      expect(find.byType(TrResizable), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        SharedPreferences.setMockInitialValues({});
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(splashFactory: InkRipple.splashFactory),
+            home: const _LimitedStorybook(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _dragHandle(tester, _leftHandleX(tester), 300);
+        expect(_width(tester, _leftKey), lessThanOrEqualTo(320.0));
+        expect(tester.takeException(), isNull);
+        await _drainDebounce(tester);
+      },
+    );
 
-      await _drainDebounce(tester);
-    });
+    testWidgets(
+      'CT-010: < 700px keeps SmallLayout, >= 700px uses TrResizable',
+      (tester) async {
+        for (final width in [500.0, 699.0]) {
+          await _mount(tester, size: Size(width, 800));
+          expect(find.byType(DevicePreviewSmallLayout), findsOneWidget);
+          expect(find.byType(TrResizable), findsNothing);
+          expect(find.byType(DevicePreviewLargeLayout), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+
+        await _mount(tester, size: const Size(700, 800));
+        expect(find.byType(DevicePreviewSmallLayout), findsNothing);
+        expect(find.byType(TrResizable), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await _drainDebounce(tester);
+      },
+    );
   });
 
   group('T5 DevicePreview optimizations', () {
@@ -583,9 +592,7 @@ void main() {
                   ),
                 ),
               ),
-              toolsPanelRight: ToolsPanelModel(
-                tools: const [DeviceSection()],
-              ),
+              toolsPanelRight: ToolsPanelModel(tools: const [DeviceSection()]),
             ),
           ),
         );
@@ -669,10 +676,10 @@ class _DefaultStorybook extends _StorybookHost {
 
 class _LimitedStorybook extends _StorybookHost {
   const _LimitedStorybook()
-      : super(
-          config: const StorybookPanelsConfig(
-            fullScreen: false,
-            leftPanelMaxWidth: 320,
-          ),
-        );
+    : super(
+        config: const StorybookPanelsConfig(
+          fullScreen: false,
+          leftPanelMaxWidth: 320,
+        ),
+      );
 }

@@ -16,57 +16,56 @@ class StorybookPanelsConfig {
     this.rightPanelMaxWidth,
     this.leftPanelPreferredWidth = 360.0,
     this.autoCollapseRightBelowWidth = 900.0,
-  })  : assert(
-          leftPanelMinWidth >= 0.0 && leftPanelMinWidth != double.infinity,
-          'leftPanelMinWidth must be finite and >= 0.0',
-        ),
-        assert(
-          centerPreviewMinWidth >= 0.0 &&
-              centerPreviewMinWidth != double.infinity,
-          'centerPreviewMinWidth must be finite and >= 0.0',
-        ),
-        assert(
-          rightPanelMinWidth >= 0.0 && rightPanelMinWidth != double.infinity,
-          'rightPanelMinWidth must be finite and >= 0.0',
-        ),
-        assert(
-          leftPanelMaxWidth == null ||
-              (leftPanelMaxWidth >= leftPanelMinWidth &&
-                  leftPanelMaxWidth != double.infinity),
-          'leftPanelMaxWidth must be finite and >= leftPanelMinWidth',
-        ),
-        assert(
-          rightPanelMaxWidth == null ||
-              (rightPanelMaxWidth >= rightPanelMinWidth &&
-                  rightPanelMaxWidth != double.infinity),
-          'rightPanelMaxWidth must be finite and >= rightPanelMinWidth',
-        ),
-        assert(
-          leftPanelInitialRatio == null ||
-              (leftPanelInitialRatio > 0.0 && leftPanelInitialRatio < 1.0),
-          'leftPanelInitialRatio must be finite and strictly within (0.0, 1.0)',
-        ),
-        assert(
-          rightPanelInitialRatio == null ||
-              (rightPanelInitialRatio > 0.0 && rightPanelInitialRatio < 1.0),
-          'rightPanelInitialRatio must be finite and strictly within (0.0, 1.0)',
-        ),
-        assert(
-          (leftPanelInitialRatio ?? 0.0) + (rightPanelInitialRatio ?? 0.0) <
-              1.0,
-          'Sum of leftPanelInitialRatio and rightPanelInitialRatio must be < 1.0',
-        ),
-        assert(
-          leftPanelPreferredWidth >= leftPanelMinWidth &&
-              leftPanelPreferredWidth != double.infinity,
-          'leftPanelPreferredWidth must be finite and >= leftPanelMinWidth',
-        ),
-        assert(
-          autoCollapseRightBelowWidth == null ||
-              (autoCollapseRightBelowWidth > 0.0 &&
-                  autoCollapseRightBelowWidth != double.infinity),
-          'autoCollapseRightBelowWidth must be null or finite and > 0',
-        );
+  }) : assert(
+         leftPanelMinWidth >= 0.0 && leftPanelMinWidth != double.infinity,
+         'leftPanelMinWidth must be finite and >= 0.0',
+       ),
+       assert(
+         centerPreviewMinWidth >= 0.0 &&
+             centerPreviewMinWidth != double.infinity,
+         'centerPreviewMinWidth must be finite and >= 0.0',
+       ),
+       assert(
+         rightPanelMinWidth >= 0.0 && rightPanelMinWidth != double.infinity,
+         'rightPanelMinWidth must be finite and >= 0.0',
+       ),
+       assert(
+         leftPanelMaxWidth == null ||
+             (leftPanelMaxWidth >= leftPanelMinWidth &&
+                 leftPanelMaxWidth != double.infinity),
+         'leftPanelMaxWidth must be finite and >= leftPanelMinWidth',
+       ),
+       assert(
+         rightPanelMaxWidth == null ||
+             (rightPanelMaxWidth >= rightPanelMinWidth &&
+                 rightPanelMaxWidth != double.infinity),
+         'rightPanelMaxWidth must be finite and >= rightPanelMinWidth',
+       ),
+       assert(
+         leftPanelInitialRatio == null ||
+             (leftPanelInitialRatio > 0.0 && leftPanelInitialRatio < 1.0),
+         'leftPanelInitialRatio must be finite and strictly within (0.0, 1.0)',
+       ),
+       assert(
+         rightPanelInitialRatio == null ||
+             (rightPanelInitialRatio > 0.0 && rightPanelInitialRatio < 1.0),
+         'rightPanelInitialRatio must be finite and strictly within (0.0, 1.0)',
+       ),
+       assert(
+         (leftPanelInitialRatio ?? 0.0) + (rightPanelInitialRatio ?? 0.0) < 1.0,
+         'Sum of leftPanelInitialRatio and rightPanelInitialRatio must be < 1.0',
+       ),
+       assert(
+         leftPanelPreferredWidth >= leftPanelMinWidth &&
+             leftPanelPreferredWidth != double.infinity,
+         'leftPanelPreferredWidth must be finite and >= leftPanelMinWidth',
+       ),
+       assert(
+         autoCollapseRightBelowWidth == null ||
+             (autoCollapseRightBelowWidth > 0.0 &&
+                 autoCollapseRightBelowWidth != double.infinity),
+         'autoCollapseRightBelowWidth must be null or finite and > 0',
+       );
 
   /// Whether the preview starts in full-screen mode without a device frame.
   final bool fullScreen;
@@ -149,15 +148,15 @@ class StorybookPanelsConfig {
 
   @override
   int get hashCode => Object.hash(
-        fullScreen,
-        leftPanelInitialRatio,
-        rightPanelInitialRatio,
-        leftPanelMinWidth,
-        centerPreviewMinWidth,
-        rightPanelMinWidth,
-        leftPanelMaxWidth,
-        rightPanelMaxWidth,
-        leftPanelPreferredWidth,
-        autoCollapseRightBelowWidth,
-      );
+    fullScreen,
+    leftPanelInitialRatio,
+    rightPanelInitialRatio,
+    leftPanelMinWidth,
+    centerPreviewMinWidth,
+    rightPanelMinWidth,
+    leftPanelMaxWidth,
+    rightPanelMaxWidth,
+    leftPanelPreferredWidth,
+    autoCollapseRightBelowWidth,
+  );
 }

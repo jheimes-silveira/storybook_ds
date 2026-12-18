@@ -5,10 +5,7 @@ void main() {
   group('AttributeDto', () {
     test('AttributeDto is an alias for AttributeModel', () {
       // Verify that AttributeDto can be used as AttributeModel
-      final dto = AttributeDto(
-        type: 'String',
-        name: 'test',
-      );
+      final dto = AttributeDto(type: 'String', name: 'test');
 
       expect(dto.type, 'String');
       expect(dto.name, 'test');

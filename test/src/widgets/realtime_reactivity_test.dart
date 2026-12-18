@@ -22,79 +22,74 @@ void main() {
   });
 
   group('Reatividade em tempo real', () {
-    testWidgets(
-      'String: digitar no TextField atualiza o device preview',
-      (tester) async {
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel(
-              name: 'title',
-              type: 'String',
-              selectedValue: VariableOption(value: 'Inicial'),
-            ),
-          ],
-        );
+    testWidgets('String: digitar no TextField atualiza o device preview', (
+      tester,
+    ) async {
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel(
+            name: 'title',
+            type: 'String',
+            selectedValue: VariableOption(value: 'Inicial'),
+          ),
+        ],
+      );
 
-        // Valor inicial no device preview.
-        expect(find.text('title=Inicial'), findsOneWidget);
+      // Valor inicial no device preview.
+      expect(find.text('title=Inicial'), findsOneWidget);
 
-        // Digita um novo valor.
-        await tester.enterText(
-          find.byType(TextField).first,
-          'Atualizado',
-        );
-        await tester.pumpAndSettle();
+      // Digita um novo valor.
+      await tester.enterText(find.byType(TextField).first, 'Atualizado');
+      await tester.pumpAndSettle();
 
-        // O device preview deve refletir o novo valor.
-        expect(find.text('title=Atualizado'), findsOneWidget);
-        expect(find.text('title=Inicial'), findsNothing);
-      },
-    );
+      // O device preview deve refletir o novo valor.
+      expect(find.text('title=Atualizado'), findsOneWidget);
+      expect(find.text('title=Inicial'), findsNothing);
+    });
 
-    testWidgets(
-      'bool: toggle do switch atualiza o device preview',
-      (tester) async {
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel(
-              name: 'enabled',
-              type: 'bool',
-              selectedValue: VariableOption(value: true),
-            ),
-          ],
-        );
+    testWidgets('bool: toggle do switch atualiza o device preview', (
+      tester,
+    ) async {
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel(
+            name: 'enabled',
+            type: 'bool',
+            selectedValue: VariableOption(value: true),
+          ),
+        ],
+      );
 
-        expect(find.text('enabled=true'), findsOneWidget);
+      expect(find.text('enabled=true'), findsOneWidget);
 
-        // Para bool, o switch está no título (sempre visível).
-        // O _BoolToggle tem um Tooltip com "Desativar" quando true.
-        final toggleOff = find.byWidgetPredicate(
-          (w) => w is Tooltip && w.message == 'Desativar',
-        );
-        expect(toggleOff, findsOneWidget);
-        await tester.tap(
-          find.descendant(of: toggleOff, matching: find.byType(IconButton)),
-        );
-        await tester.pumpAndSettle();
+      // Para bool, o switch está no título (sempre visível).
+      // O _BoolToggle tem um Tooltip com "Desativar" quando true.
+      final toggleOff = find.byWidgetPredicate(
+        (w) => w is Tooltip && w.message == 'Desativar',
+      );
+      expect(toggleOff, findsOneWidget);
+      await tester.tap(
+        find.descendant(of: toggleOff, matching: find.byType(IconButton)),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.text('enabled=false'), findsOneWidget);
-        expect(find.text('enabled=true'), findsNothing);
+      expect(find.text('enabled=false'), findsOneWidget);
+      expect(find.text('enabled=true'), findsNothing);
 
-        // Toggle de volta.
-        final toggleOn = find.byWidgetPredicate(
-          (w) => w is Tooltip && w.message == 'Ativar',
-        );
-        expect(toggleOn, findsOneWidget);
-        await tester.tap(
-          find.descendant(of: toggleOn, matching: find.byType(IconButton)),
-        );
-        await tester.pumpAndSettle();
+      // Toggle de volta.
+      final toggleOn = find.byWidgetPredicate(
+        (w) => w is Tooltip && w.message == 'Ativar',
+      );
+      expect(toggleOn, findsOneWidget);
+      await tester.tap(
+        find.descendant(of: toggleOn, matching: find.byType(IconButton)),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.text('enabled=true'), findsOneWidget);
-      },
-    );
+      expect(find.text('enabled=true'), findsOneWidget);
+    });
 
     testWidgets(
       'String nullable: switch no trailing alterna entre valor e null',
@@ -137,62 +132,60 @@ void main() {
       },
     );
 
-    testWidgets(
-      'RangeDouble: arrastar slider atualiza o device preview',
-      (tester) async {
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel.rangeDoubleInterval(
-              name: 'width',
-              begin: 100,
-              end: 500,
-              selectedValue: 200.0,
-            ),
-          ],
-        );
+    testWidgets('RangeDouble: arrastar slider atualiza o device preview', (
+      tester,
+    ) async {
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel.rangeDoubleInterval(
+            name: 'width',
+            begin: 100,
+            end: 500,
+            selectedValue: 200.0,
+          ),
+        ],
+      );
 
-        expect(find.text('width=200.0'), findsOneWidget);
+      expect(find.text('width=200.0'), findsOneWidget);
 
-        // Simula um drag no slider para mudar o valor.
-        final slider = find.byType(Slider);
-        expect(slider, findsOneWidget);
-        await tester.drag(slider, const Offset(500, 0));
-        await tester.pumpAndSettle();
+      // Simula um drag no slider para mudar o valor.
+      final slider = find.byType(Slider);
+      expect(slider, findsOneWidget);
+      await tester.drag(slider, const Offset(500, 0));
+      await tester.pumpAndSettle();
 
-        // O valor deve ter mudado.
-        expect(find.text('width=200.0'), findsNothing);
-      },
-    );
+      // O valor deve ter mudado.
+      expect(find.text('width=200.0'), findsNothing);
+    });
 
-    testWidgets(
-      'String com chips: tocar no chip atualiza o device preview',
-      (tester) async {
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel(
-              name: 'label',
-              type: 'String',
-              selectedValue: VariableOption(value: 'Opção A'),
-              variableOptions: [
-                VariableOption(value: 'Opção A'),
-                VariableOption(value: 'Opção B'),
-              ],
-            ),
-          ],
-        );
+    testWidgets('String com chips: tocar no chip atualiza o device preview', (
+      tester,
+    ) async {
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel(
+            name: 'label',
+            type: 'String',
+            selectedValue: VariableOption(value: 'Opção A'),
+            variableOptions: [
+              VariableOption(value: 'Opção A'),
+              VariableOption(value: 'Opção B'),
+            ],
+          ),
+        ],
+      );
 
-        expect(find.text('label=Opção A'), findsOneWidget);
+      expect(find.text('label=Opção A'), findsOneWidget);
 
-        // Toca no chip "Opção B".
-        await tester.tap(find.text('Opção B'));
-        await tester.pumpAndSettle();
+      // Toca no chip "Opção B".
+      await tester.tap(find.text('Opção B'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('label=Opção B'), findsOneWidget);
-        expect(find.text('label=Opção A'), findsNothing);
-      },
-    );
+      expect(find.text('label=Opção B'), findsOneWidget);
+      expect(find.text('label=Opção A'), findsNothing);
+    });
 
     testWidgets(
       'bool nullable: alterna entre true, false via switch do título',
@@ -224,109 +217,95 @@ void main() {
       },
     );
 
-    testWidgets(
-      'RangeInt: arrastar slider atualiza o device preview',
-      (tester) async {
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel.rangeIntInterval(
-              name: 'count',
-              begin: 0,
-              end: 10,
-              selectedValue: 5,
-            ),
-          ],
-        );
-
-        expect(find.text('count=5'), findsOneWidget);
-
-        final slider = find.byType(Slider);
-        expect(slider, findsOneWidget);
-        await tester.drag(slider, const Offset(300, 0));
-        await tester.pumpAndSettle();
-
-        // O valor deve ter mudado.
-        expect(find.text('count=5'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'Function: editor mostra info da função (read-only)',
-      (tester) async {
-        void myCallback() {}
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel.function(
-              function: myCallback,
-              name: 'onTap',
-            ),
-          ],
-        );
-
-        // O editor de Function exibe o runtimeType da função.
-        // O device preview mostra o value (que é a própria função).
-        // O toString de uma função closure inclui o nome da função.
-        // Verificamos que o device preview renderiza algo.
-        expect(
-          find.byKey(const ValueKey('device-onTap')),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets(
-      'ObjectInObject: editor aninhado renderiza com valor atual',
-      (tester) async {
-        await pumpTestStorybook(
-          tester,
-          attributes: [
-            AttributeModel.objectInObject(
-              name: 'settings',
-              type: 'TestSettings',
-              selectedValue: VariableOption(
-                value: const _TestSettings(42, 'hello'),
-              ),
-              merge: (instance, fieldName, newValue) {
-                final s = instance as _TestSettings;
-                if (fieldName == 'number') {
-                  return _TestSettings(newValue as int, s.text);
-                }
-                if (fieldName == 'text') {
-                  return _TestSettings(s.number, newValue as String);
-                }
-                return s;
-              },
-              children: [
-                AttributeModel(
-                  name: 'number',
-                  type: 'int',
-                  selectedValue: VariableOption(value: 42),
-                ),
-                AttributeModel(
-                  name: 'text',
-                  type: 'String',
-                  selectedValue: VariableOption(value: 'hello'),
-                ),
-              ],
-            ),
-          ],
-        );
-
-        // Device preview mostra a representação do objeto.
-        expect(
-          find.text(
-            'settings=_TestSettings(42, hello)',
+    testWidgets('RangeInt: arrastar slider atualiza o device preview', (
+      tester,
+    ) async {
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel.rangeIntInterval(
+            name: 'count',
+            begin: 0,
+            end: 10,
+            selectedValue: 5,
           ),
-          findsOneWidget,
-        );
+        ],
+      );
 
-        // O editor aninhado mostra os nomes dos filhos.
-        expect(find.text('number'), findsAtLeastNWidgets(1));
-        expect(find.text('text'), findsAtLeastNWidgets(1));
-      },
-    );
+      expect(find.text('count=5'), findsOneWidget);
+
+      final slider = find.byType(Slider);
+      expect(slider, findsOneWidget);
+      await tester.drag(slider, const Offset(300, 0));
+      await tester.pumpAndSettle();
+
+      // O valor deve ter mudado.
+      expect(find.text('count=5'), findsNothing);
+    });
+
+    testWidgets('Function: editor mostra info da função (read-only)', (
+      tester,
+    ) async {
+      void myCallback() {}
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel.function(function: myCallback, name: 'onTap'),
+        ],
+      );
+
+      // O editor de Function exibe o runtimeType da função.
+      // O device preview mostra o value (que é a própria função).
+      // O toString de uma função closure inclui o nome da função.
+      // Verificamos que o device preview renderiza algo.
+      expect(find.byKey(const ValueKey('device-onTap')), findsOneWidget);
+    });
+
+    testWidgets('ObjectInObject: editor aninhado renderiza com valor atual', (
+      tester,
+    ) async {
+      await pumpTestStorybook(
+        tester,
+        attributes: [
+          AttributeModel.objectInObject(
+            name: 'settings',
+            type: 'TestSettings',
+            selectedValue: VariableOption(
+              value: const _TestSettings(42, 'hello'),
+            ),
+            merge: (instance, fieldName, newValue) {
+              final s = instance as _TestSettings;
+              if (fieldName == 'number') {
+                return _TestSettings(newValue as int, s.text);
+              }
+              if (fieldName == 'text') {
+                return _TestSettings(s.number, newValue as String);
+              }
+              return s;
+            },
+            children: [
+              AttributeModel(
+                name: 'number',
+                type: 'int',
+                selectedValue: VariableOption(value: 42),
+              ),
+              AttributeModel(
+                name: 'text',
+                type: 'String',
+                selectedValue: VariableOption(value: 'hello'),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      // Device preview mostra a representação do objeto.
+      expect(find.text('settings=_TestSettings(42, hello)'), findsOneWidget);
+
+      // O editor aninhado mostra os nomes dos filhos.
+      expect(find.text('number'), findsAtLeastNWidgets(1));
+      expect(find.text('text'), findsAtLeastNWidgets(1));
+    });
 
     testWidgets(
       'bool? starting as null: trailing switch activates and enables toggle, then toggling and deactivating works',
@@ -334,11 +313,7 @@ void main() {
         await pumpTestStorybook(
           tester,
           attributes: [
-            AttributeModel(
-              name: 'flag',
-              type: 'bool?',
-              selectedValue: null,
-            ),
+            AttributeModel(name: 'flag', type: 'bool?', selectedValue: null),
           ],
         );
 
@@ -355,7 +330,9 @@ void main() {
         // Tap the nullable switch (trailing) to activate
         await tester.tap(
           find.descendant(
-              of: nullableSwitchFinder, matching: find.byType(IconButton)),
+            of: nullableSwitchFinder,
+            matching: find.byType(IconButton),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -384,7 +361,9 @@ void main() {
         await tester.tap(
           find
               .descendant(
-                  of: toggleOffFinder, matching: find.byType(IconButton))
+                of: toggleOffFinder,
+                matching: find.byType(IconButton),
+              )
               .first,
         );
         await tester.pumpAndSettle();
@@ -396,7 +375,9 @@ void main() {
         );
         await tester.tap(
           find.descendant(
-              of: nullableSwitchOffFinder, matching: find.byType(IconButton)),
+            of: nullableSwitchOffFinder,
+            matching: find.byType(IconButton),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -408,16 +389,14 @@ void main() {
     testWidgets(
       'Storybook: tapping a constructor chip updates the selectedConstructor and rebuilds the preview and code view',
       (tester) async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            home: _TestRealStorybook(),
-          ),
-        );
+        await tester.pumpWidget(const MaterialApp(home: _TestRealStorybook()));
         await tester.pumpAndSettle();
 
         // Initially, default constructor ('') is selected.
-        expect(find.text('Active constructor label: DefaultConstructor'),
-            findsOneWidget);
+        expect(
+          find.text('Active constructor label: DefaultConstructor'),
+          findsOneWidget,
+        );
 
         // Find the button to change constructor
         final customCtorBtn = find.byKey(const ValueKey('change-ctor-btn'));
@@ -428,10 +407,14 @@ void main() {
         await tester.pumpAndSettle();
 
         // The preview should rebuild and show CustomConstructor!
-        expect(find.text('Active constructor label: CustomConstructor'),
-            findsOneWidget);
-        expect(find.text('Active constructor label: DefaultConstructor'),
-            findsNothing);
+        expect(
+          find.text('Active constructor label: CustomConstructor'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Active constructor label: DefaultConstructor'),
+          findsNothing,
+        );
       },
     );
 
@@ -558,9 +541,9 @@ void main() {
         expect(code, contains("'Atualizado'"));
         expect(componentBuildCount, greaterThan(buildCountBefore));
         expect(
-            identical(
-                devicePreviewElement, tester.element(devicePreviewFinder)),
-            isTrue);
+          identical(devicePreviewElement, tester.element(devicePreviewFinder)),
+          isTrue,
+        );
       },
     );
 
@@ -741,9 +724,7 @@ class _TestRealStorybookState extends Storybook<_TestRealStorybook> {
   Widget buildComponentWidget(BuildContext context) {
     // Read the value based on active constructor
     final val = getWhereAttribut('label') ?? 'none';
-    return Center(
-      child: Text('Active constructor label: $val'),
-    );
+    return Center(child: Text('Active constructor label: $val'));
   }
 
   @override

@@ -8,9 +8,7 @@ import 'package:trama_ui/trama_ui.dart';
 Widget _wrapWithTramaApp(Widget child) {
   return MaterialApp(
     theme: TrTheme.light(),
-    localizationsDelegates: const [
-      TrLocalizations.delegate,
-    ],
+    localizationsDelegates: const [TrLocalizations.delegate],
     home: child,
   );
 }
@@ -51,31 +49,30 @@ void _setAttributeValue(
 }
 
 void main() {
-  testWidgets(
-    'CT-001: TrButtonStorybook monta e expõe construtores e knobs',
-    (tester) async {
-      _configureDesktopViewport(tester);
-      final captured = _captureFlutterErrors();
+  testWidgets('CT-001: TrButtonStorybook monta e expõe construtores e knobs', (
+    tester,
+  ) async {
+    _configureDesktopViewport(tester);
+    final captured = _captureFlutterErrors();
 
-      await tester.pumpWidget(_wrapWithTramaApp(const TrButtonStorybook()));
-      await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpWidget(_wrapWithTramaApp(const TrButtonStorybook()));
+    await tester.pump(const Duration(milliseconds: 200));
 
-      final state = tester.state<Storybook<TrButtonStorybook>>(
-        find.byType(TrButtonStorybook),
-      );
-      final attributeNames = state.attributes.map((a) => a.name).toSet();
-      final builders = state.attributes.expand((a) => a.builders).toSet();
-      captured.restore();
+    final state = tester.state<Storybook<TrButtonStorybook>>(
+      find.byType(TrButtonStorybook),
+    );
+    final attributeNames = state.attributes.map((a) => a.name).toSet();
+    final builders = state.attributes.expand((a) => a.builders).toSet();
+    captured.restore();
 
-      expect(captured.errors, isEmpty);
-      expect(find.byType(TrButton), findsOneWidget);
-      expect(
-        attributeNames,
-        containsAll(<String>['variant', 'label', 'isLoading', 'enabled']),
-      );
-      expect(builders, containsAll(<String>['', 'icon']));
-    },
-  );
+    expect(captured.errors, isEmpty);
+    expect(find.byType(TrButton), findsOneWidget);
+    expect(
+      attributeNames,
+      containsAll(<String>['variant', 'label', 'isLoading', 'enabled']),
+    );
+    expect(builders, containsAll(<String>['', 'icon']));
+  });
 
   testWidgets(
     'CT-002: TrButtonStorybook bloqueia ação com enabled=false ou isLoading=true',
@@ -190,13 +187,15 @@ void main() {
         'cpf',
         'phone',
         'email',
-        'password'
+        'password',
       ]) {
         state.selectedConstructor = constructor;
         await tester.pump(const Duration(milliseconds: 100));
 
-        countByConstructor[constructor] =
-            find.byType(TrTextField).evaluate().length;
+        countByConstructor[constructor] = find
+            .byType(TrTextField)
+            .evaluate()
+            .length;
         // ignore: invalid_use_of_protected_member
         snippetsByConstructor[constructor] = state.updatePreviewCode(
           state.attributes,
@@ -216,11 +215,12 @@ void main() {
         'cpf',
         'phone',
         'email',
-        'password'
+        'password',
       ]) {
         expect(countByConstructor[constructor], equals(1));
-        final expectedPrefix =
-            constructor.isEmpty ? 'TrTextField(' : 'TrTextField.$constructor(';
+        final expectedPrefix = constructor.isEmpty
+            ? 'TrTextField('
+            : 'TrTextField.$constructor(';
         expect(
           snippetsByConstructor[constructor],
           contains(expectedPrefix),

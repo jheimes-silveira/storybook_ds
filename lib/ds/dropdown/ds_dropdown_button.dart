@@ -229,9 +229,7 @@ class _DropdownContentState<T> extends State<_DropdownContent<T>> {
   Widget build(BuildContext context) {
     return Material(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: widget.dropdownMaxHeight,
-        ),
+        constraints: BoxConstraints(maxHeight: widget.dropdownMaxHeight),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -240,19 +238,14 @@ class _DropdownContentState<T> extends State<_DropdownContent<T>> {
             if (widget.prefixText != null && widget.prefixText!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(32),
-                child: Text(
-                  widget.prefixText!,
-                ),
+                child: Text(widget.prefixText!),
               ),
             if (widget.prefix != null) widget.prefix!,
             if (_itemsDisplay.isNotEmpty)
               Flexible(
                 child: ListView.builder(
                   itemCount: _itemsDisplay.length,
-                  padding: const EdgeInsets.only(
-                    top: 8.0,
-                    bottom: 8.0,
-                  ),
+                  padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
                   itemBuilder: (context, index) {
                     final e = _itemsDisplay[index];
                     return DSCheckboxListTile(
@@ -297,8 +290,9 @@ class _DropdownContentState<T> extends State<_DropdownContent<T>> {
 
   void _itemsDisplayWhere(String term) {
     _itemsDisplay = widget.items
-        .where((element) =>
-            element.label.toUpperCase().contains(term.toUpperCase()))
+        .where(
+          (element) => element.label.toUpperCase().contains(term.toUpperCase()),
+        )
         .toList();
   }
 

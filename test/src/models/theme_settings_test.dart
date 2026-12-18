@@ -7,10 +7,7 @@ void main() {
   group('ThemeSettings', () {
     test('creates instance with required parameters', () {
       final lightTheme = ThemeData.light();
-      final settings = ThemeSettings(
-        title: 'Light Theme',
-        light: lightTheme,
-      );
+      final settings = ThemeSettings(title: 'Light Theme', light: lightTheme);
 
       expect(settings.title, 'Light Theme');
       expect(settings.light, lightTheme);
@@ -83,10 +80,7 @@ void main() {
     });
 
     test('isDarkMode returns false when no dark theme', () {
-      final settings = ThemeSettings(
-        title: 'Test',
-        light: ThemeData.light(),
-      );
+      final settings = ThemeSettings(title: 'Test', light: ThemeData.light());
 
       expect(settings.isDarkMode, false);
     });
@@ -94,14 +88,8 @@ void main() {
 
   group('MultipleThemeSettings', () {
     test('creates instance with selectable themes', () {
-      final theme1 = ThemeSettings(
-        title: 'Theme 1',
-        light: ThemeData.light(),
-      );
-      final theme2 = ThemeSettings(
-        title: 'Theme 2',
-        light: ThemeData.light(),
-      );
+      final theme1 = ThemeSettings(title: 'Theme 1', light: ThemeData.light());
+      final theme2 = ThemeSettings(title: 'Theme 2', light: ThemeData.light());
 
       final settings = MultipleThemeSettings(
         selectableThemes: [theme1, theme2],
@@ -112,14 +100,8 @@ void main() {
     });
 
     test('creates instance with initSelectedTheme', () {
-      final theme1 = ThemeSettings(
-        title: 'Theme 1',
-        light: ThemeData.light(),
-      );
-      final theme2 = ThemeSettings(
-        title: 'Theme 2',
-        light: ThemeData.light(),
-      );
+      final theme1 = ThemeSettings(title: 'Theme 1', light: ThemeData.light());
+      final theme2 = ThemeSettings(title: 'Theme 2', light: ThemeData.light());
 
       final settings = MultipleThemeSettings(
         selectableThemes: [theme1, theme2],
@@ -130,14 +112,8 @@ void main() {
     });
 
     test('selectedThemes can be updated', () {
-      final theme1 = ThemeSettings(
-        title: 'Theme 1',
-        light: ThemeData.light(),
-      );
-      final theme2 = ThemeSettings(
-        title: 'Theme 2',
-        light: ThemeData.light(),
-      );
+      final theme1 = ThemeSettings(title: 'Theme 1', light: ThemeData.light());
+      final theme2 = ThemeSettings(title: 'Theme 2', light: ThemeData.light());
 
       final settings = MultipleThemeSettings(
         selectableThemes: [theme1, theme2],

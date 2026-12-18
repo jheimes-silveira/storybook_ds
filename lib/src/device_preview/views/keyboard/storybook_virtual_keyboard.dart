@@ -125,8 +125,10 @@ class _StorybookKeyboardBody extends StatelessWidget {
                 rowGap -= 1;
               }
               if (keyHeight * rowCount + rowGap * gapCount > maxH) {
-                keyHeight =
-                    ((maxH - rowGap * gapCount) / rowCount).clamp(28.0, 42.0);
+                keyHeight = ((maxH - rowGap * gapCount) / rowCount).clamp(
+                  28.0,
+                  42.0,
+                );
               }
 
               final fontSize = _clamp(keyHeight * 0.42, 14, 18);
@@ -307,19 +309,16 @@ class _StorybookKeyboardBody extends StatelessWidget {
 
     return Row(
       children: [
+        flexKey(2, _functionLabel('123', fontSize, colors.functionText)),
         flexKey(
           2,
-          _functionLabel('123', fontSize, colors.functionText),
+          Icon(
+            Icons.insert_emoticon,
+            size: iconSize,
+            color: colors.functionText,
+          ),
         ),
-        flexKey(
-          2,
-          Icon(Icons.insert_emoticon,
-              size: iconSize, color: colors.functionText),
-        ),
-        flexKey(
-          5,
-          _functionLabel('space', fontSize, colors.functionText),
-        ),
+        flexKey(5, _functionLabel('space', fontSize, colors.functionText)),
         flexKey(
           3,
           _functionLabel('return', fontSize, colors.functionText),

@@ -38,10 +38,7 @@ class _StorybookDemoAppState extends State<StorybookDemoApp> {
     prewarmShowroomThemePalettes();
   }
 
-  void _updateTheme({
-    ShowroomThemePreset? preset,
-    Brightness? brightness,
-  }) {
+  void _updateTheme({ShowroomThemePreset? preset, Brightness? brightness}) {
     final nextPreset = preset ?? _selectedPreset;
     final nextBrightness = brightness ?? _brightness;
     if (nextPreset == _selectedPreset && nextBrightness == _brightness) {
@@ -66,10 +63,7 @@ class _StorybookDemoAppState extends State<StorybookDemoApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('pt', 'BR'),
-        Locale('en'),
-      ],
+      supportedLocales: const [Locale('pt', 'BR'), Locale('en')],
       home: StorybookToolPanelThemeScope(
         theme: _themeBundle.toolPanelTheme,
         child: ShowroomShell(

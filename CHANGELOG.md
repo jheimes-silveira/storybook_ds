@@ -2,6 +2,22 @@
 
 ---
 
+## [1.5.1] - 2026-12-18
+
+Patch de **dependências e requisitos de SDK** alinhados ao `material_ui` já usado desde `1.5.0`. **Sem mudança de API pública** do `storybook_ds`.
+
+### Changed
+
+- **`trama_json_view`** atualizado para `^0.1.1`.
+- **`pubspec.yaml`**: `environment` passa a exigir **Dart `>=3.13.0`** e **Flutter `>=3.47.0`** (equivalente ao que `material_ui` já impunha na prática).
+
+### Fixed
+
+- **`ThemeSettings`**: parâmetros do construtor sem `final` redundante (arquivo analisável de novo com Dart 3.14+ / format).
+- Pipeline de **deploy do showroom** (GitHub Actions): Flutter **3.50.3** e `pub get` na raiz + `example/` (correção no repositório; não altera o tarball além das entradas acima).
+
+---
+
 ## [1.5.0] - 2026-12-18
 
 Versão focada em **UX dos painéis laterais, teclado virtual no preview, tokens de layout e compatibilidade com Flutter 3.47+** via `material_ui`. **Nenhuma breaking change documentada** — retrocompatível com `1.4.x` para APIs públicas estáveis.

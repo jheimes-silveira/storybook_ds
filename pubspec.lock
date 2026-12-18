@@ -382,10 +382,10 @@ packages:
     dependency: "direct main"
     description:
       name: trama_json_view
-      sha256: "21ea11b187daded175519683cbd9ff6b8a61ec1c5f1215a2aaed623812c5f77a"
+      sha256: a7f8224fa13c21bf43d49d0c5b30896149b726678512058da1ecaa92b8169c28
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.1.1"
   vector_math:
     dependency: transitive
     description:

@@ -46,10 +46,7 @@ class StoryBookComponentProperties {
     // só usa `==` para decidir se reconstrói). Se esta classe for
     // usada como chave em `Set`/`Map` *após* uma mutação, a busca
     // pode falhar — o caller é responsável por evitar isso.
-    return Object.hash(
-      selectedConstructor,
-      Object.hashAll(attributes),
-    );
+    return Object.hash(selectedConstructor, Object.hashAll(attributes));
   }
 }
 
@@ -113,9 +110,8 @@ class StoryBookComponent extends StatefulWidget {
   final StoryBookComponentController? controller;
   final MultipleThemeSettings? multipleThemeSettings;
   final Color? backgroundColor;
-  final void Function(
-    MultipleThemeSettings multipleThemeSettings,
-  )? onUpdateTheme;
+  final void Function(MultipleThemeSettings multipleThemeSettings)?
+  onUpdateTheme;
   final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
   final Function(String constructor)? onSelectedConstructor;
 
@@ -139,9 +135,7 @@ class _StoryBookComponenState extends State<StoryBookComponent> {
       _ownsController = false;
     } else {
       _controller = StoryBookComponentController(
-        StoryBookComponentProperties(
-          attributes: widget.attributes,
-        ),
+        StoryBookComponentProperties(attributes: widget.attributes),
       );
       _ownsController = true;
     }
@@ -157,18 +151,18 @@ class _StoryBookComponenState extends State<StoryBookComponent> {
 
   @override
   Widget build(BuildContext context) => StoryBookComponentState(
-        title: widget.title,
-        description: widget.description,
-        attributes: widget.attributes,
-        nameObjectInDisplay: widget.nameObjectInDisplay,
-        controller: _controller,
-        multipleThemeSettings: widget.multipleThemeSettings,
-        backgroundColor: widget.backgroundColor,
-        onUpdateTheme: widget.onUpdateTheme,
-        extraAttributesConfigCustom: widget.extraAttributesConfigCustom,
-        builder: widget.builder,
-        onSelectedConstructor: widget.onSelectedConstructor,
-        storybookTheme: widget.storybookTheme,
-        child: widget.child,
-      );
+    title: widget.title,
+    description: widget.description,
+    attributes: widget.attributes,
+    nameObjectInDisplay: widget.nameObjectInDisplay,
+    controller: _controller,
+    multipleThemeSettings: widget.multipleThemeSettings,
+    backgroundColor: widget.backgroundColor,
+    onUpdateTheme: widget.onUpdateTheme,
+    extraAttributesConfigCustom: widget.extraAttributesConfigCustom,
+    builder: widget.builder,
+    onSelectedConstructor: widget.onSelectedConstructor,
+    storybookTheme: widget.storybookTheme,
+    child: widget.child,
+  );
 }

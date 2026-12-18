@@ -33,8 +33,8 @@ class DevicePreviewLargeLayout extends StatelessWidget {
     );
     var themeData = toolbarTheme.asThemeData();
     if (!isRight) {
-      themeData =
-          StorybookToolPanelThemeScope.maybeOf(context).applyTo(themeData);
+      themeData = StorybookToolPanelThemeScope.maybeOf(context)
+          .applyTo(themeData);
     }
     return Theme(
       data: themeData,

@@ -49,7 +49,8 @@ void main() {
         toolbarLightColors: toolbarLightColors ?? StorybookToolbarColors.light,
         toolbarDarkColors: toolbarDarkColors ?? StorybookToolbarColors.dark,
         appBarTitle: appBarTitle ?? 'Dispositivo e acessibilidade',
-        appBarTitleStyle: appBarTitleStyle ??
+        appBarTitleStyle:
+            appBarTitleStyle ??
             const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
@@ -72,11 +73,15 @@ void main() {
       expect(theme.panelBorderColor, const Color(0xFF9E9E9E));
       expect(theme.panelBorderWidth, 1.0);
       expect(
-          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
+        theme.panelBorderRadius,
+        const BorderRadius.all(Radius.circular(8)),
+      );
       expect(theme.chipBorderColor, const Color(0xFF9E9E9E));
       expect(theme.chipBorderWidth, 1.0);
       expect(
-          theme.chipBorderRadius, const BorderRadius.all(Radius.circular(24)));
+        theme.chipBorderRadius,
+        const BorderRadius.all(Radius.circular(24)),
+      );
       expect(theme.chipSelectedBackgroundColor, const Color(0xFFE0E0E0));
       expect(theme.chipUnselectedBackgroundColor, const Color(0xFFFFFFFF));
       expect(theme.chipSelectedTextColor, const Color(0xFF212121));
@@ -93,7 +98,9 @@ void main() {
       expect(theme.panelBorderColor, const Color(0xFF9E9E9E));
       expect(theme.panelBorderWidth, 1.0);
       expect(
-          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
+        theme.panelBorderRadius,
+        const BorderRadius.all(Radius.circular(8)),
+      );
       expect(theme.toolbarLightColors.color, const Color(0xFFFFFFFF));
       expect(theme.toolbarDarkColors.color, const Color(0xFF212121));
       expect(theme.appBarTitle, 'Dispositivo e acessibilidade');
@@ -170,9 +177,13 @@ void main() {
       expect(theme.panelBorderColor, const Color(0xFF9E9E9E));
       expect(theme.panelBorderWidth, 1.0);
       expect(
-          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(8)));
+        theme.panelBorderRadius,
+        const BorderRadius.all(Radius.circular(8)),
+      );
       expect(
-          theme.chipBorderRadius, const BorderRadius.all(Radius.circular(24)));
+        theme.chipBorderRadius,
+        const BorderRadius.all(Radius.circular(24)),
+      );
       expect(theme.toolbarLightColors.color, const Color(0xFFFFFFFF));
       expect(theme.toolbarDarkColors.color, const Color(0xFF212121));
     });
@@ -200,7 +211,9 @@ void main() {
       expect(theme.panelBorderColor, const Color(0xFF6750A4));
       expect(theme.chipSelectedBackgroundColor, const Color(0xFF6750A4));
       expect(
-          theme.panelBorderRadius, const BorderRadius.all(Radius.circular(12)));
+        theme.panelBorderRadius,
+        const BorderRadius.all(Radius.circular(12)),
+      );
     });
   });
 }

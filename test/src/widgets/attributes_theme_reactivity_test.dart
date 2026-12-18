@@ -56,7 +56,8 @@ void main() {
       expect(
         chipBWidget.selected,
         isTrue,
-        reason: 'Após o tap, o chip "B" deve estar visualmente selecionado. '
+        reason:
+            'Após o tap, o chip "B" deve estar visualmente selecionado. '
             'Se isto falhar, o AttributesThemeWidget não está chamando '
             'setState após a mudança do tema selecionado.',
       );
@@ -75,9 +76,7 @@ void main() {
         light: ThemeData.light(),
         dark: ThemeData.dark(),
       );
-      final themeSettings = MultipleThemeSettings(
-        selectableThemes: [themeA],
-      );
+      final themeSettings = MultipleThemeSettings(selectableThemes: [themeA]);
       final updates = <MultipleThemeSettings>[];
 
       await tester.pumpWidget(

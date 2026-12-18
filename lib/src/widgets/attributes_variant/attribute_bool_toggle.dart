@@ -9,7 +9,7 @@ void toggleBoolAttribute({
   required AttributeChangeBus changeBus,
   required bool newValue,
   void Function(List<AttributeModel> attributes, AttributeModel current)?
-      onAttributes,
+  onAttributes,
 }) {
   if (attribute.selectedValue == null) {
     attribute.selectedValue = VariableOption(value: newValue);

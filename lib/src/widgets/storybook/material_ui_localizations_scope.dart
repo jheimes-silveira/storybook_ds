@@ -8,10 +8,7 @@ import 'package:material_ui/material_ui.dart' as mui;
 /// Fornece [mui.MaterialLocalizations] exigidas por `SelectionArea` do
 /// `material_ui` (usado pelo `TrJsonView`), distinto do delegate do Flutter SDK.
 class MaterialUiLocalizationsScope extends StatelessWidget {
-  const MaterialUiLocalizationsScope({
-    super.key,
-    required this.child,
-  });
+  const MaterialUiLocalizationsScope({super.key, required this.child});
 
   final Widget child;
 

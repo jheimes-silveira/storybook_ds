@@ -13,8 +13,9 @@ import 'package:storybook_ds/src/device_preview/views/tool_panel/right_panel_rai
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('keyboard body shows readable labels in dark and light',
-      (tester) async {
+  testWidgets('keyboard body shows readable labels in dark and light', (
+    tester,
+  ) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -45,8 +46,9 @@ void main() {
     }
   });
 
-  testWidgets('DevicePreview toggling keyboard updates viewInsets',
-      (tester) async {
+  testWidgets('DevicePreview toggling keyboard updates viewInsets', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -62,10 +64,8 @@ void main() {
           ),
           toolsPanelRight: ToolsPanelModel(
             tools: const [DeviceSection()],
-            railActionsBuilder: (ctx) => buildRightPanelRailActions(
-              ctx,
-              const RightPanelRailSections(),
-            ),
+            railActionsBuilder: (ctx) =>
+                buildRightPanelRailActions(ctx, const RightPanelRailSections()),
           ),
         ),
       ),
@@ -100,8 +100,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('all rows fit within 214px on narrow device width',
-      (tester) async {
+  testWidgets('all rows fit within 214px on narrow device width', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: MediaQuery(

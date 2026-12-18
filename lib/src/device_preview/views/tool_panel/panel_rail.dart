@@ -31,8 +31,9 @@ class _PanelRailToggleButtonState extends State<PanelRailToggleButton> {
   Widget build(BuildContext context) {
     final railTheme = PanelRailThemeData.of(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 220);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     final collapseToOuterEdge = widget.isExpanded;
     final double targetTurns;
@@ -151,11 +152,8 @@ class PanelCollapsedRail extends StatelessWidget {
                   child: ListView.builder(
                     padding: const EdgeInsets.only(bottom: 12),
                     itemCount: _railEntryCount(actions),
-                    itemBuilder: (context, index) => _buildRailEntryAt(
-                      context,
-                      railTheme,
-                      index,
-                    ),
+                    itemBuilder: (context, index) =>
+                        _buildRailEntryAt(context, railTheme, index),
                   ),
                 ),
             ],
@@ -266,14 +264,16 @@ class _PanelRailIconButtonState extends State<_PanelRailIconButton> {
     final iconColor = active ? railTheme.activeIconColor : railTheme.iconColor;
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 220);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     Widget buildIcon(IconData data) {
       return Icon(data, size: 22, color: iconColor);
     }
 
-    Widget iconChild = action.iconWidget ??
+    Widget iconChild =
+        action.iconWidget ??
         (action.rotationRadians != null
             ? AnimatedRotation(
                 duration: duration,
@@ -349,16 +349,17 @@ class _PanelRailIconButtonState extends State<_PanelRailIconButton> {
                           color: active
                               ? railTheme.activeFill
                               : (_focused
-                                  ? railTheme.focusFill
-                                  : Colors.transparent),
+                                    ? railTheme.focusFill
+                                    : Colors.transparent),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: active
-                                ? railTheme.activeIconColor
-                                    .withValues(alpha: 0.55)
+                                ? railTheme.activeIconColor.withValues(
+                                    alpha: 0.55,
+                                  )
                                 : (_focused
-                                    ? railTheme.borderColor
-                                    : Colors.transparent),
+                                      ? railTheme.borderColor
+                                      : Colors.transparent),
                             width: active ? 1.5 : 1,
                           ),
                         ),

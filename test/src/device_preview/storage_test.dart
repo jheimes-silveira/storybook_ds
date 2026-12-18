@@ -27,22 +27,14 @@ void main() {
 
     test('save completes without error', () async {
       const storage = NoDevicePreviewStorage();
-      const data = DevicePreviewData(
-        locale: 'en-US',
-        isDarkMode: true,
-      );
+      const data = DevicePreviewData(locale: 'en-US', isDarkMode: true);
 
-      await expectLater(
-        storage.save(data),
-        completes,
-      );
+      await expectLater(storage.save(data), completes);
     });
   });
 
   group('FileDevicePreviewStorage and PreferencesDevicePreviewStorage', () {
-    test(
-        'storage saves immediately without 500ms delay and respects preferenceKey',
-        () async {
+    test('storage saves immediately without 500ms delay and respects preferenceKey', () async {
       SharedPreferences.setMockInitialValues({});
       final tempDir = Directory.systemTemp.createTempSync(
         'device_preview_storage_test_',
@@ -53,10 +45,7 @@ void main() {
         }
       });
 
-      const data = DevicePreviewData(
-        locale: 'pt_BR',
-        isDarkMode: true,
-      );
+      const data = DevicePreviewData(locale: 'pt_BR', isDarkMode: true);
 
       // FileDevicePreviewStorage: immediate write and read on real filesystem
       final tempFile = File('${tempDir.path}/device_preview.json');

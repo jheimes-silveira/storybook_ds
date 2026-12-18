@@ -155,8 +155,10 @@ class StorybookToolPanelTheme {
         );
       }
       if (textColor != null) {
-        textTheme =
-            textTheme.apply(bodyColor: textColor, displayColor: textColor);
+        textTheme = textTheme.apply(
+          bodyColor: textColor,
+          displayColor: textColor,
+        );
       }
       result = result.copyWith(textTheme: textTheme);
     }

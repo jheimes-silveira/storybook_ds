@@ -4,12 +4,10 @@ class DSDropdownController extends ValueNotifier {
   bool _isOpened;
   String? _error;
 
-  DSDropdownController({
-    bool isOpened = false,
-    String? error,
-  })  : _isOpened = isOpened,
-        _error = error,
-        super(null);
+  DSDropdownController({bool isOpened = false, String? error})
+    : _isOpened = isOpened,
+      _error = error,
+      super(null);
 
   bool get isOpened => _isOpened;
 

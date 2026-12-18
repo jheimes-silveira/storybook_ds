@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Temas de exemplo seguindo a personalização do **Material Design 3**:
 /// partida de uma cor-semente e paleta tonal derivada (`ColorScheme.fromSeed`).
@@ -20,12 +20,14 @@ const Color sampleSeedPlum = Color(0xFF6B4C6F);
 
 const double _kStoryCornerRadius = 16;
 const double _kStoryButtonCornerRadius = 12;
-const EdgeInsets _kStoryButtonPadding =
-    EdgeInsets.symmetric(horizontal: 24, vertical: 14);
+const EdgeInsets _kStoryButtonPadding = EdgeInsets.symmetric(
+  horizontal: 24,
+  vertical: 14,
+);
 
 RoundedRectangleBorder get _storyCardShape => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(_kStoryCornerRadius),
-    );
+  borderRadius: BorderRadius.circular(_kStoryCornerRadius),
+);
 
 /// [ThemeData] Material 3 a partir de [seedColor], com cartões e botões
 /// alinhados ao exemplo.

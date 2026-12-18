@@ -35,36 +35,35 @@ void main() {
       },
     );
 
-    testWidgets(
-      'code view debounces TrJsonView updates by 200ms',
-      (tester) async {
-        final state = await pumpFullStorybook(
-          tester,
-          attributes: [
-            AttributeModel(
-              name: 'title',
-              type: 'String',
-              selectedValue: VariableOption(value: 'Inicial'),
-            ),
-          ],
-        );
+    testWidgets('code view debounces TrJsonView updates by 200ms', (
+      tester,
+    ) async {
+      final state = await pumpFullStorybook(
+        tester,
+        attributes: [
+          AttributeModel(
+            name: 'title',
+            type: 'String',
+            selectedValue: VariableOption(value: 'Inicial'),
+          ),
+        ],
+      );
 
-        await tester.tap(find.text('title'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('title'));
+      await tester.pumpAndSettle();
 
-        await tester.enterText(find.byType(TextField).first, 'Novo');
-        await tester.pump(const Duration(milliseconds: 50));
+      await tester.enterText(find.byType(TextField).first, 'Novo');
+      await tester.pump(const Duration(milliseconds: 50));
 
-        await tester.pump(const Duration(milliseconds: 200));
-        await tester.pumpAndSettle();
-        // ignore: invalid_use_of_protected_member
-        final code = state.updatePreviewCode(
-          state.controller.attributes,
-          selectedConstructor: state.selectedConstructor,
-        );
-        expect(code, contains("'Novo'"));
-      },
-    );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      // ignore: invalid_use_of_protected_member
+      final code = state.updatePreviewCode(
+        state.controller.attributes,
+        selectedConstructor: state.selectedConstructor,
+      );
+      expect(code, contains("'Novo'"));
+    });
 
     testWidgets('exposes Preview and Código gerado tabs', (tester) async {
       await pumpFullStorybook(

@@ -55,8 +55,9 @@ List<PanelRailAction> buildRightPanelRailActions(
   }
 
   if (sections.device.model) {
-    final deviceName =
-        context.select((DevicePreviewStore s) => s.deviceInfo.name);
+    final deviceName = context.select(
+      (DevicePreviewStore s) => s.deviceInfo.name,
+    );
     final platform = context.select(
       (DevicePreviewStore s) => s.deviceInfo.identifier.platform,
     );
@@ -184,9 +185,7 @@ List<PanelRailAction> buildRightPanelRailActions(
   }
 
   if (sections.accessibility.boldText) {
-    final enabled = context.select(
-      (DevicePreviewStore s) => s.data.boldText,
-    );
+    final enabled = context.select((DevicePreviewStore s) => s.data.boldText);
     add(
       PanelRailAction(
         id: 'bold-text',
@@ -278,8 +277,9 @@ List<PanelRailAction> buildRightPanelRailActions(
   final system = sections.system;
   if (system != null) {
     if (system.locale) {
-      final localeCode =
-          context.select((DevicePreviewStore s) => s.data.locale);
+      final localeCode = context.select(
+        (DevicePreviewStore s) => s.data.locale,
+      );
       final locales = store.locales;
       final selected = locales.firstWhere(
         (e) => e.code == localeCode,

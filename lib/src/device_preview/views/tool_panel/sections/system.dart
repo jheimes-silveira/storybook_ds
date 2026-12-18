@@ -12,11 +12,7 @@ class SystemSection extends StatelessWidget {
   /// Create a new menu section with simulated systel properties.
   ///
   /// The items can be hidden with [locale], [theme] parameters.
-  const SystemSection({
-    super.key,
-    this.locale = true,
-    this.theme = true,
-  });
+  const SystemSection({super.key, this.locale = true, this.theme = true});
 
   /// Allow to select the current device locale.
   final bool locale;
@@ -30,9 +26,7 @@ class SystemSection extends StatelessWidget {
       (DevicePreviewStore store) => store.data.isDarkMode,
     );
 
-    final locales = context.select(
-      (DevicePreviewStore store) => store.locales,
-    );
+    final locales = context.select((DevicePreviewStore store) => store.locales);
 
     final localeCode = context.select(
       (DevicePreviewStore store) => store.data.locale,
@@ -63,10 +57,8 @@ class SystemSection extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => Theme(
-                    data: theme,
-                    child: const LocalePicker(),
-                  ),
+                  builder: (context) =>
+                      Theme(data: theme, child: const LocalePicker()),
                 ),
               );
             },

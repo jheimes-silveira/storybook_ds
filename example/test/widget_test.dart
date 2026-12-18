@@ -1,4 +1,4 @@
-﻿import 'package:example/custom_card_storybook.dart';
+import 'package:example/custom_card_storybook.dart';
 import 'package:example/main.dart';
 import 'package:example/stories/showroom_story_registry.dart';
 import 'package:example/stories/tr_button_storybook.dart';
@@ -31,9 +31,7 @@ void main() {
       errors.add(details.exception);
     };
 
-    await tester.pumpWidget(
-      const MaterialApp(home: CustomCardStorybook()),
-    );
+    await tester.pumpWidget(const MaterialApp(home: CustomCardStorybook()));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -168,59 +166,47 @@ void main() {
     },
   );
 
-  test(
-    'CT-001: showroomStories expõe 10 stories em 4 grupos com TrButton como inicial',
-    () {
-      expect(showroomStories.length, equals(10));
-      expect(showroomStories.first.label, equals('TrButton'));
+  test('CT-001: showroomStories expõe 10 stories em 4 grupos com TrButton como inicial', () {
+    expect(showroomStories.length, equals(10));
+    expect(showroomStories.first.label, equals('TrButton'));
 
-      final formsLabels = showroomStories
-          .where((e) => e.group == ShowroomStoryGroup.forms)
-          .map((e) => e.label)
-          .toList();
-      final surfaceLabels = showroomStories
-          .where((e) => e.group == ShowroomStoryGroup.surface)
-          .map((e) => e.label)
-          .toList();
-      final indicationLabels = showroomStories
-          .where((e) => e.group == ShowroomStoryGroup.indication)
-          .map((e) => e.label)
-          .toList();
-      final referenceLabels = showroomStories
-          .where((e) => e.group == ShowroomStoryGroup.reference)
-          .map((e) => e.label)
-          .toList();
+    final formsLabels = showroomStories
+        .where((e) => e.group == ShowroomStoryGroup.forms)
+        .map((e) => e.label)
+        .toList();
+    final surfaceLabels = showroomStories
+        .where((e) => e.group == ShowroomStoryGroup.surface)
+        .map((e) => e.label)
+        .toList();
+    final indicationLabels = showroomStories
+        .where((e) => e.group == ShowroomStoryGroup.indication)
+        .map((e) => e.label)
+        .toList();
+    final referenceLabels = showroomStories
+        .where((e) => e.group == ShowroomStoryGroup.reference)
+        .map((e) => e.label)
+        .toList();
 
-      expect(
-        formsLabels,
-        equals(['TrButton', 'TrTextField', 'TrIconButton']),
-      );
-      expect(
-        surfaceLabels,
-        equals(['TrCard', 'TrAlert', 'TrBadge']),
-      );
-      expect(
-        indicationLabels,
-        equals(['TrTooltip', 'TrSkeleton', 'TrStepIndicator']),
-      );
-      expect(referenceLabels, equals(['CustomCard']));
-    },
-  );
+    expect(formsLabels, equals(['TrButton', 'TrTextField', 'TrIconButton']));
+    expect(surfaceLabels, equals(['TrCard', 'TrAlert', 'TrBadge']));
+    expect(
+      indicationLabels,
+      equals(['TrTooltip', 'TrSkeleton', 'TrStepIndicator']),
+    );
+    expect(referenceLabels, equals(['CustomCard']));
+  });
 
-  test(
-    'CT-002: showroomStories impede IDs duplicados/vazios e faz fallback seguro',
-    () {
-      final ids = showroomStories.map((e) => e.id).toList();
-      expect(ids.toSet().length, equals(10));
-      for (final id in ids) {
-        expect(id.trim().isNotEmpty, isTrue);
-      }
+  test('CT-002: showroomStories impede IDs duplicados/vazios e faz fallback seguro', () {
+    final ids = showroomStories.map((e) => e.id).toList();
+    expect(ids.toSet().length, equals(10));
+    for (final id in ids) {
+      expect(id.trim().isNotEmpty, isTrue);
+    }
 
-      final resolved = resolveShowroomStory('story_inexistente_xyz');
-      expect(resolved.label, equals('TrButton'));
-      expect(resolved.id, equals(showroomStories.first.id));
-    },
-  );
+    final resolved = resolveShowroomStory('story_inexistente_xyz');
+    expect(resolved.label, equals('TrButton'));
+    expect(resolved.id, equals(showroomStories.first.id));
+  });
 
   testWidgets(
     'CT-003: StorybookDemoApp inicia em tela larga com TrSidebar fixa e TrButtonStorybook',
@@ -328,10 +314,12 @@ void main() {
       expect(find.byType(Drawer), findsOneWidget);
       expect(find.byType(TrSidebar), findsOneWidget);
 
-      await tester.tap(find.descendant(
-        of: find.byType(TrSidebar),
-        matching: find.text('TrCard'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TrSidebar),
+          matching: find.text('TrCard'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(TrCardStorybook), findsOneWidget);
@@ -519,10 +507,12 @@ void main() {
       await tester.pumpWidget(const StorybookDemoApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(
-        of: find.byType(TrSidebar),
-        matching: find.text('TrCard'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TrSidebar),
+          matching: find.text('TrCard'),
+        ),
+      );
       await tester.pump();
 
       expect(find.text('Carregando TrCard...'), findsOneWidget);

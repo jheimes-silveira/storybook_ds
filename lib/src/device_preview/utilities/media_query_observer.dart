@@ -7,10 +7,7 @@ import 'package:flutter/widgets.dart';
 class MediaQueryObserver extends StatefulWidget {
   final Widget child;
 
-  const MediaQueryObserver({
-    super.key,
-    required this.child,
-  });
+  const MediaQueryObserver({super.key, required this.child});
 
   @override
   // ignore: library_private_types_in_public_api

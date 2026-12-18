@@ -91,11 +91,7 @@ class CustomChipSelected extends StatelessWidget {
     } else if (selected) {
       avatar = CircleAvatar(
         backgroundColor: resolvedCheckBg,
-        child: Icon(
-          Icons.check,
-          size: 13,
-          color: resolvedCheckColor,
-        ),
+        child: Icon(Icons.check, size: 13, color: resolvedCheckColor),
       );
     } else {
       avatar = null;
@@ -119,8 +115,9 @@ class CustomChipSelected extends StatelessWidget {
                     : resolvedUnselectedTextColor,
               ),
             ),
-            backgroundColor:
-                selected ? resolvedSelectedBg : resolvedUnselectedBg,
+            backgroundColor: selected
+                ? resolvedSelectedBg
+                : resolvedUnselectedBg,
             shape: RoundedRectangleBorder(
               borderRadius: resolvedBorderRadius,
               side: BorderSide(

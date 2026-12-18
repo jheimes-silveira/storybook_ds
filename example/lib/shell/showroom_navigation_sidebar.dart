@@ -150,16 +150,9 @@ class ShowroomSidebarLayoutSlot extends StatelessWidget {
               children: [
                 SizedBox(
                   width: sidebarWidth,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: child,
-                  ),
+                  child: Align(alignment: Alignment.centerLeft, child: child),
                 ),
-                VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: dividerColor,
-                ),
+                VerticalDivider(width: 1, thickness: 1, color: dividerColor),
               ],
             ),
           ),
@@ -279,7 +272,8 @@ class _ShowroomSidebarRailToggle extends StatelessWidget {
     final panelScope = StorybookToolPanelThemeScope.maybeOf(context);
     final panelBackground =
         panelScope.backgroundColor ?? theme.colorScheme.surface;
-    final iconColor = panelScope.iconColor ??
+    final iconColor =
+        panelScope.iconColor ??
         theme.iconTheme.color ??
         theme.colorScheme.onSurface;
     final primary = theme.colorScheme.primary;

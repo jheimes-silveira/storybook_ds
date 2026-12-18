@@ -22,6 +22,7 @@ import 'package:storybook_ds/src/utils/typedef_storybook.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_change_bus.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_registry.dart';
 import 'package:storybook_ds/src/widgets/attributes_variant/strategies/attribute_editor_strategies.dart';
+
 import '../../models/model/attribute_model.dart';
 import '../content_widget.dart';
 
@@ -225,11 +226,14 @@ abstract class Storybook<T extends StatefulWidget> extends State<T> {
           final ignoreInDisplay = e.selectedValue?.ignoreInDisplay ?? true;
           return constructor && !ignoreInDisplay;
         })
-        .map((e) =>
-            "\n${breakSpaceLevel(level + 1)}${e.name}: ${toStringValue(e, level)},")
+        .map(
+          (e) =>
+              "\n${breakSpaceLevel(level + 1)}${e.name}: ${toStringValue(e, level)},",
+        )
         .join();
-    final constructorSuffix =
-        selectedConstructor.isEmpty ? '' : '.$selectedConstructor';
+    final constructorSuffix = selectedConstructor.isEmpty
+        ? ''
+        : '.$selectedConstructor';
     final nameClass = newNameClass ?? nameObjectInDisplay;
 
     final att = "$attributesString${attributesString.isNotEmpty ? '\n' : ''}";
@@ -291,10 +295,13 @@ class _StoryPreview extends StatelessWidget {
   final String title;
   final String nameObjectInDisplay;
   final void Function(String) onSelectedConstructor;
-  final String Function(List<AttributeModel>,
-      {required String selectedConstructor,
-      String? newNameClass,
-      int level}) updatePreviewCode;
+  final String Function(
+    List<AttributeModel>, {
+    required String selectedConstructor,
+    String? newNameClass,
+    int level,
+  })
+  updatePreviewCode;
   final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
   final AttributeChangeBus changeBus;
   final StorybookPanelsConfig? panelsConfig;
@@ -312,14 +319,9 @@ class _StoryPreview extends StatelessWidget {
 
     final toolsPanelRightDevice = ToolsPanelModel(
       appBarTitle: StorybookStrings.devicePanelTitle(context),
-      tools: const [
-        DeviceSection(),
-        AccessibilitySection(),
-      ],
-      railActionsBuilder: (ctx) => buildRightPanelRailActions(
-        ctx,
-        const RightPanelRailSections(),
-      ),
+      tools: const [DeviceSection(), AccessibilitySection()],
+      railActionsBuilder: (ctx) =>
+          buildRightPanelRailActions(ctx, const RightPanelRailSections()),
     );
 
     final toolsPanelRightSplitCode = ToolsPanelModel(
@@ -363,10 +365,8 @@ class _StoryPreview extends StatelessWidget {
           ],
           panelWidth: leftPanelWidth,
           railListenable: leftRailRefresh,
-          railActionsBuilder: (ctx) => buildLeftPanelRailActions(
-            ctx,
-            leftPanelRailInput(),
-          ),
+          railActionsBuilder: (ctx) =>
+              buildLeftPanelRailActions(ctx, leftPanelRailInput()),
         ),
         builder: (context2) => MaterialApp(
           useInheritedMediaQuery: true,
@@ -378,15 +378,11 @@ class _StoryPreview extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('pt', 'BR'),
-            Locale('en'),
-          ],
+          supportedLocales: const [Locale('pt', 'BR'), Locale('en')],
           home: ValueListenableBuilder<StoryBookComponentProperties>(
             valueListenable: controller,
-            builder: (context3, _, __) => RepaintBoundary(
-              child: buildComponentWidget(context3),
-            ),
+            builder: (context3, _, __) =>
+                RepaintBoundary(child: buildComponentWidget(context3)),
           ),
         ),
       ),
@@ -397,7 +393,9 @@ class _StoryPreview extends StatelessWidget {
         final height = constraints.maxHeight;
         return SizedBox(
           height: height,
-          child: Center(child: SizedBox(height: height, child: preview)),
+          child: Center(
+            child: SizedBox(height: height, child: preview),
+          ),
         );
       },
     );
@@ -430,10 +428,13 @@ class _ContentPanelBuilder extends StatefulWidget {
   final String title;
   final String nameObjectInDisplay;
   final void Function(String) onSelectedConstructor;
-  final String Function(List<AttributeModel>,
-      {required String selectedConstructor,
-      String? newNameClass,
-      int level}) updatePreviewCode;
+  final String Function(
+    List<AttributeModel>, {
+    required String selectedConstructor,
+    String? newNameClass,
+    int level,
+  })
+  updatePreviewCode;
   final OnBuildExtraAttributesConfigCustom? extraAttributesConfigCustom;
   final AttributeChangeBus changeBus;
 
@@ -518,10 +519,13 @@ class _StoryCodeView extends StatelessWidget {
 
   final StoryBookComponentController controller;
   final String nameObjectInDisplay;
-  final String Function(List<AttributeModel>,
-      {required String selectedConstructor,
-      String? newNameClass,
-      int level}) updatePreviewCode;
+  final String Function(
+    List<AttributeModel>, {
+    required String selectedConstructor,
+    String? newNameClass,
+    int level,
+  })
+  updatePreviewCode;
 
   @override
   Widget build(BuildContext context) {

@@ -20,10 +20,7 @@ enum TrAlertPresentationContext {
     label: 'Dentro do card',
     caption: 'Alerta embutido em um painel de resumo.',
   ),
-  standalone(
-    label: 'Isolado',
-    caption: 'Visualização focada do alerta.',
-  );
+  standalone(label: 'Isolado', caption: 'Visualização focada do alerta.');
 
   const TrAlertPresentationContext({
     required this.label,
@@ -48,8 +45,8 @@ class _TrAlertStorybookState extends Storybook<TrAlertStorybook>
     with ShowroomStorybookThemeMixin<TrAlertStorybook> {
   final ValueNotifier<TrAlertPresentationContext> _presentationContext =
       ValueNotifier<TrAlertPresentationContext>(
-    TrAlertPresentationContext.pageTop,
-  );
+        TrAlertPresentationContext.pageTop,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -94,56 +91,54 @@ class _TrAlertStorybookState extends Storybook<TrAlertStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Combina título, subtítulo e construtor semântico.',
-            presets: [
-              (
-                title: 'Sucesso',
-                onApply: () {
-                  selectedConstructor = 'success';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'title',
-                    value: 'Pagamento confirmado',
-                  );
-                  _presentationContext.value =
-                      TrAlertPresentationContext.pageTop;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-              (
-                title: 'Aviso',
-                onApply: () {
-                  selectedConstructor = 'warning';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'title',
-                    value: 'Verifique os dados',
-                  );
-                  _presentationContext.value =
-                      TrAlertPresentationContext.formSection;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-              (
-                title: 'Erro',
-                onApply: () {
-                  selectedConstructor = 'destructive';
-                  showroomSetStoryAttribute(
-                    attributes,
-                    name: 'title',
-                    value: 'Falha ao sincronizar',
-                  );
-                  _presentationContext.value =
-                      TrAlertPresentationContext.cardInset;
-                  onUpdateAttributes(attributes);
-                  setState(() {});
-                },
-              ),
-            ],
-          );
+        context: context,
+        subtitle: 'Combina título, subtítulo e construtor semântico.',
+        presets: [
+          (
+            title: 'Sucesso',
+            onApply: () {
+              selectedConstructor = 'success';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'title',
+                value: 'Pagamento confirmado',
+              );
+              _presentationContext.value = TrAlertPresentationContext.pageTop;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+          (
+            title: 'Aviso',
+            onApply: () {
+              selectedConstructor = 'warning';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'title',
+                value: 'Verifique os dados',
+              );
+              _presentationContext.value =
+                  TrAlertPresentationContext.formSection;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+          (
+            title: 'Erro',
+            onApply: () {
+              selectedConstructor = 'destructive';
+              showroomSetStoryAttribute(
+                attributes,
+                name: 'title',
+                value: 'Falha ao sincronizar',
+              );
+              _presentationContext.value = TrAlertPresentationContext.cardInset;
+              onUpdateAttributes(attributes);
+              setState(() {});
+            },
+          ),
+        ],
+      );
 
   TrAlert _buildAlert() {
     final titleText = _knob<String>('title') ?? '';
@@ -240,11 +235,8 @@ class _TrAlertStorybookState extends Storybook<TrAlertStorybook>
       ],
       captionFor: (scenario) =>
           (scenario as TrAlertPresentationContext).caption,
-      stageBuilder: (ctx, scenario) => _buildStage(
-        ctx,
-        scenario as TrAlertPresentationContext,
-        alert,
-      ),
+      stageBuilder: (ctx, scenario) =>
+          _buildStage(ctx, scenario as TrAlertPresentationContext, alert),
     );
   }
 }

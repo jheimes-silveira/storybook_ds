@@ -26,10 +26,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: _ReproHarness(
-              titleAttr: titleAttr,
-              bus: bus,
-            ),
+            body: _ReproHarness(titleAttr: titleAttr, bus: bus),
           ),
         ),
       );

@@ -145,10 +145,7 @@ void main() {
 
     testWidgets('renders attribute with null selectedValue', (tester) async {
       final attributes = [
-        AttributeModel(
-          type: 'String?',
-          name: 'nullableLabel',
-        ),
+        AttributeModel(type: 'String?', name: 'nullableLabel'),
       ];
 
       await tester.pumpWidget(
@@ -272,14 +269,14 @@ void main() {
         );
 
         Widget buildContent() => ContentWidget(
-              attributes: attributes,
-              title: 'Test Title',
-              description: 'Test Description',
-              nameObjectInDisplay: 'TestWidget',
-              onSelectedConstructor: (_) {},
-              updatePreviewCode: (_) => '',
-              changeBus: AttributeChangeBus(),
-            );
+          attributes: attributes,
+          title: 'Test Title',
+          description: 'Test Description',
+          nameObjectInDisplay: 'TestWidget',
+          onSelectedConstructor: (_) {},
+          updatePreviewCode: (_) => '',
+          changeBus: AttributeChangeBus(),
+        );
 
         // Modo 1: inside_custom_scroll_view (sem SingleChildScrollView aninhado)
         await tester.pumpWidget(
@@ -288,9 +285,7 @@ void main() {
               body: StorybookThemeScope(
                 theme: StorybookTheme.defaults(),
                 child: CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(child: buildContent()),
-                  ],
+                  slivers: [SliverToBoxAdapter(child: buildContent())],
                 ),
               ),
             ),

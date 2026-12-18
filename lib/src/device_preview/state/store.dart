@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:device_frame/device_frame.dart';
 import 'package:flutter/widgets.dart';
 import 'package:storybook_ds/src/device_preview/locales/default_locales.dart';
@@ -19,10 +20,7 @@ class DevicePreviewStore extends ChangeNotifier {
     List<DeviceInfo>? devices,
     required this.storage,
   }) {
-    _initialize(
-      locales: locales,
-      devices: devices,
-    );
+    _initialize(locales: locales, devices: devices);
   }
 
   final DeviceInfo defaultDevice;
@@ -98,10 +96,7 @@ class DevicePreviewStore extends ChangeNotifier {
   /// Initializes the state by loading data from storage (if [useStorage]).
   /// Returns a Future that completes when initialization is done.
   /// Multiple calls will wait for the same initialization.
-  Future<void> initialize({
-    List<Locale>? locales,
-    List<DeviceInfo>? devices,
-  }) {
+  Future<void> initialize({List<Locale>? locales, List<DeviceInfo>? devices}) {
     return _initialize(locales: locales, devices: devices);
   }
 
@@ -130,15 +125,15 @@ class DevicePreviewStore extends ChangeNotifier {
 
         final availaiableLocales = locales != null
             ? locales
-                .map(
-                  (available) =>
-                      defaultAvailableLocales.cast<NamedLocale?>().firstWhere(
-                            (all) => all!.code == available.toString(),
-                            orElse: () => null,
-                          ),
-                )
-                .where((x) => x != null)
-                .toList()
+                  .map(
+                    (available) =>
+                        defaultAvailableLocales.cast<NamedLocale?>().firstWhere(
+                          (all) => all!.code == available.toString(),
+                          orElse: () => null,
+                        ),
+                  )
+                  .where((x) => x != null)
+                  .toList()
             : defaultAvailableLocales;
 
         final defaultLocale = basicLocaleListResolutionDS(
@@ -168,9 +163,7 @@ class DevicePreviewStore extends ChangeNotifier {
         );
 
         if (data.customDevice == null) {
-          data = data.copyWith(
-            customDevice: _defaultCustomDevice,
-          );
+          data = data.copyWith(customDevice: _defaultCustomDevice);
         }
         state = DevicePreviewState.initialized(
           locales: availaiableLocales.cast<NamedLocale>(),
@@ -198,9 +191,9 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
   ///
   /// Throws an exception if not initialized.
   DevicePreviewData get data => state.maybeMap(
-        initialized: (state) => state.data,
-        orElse: () => throw Exception('Not initialized'),
-      );
+    initialized: (state) => state.data,
+    orElse: () => throw Exception('Not initialized'),
+  );
 
   /// Defines the current state's data.
   ///
@@ -251,17 +244,17 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
   ///
   /// Throws an exception if not initialized.
   List<NamedLocale> get locales => state.maybeMap(
-        initialized: (state) => state.locales,
-        orElse: () => throw Exception('Not initialized'),
-      );
+    initialized: (state) => state.locales,
+    orElse: () => throw Exception('Not initialized'),
+  );
 
   /// Access to all available devices.
   ///
   /// Throws an exception if not initialized.
   List<DeviceInfo> get devices => state.maybeMap(
-        initialized: (state) => state.devices,
-        orElse: () => throw Exception('Not initialized'),
-      );
+    initialized: (state) => state.devices,
+    orElse: () => throw Exception('Not initialized'),
+  );
 
   /// Access to device preview settings from state's data.
   ///
@@ -293,27 +286,23 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
   ///
   /// Throws an exception if not initialized.
   Locale get locale => state.maybeMap(
-        initialized: (state) => state.locales
-            .firstWhere(
-              (x) => x.locale.toString() == data.locale,
-              orElse: () => state.locales.first,
-            )
-            .locale,
-        orElse: () => throw Exception('Not initialized'),
-      );
+    initialized: (state) => state.locales
+        .firstWhere(
+          (x) => x.locale.toString() == data.locale,
+          orElse: () => state.locales.first,
+        )
+        .locale,
+    orElse: () => throw Exception('Not initialized'),
+  );
 
   /// Activate the custom device mode.
   void enableCustomDevice() {
-    data = data.copyWith(
-      deviceIdentifier: CustomDeviceIdentifier.identifier,
-    );
+    data = data.copyWith(deviceIdentifier: CustomDeviceIdentifier.identifier);
   }
 
   /// Hide or show the current device frame.
   void toggleFrame() {
-    data = data.copyWith(
-      isFrameVisible: !data.isFrameVisible,
-    );
+    data = data.copyWith(isFrameVisible: !data.isFrameVisible);
   }
 
   /// Hide or show the virtual keyboard.
@@ -325,24 +314,18 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
 
   /// Switch from light to dark mode.
   void toggleDarkMode() {
-    data = data.copyWith(
-      isDarkMode: !data.isDarkMode,
-    );
+    data = data.copyWith(isDarkMode: !data.isDarkMode);
   }
 
   /// Change the simulated device orientation between portrait and landscape.
   void rotate() {
     final index = (data.orientation.index + 1) % Orientation.values.length;
-    data = data.copyWith(
-      orientation: Orientation.values[index],
-    );
+    data = data.copyWith(orientation: Orientation.values[index]);
   }
 
   /// Select the current device.
   void selectDevice(DeviceIdentifier id) {
-    data = data.copyWith(
-      deviceIdentifier: id.toString(),
-    );
+    data = data.copyWith(deviceIdentifier: id.toString());
   }
 
   /// Indicate whether the current device is a custom one.
@@ -359,8 +342,9 @@ extension DevicePreviewStateHelperExtensions on DevicePreviewStore {
       // Escrita imediata para o caso em que debounce é false
       state = state.maybeMap(
         initialized: (state) {
-          final result =
-              state.copyWith(data: this.data.copyWith(customDevice: data));
+          final result = state.copyWith(
+            data: this.data.copyWith(customDevice: data),
+          );
           unawaited(storage.save(result.data));
           return result;
         },

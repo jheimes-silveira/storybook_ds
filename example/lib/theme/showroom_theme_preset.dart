@@ -62,7 +62,7 @@ class ShowroomThemeBundle {
 }
 
 final Map<(ShowroomThemePreset, Brightness), ShowroomThemeBundle>
-    _showroomThemeBundleCache = {};
+_showroomThemeBundleCache = {};
 
 /// Pré-aquece o cálculo puro de paletas [ColorScheme.fromSeed] em um Isolate
 /// secundário (via [compute] em Mobile/Desktop; fallback seguro na Web) para
@@ -103,7 +103,8 @@ ShowroomThemeBundle buildShowroomThemeBundle(
 
   final isDark = brightness == Brightness.dark;
   final baseTheme = isDark ? TrTheme.dark() : TrTheme.light();
-  final baseTrTheme = baseTheme.extension<TrTheme>() ??
+  final baseTrTheme =
+      baseTheme.extension<TrTheme>() ??
       TrTheme(
         colors: isDark ? TrColors.dark() : TrColors.light(),
         typography: TrTypography.regular(),
@@ -287,8 +288,9 @@ StorybookTheme _buildStorybookTheme({
   required TrColors colors,
   required bool isDark,
 }) {
-  final base =
-      isDark ? StorybookThemePresets.dark : StorybookThemePresets.light;
+  final base = isDark
+      ? StorybookThemePresets.dark
+      : StorybookThemePresets.light;
   final toolbarColors = StorybookToolbarColors(
     color: colors.primary,
     onColor: colors.onPrimary,

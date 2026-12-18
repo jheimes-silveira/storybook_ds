@@ -11,7 +11,8 @@ class ItemAttributeNumber extends StatefulWidget {
   final Function(
     List<AttributeModel> attributes,
     AttributeModel currentAtribute,
-  )? onAttributes;
+  )?
+  onAttributes;
   const ItemAttributeNumber({
     super.key,
     required this.attribute,
@@ -32,16 +33,10 @@ class _ItemAttributeNumberState extends State<ItemAttributeNumber> {
     // O switch de "pode ser null" é renderizado pelo
     // `_NullableTrailingSwitch` no trailing do `AttributeVariant`
     // (ao lado do nome e tipo), para evitar duplicação.
-    return _buildChangeAction(
-      widget.attribute,
-      widget.attributes,
-    );
+    return _buildChangeAction(widget.attribute, widget.attributes);
   }
 
-  Widget _buildChangeAction(
-    AttributeModel e,
-    List<AttributeModel> attributes,
-  ) {
+  Widget _buildChangeAction(AttributeModel e, List<AttributeModel> attributes) {
     final variableType = e.variableOptionType;
     final double begin;
     final double end;
@@ -100,9 +95,7 @@ class _ItemAttributeNumberState extends State<ItemAttributeNumber> {
         Tooltip(
           message: e.description ?? '${e.name}: $begin – $end',
           child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-            ),
+            data: SliderTheme.of(context).copyWith(trackHeight: 4),
             child: Slider(
               key: ValueKey('number-${e.name}'),
               max: end,
@@ -137,10 +130,7 @@ class _ItemAttributeNumberState extends State<ItemAttributeNumber> {
         ),
         Align(
           alignment: Alignment.centerRight,
-          child: Text(
-            '$end',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          child: Text('$end', style: Theme.of(context).textTheme.bodySmall),
         ),
       ],
     );

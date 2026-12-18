@@ -117,10 +117,7 @@ class _StorybookTabChromeState extends State<StorybookTabChrome>
             physics: _splitCodeBesidePreview
                 ? const NeverScrollableScrollPhysics()
                 : null,
-            children: [
-              widget.preview,
-              widget.codeView,
-            ],
+            children: [widget.preview, widget.codeView],
           ),
         ),
       ],
@@ -135,8 +132,9 @@ class _StorybookTabChromeState extends State<StorybookTabChrome>
     bool enabled = true,
   }) {
     final theme = Theme.of(context);
-    final color =
-        enabled ? null : theme.colorScheme.onSurface.withValues(alpha: 0.38);
+    final color = enabled
+        ? null
+        : theme.colorScheme.onSurface.withValues(alpha: 0.38);
 
     if (iconOnly) {
       return Tab(

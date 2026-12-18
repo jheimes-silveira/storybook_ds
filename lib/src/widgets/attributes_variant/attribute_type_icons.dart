@@ -6,7 +6,8 @@ class AttributeTypeIcons {
   AttributeTypeIcons._();
 
   static (IconData icon, IconData? selectedIcon, Widget? iconWidget) resolve(
-      AttributeModel attribute) {
+    AttributeModel attribute,
+  ) {
     final type = attribute.type;
     if (type.contains('bool')) {
       return (Icons.toggle_off_outlined, Icons.toggle_on_rounded, null);

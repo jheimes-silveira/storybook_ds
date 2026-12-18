@@ -21,7 +21,7 @@ class LeftPanelRailInput {
   final String selectedConstructor;
   final AttributeChangeBus changeBus;
   final void Function(List<AttributeModel> attributes, AttributeModel current)?
-      onAttributes;
+  onAttributes;
   final MultipleThemeSettings? multipleThemeSettings;
   final bool hasExtra;
 }
@@ -46,7 +46,8 @@ List<PanelRailAction> buildLeftPanelRailActions(
     builderList.remove('');
     builderList.insert(0, '');
   }
-  final hasConstructors = builderList.length > 1 ||
+  final hasConstructors =
+      builderList.length > 1 ||
       (builderList.length == 1 && builderList.first.isNotEmpty);
 
   if (hasConstructors) {

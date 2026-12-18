@@ -101,8 +101,8 @@ class AttributeEditorRegistry {
     // Insert em ordem decrescente de priority. Para listas pequenas
     // (<20 estratégias) a busca linear é mais rápida que binarySearch.
     var i = 0;
-    while (
-        i < _strategies.length && _strategies[i].priority > strategy.priority) {
+    while (i < _strategies.length &&
+        _strategies[i].priority > strategy.priority) {
       i++;
     }
     _strategies.insert(i, strategy);

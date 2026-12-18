@@ -8,24 +8,10 @@ const _trBadgeBuildersAll = <String>['', 'secondary', 'destructive', 'outline'];
 const _trBadgeDefaultOnly = <String>[''];
 
 /// Indicador visual exibido no slot `leading` do [TrBadge].
-enum TrBadgeLeadingOption {
-  none,
-  statusDot,
-  check,
-  warning,
-  bolt,
-  lock,
-  tag,
-}
+enum TrBadgeLeadingOption { none, statusDot, check, warning, bolt, lock, tag }
 
 /// Indicador visual exibido no slot `trailing` do [TrBadge].
-enum TrBadgeTrailingOption {
-  none,
-  close,
-  arrow,
-  verified,
-  info,
-}
+enum TrBadgeTrailingOption { none, close, arrow, verified, info }
 
 /// Presets realistas de sobrescrita de [TrBadgeStyle].
 enum TrBadgeStylePreset {
@@ -162,8 +148,8 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
     with ShowroomStorybookThemeMixin<TrBadgeStorybook> {
   final ValueNotifier<TrBadgePresentationContext> _presentationContext =
       ValueNotifier<TrBadgePresentationContext>(
-    TrBadgePresentationContext.subscriptionCard,
-  );
+        TrBadgePresentationContext.subscriptionCard,
+      );
 
   @override
   void dispose() {
@@ -206,8 +192,7 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
     ),
     AttributeModel.enumType(
       name: 'stylePreset',
-      description:
-          'Sobrescrita opcional de TrBadgeStyle (cores semânticas, densidade ou formato).',
+      description: 'Sobrescrita opcional de TrBadgeStyle (cores semânticas, densidade ou formato).',
       selectedValue: TrBadgeStylePreset.inherited,
       values: TrBadgeStylePreset.values,
       builders: _trBadgeBuildersAll,
@@ -274,9 +259,7 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
       children: [
         Text(
           'Cenários prontos',
-          style: textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 4),
         Text(
@@ -354,7 +337,8 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
   }
 
   TrBadgeStyle? _buildStyle(BuildContext context) {
-    final preset = _knob<TrBadgeStylePreset>('stylePreset') ??
+    final preset =
+        _knob<TrBadgeStylePreset>('stylePreset') ??
         TrBadgeStylePreset.inherited;
     if (preset == TrBadgeStylePreset.inherited) {
       return null;
@@ -411,9 +395,7 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
           textStyle: baseStyle.textStyle.copyWith(fontSize: 10),
         );
       case TrBadgeStylePreset.squared:
-        return baseStyle.copyWith(
-          borderRadius: trTheme.borderRadius.xs,
-        );
+        return baseStyle.copyWith(borderRadius: trTheme.borderRadius.xs);
     }
   }
 
@@ -422,8 +404,8 @@ class _TrBadgeStorybookState extends Storybook<TrBadgeStorybook>
     final semanticsText = _knob<String>('semanticsLabel');
     final effectiveSemantics =
         (semanticsText != null && semanticsText.isNotEmpty)
-            ? semanticsText
-            : null;
+        ? semanticsText
+        : null;
     final leading = _buildLeadingWidget();
     final trailing = _buildTrailingWidget();
     final style = _buildStyle(context);
@@ -772,10 +754,7 @@ class _BadgeStatusDot extends StatelessWidget {
     return Container(
       width: 6,
       height: 6,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -797,8 +776,9 @@ class _StoryOptionChip extends StatelessWidget {
     final backgroundColor = selected
         ? theme.chipSelectedBackgroundColor
         : theme.chipUnselectedBackgroundColor;
-    final textColor =
-        selected ? theme.chipSelectedTextColor : theme.chipUnselectedTextColor;
+    final textColor = selected
+        ? theme.chipSelectedTextColor
+        : theme.chipUnselectedTextColor;
 
     return GestureDetector(
       onTap: onTap,

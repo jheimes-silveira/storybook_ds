@@ -23,10 +23,7 @@ const _kDefaultImageUrl = 'https://picsum.photos/seed/storybook/600/300';
 
 /// Página de story do [CustomCard].
 class CustomCardStorybook extends StatefulWidget {
-  const CustomCardStorybook({
-    super.key,
-    this.onThemeChanged,
-  });
+  const CustomCardStorybook({super.key, this.onThemeChanged});
 
   final ValueChanged<ThemeData>? onThemeChanged;
 
@@ -117,8 +114,7 @@ class _CustomCardStorybookState extends Storybook<CustomCardStorybook>
     ),
     StorybookAttributeFactories.factoryAttributeModelString(
       name: 'description',
-      selectedValue:
-          'Est diam aliquyam dolores et est takimata et, dolore dolores sed dolores vero diam justo stet nonumy',
+      selectedValue: 'Est diam aliquyam dolores et est takimata et, dolore dolores sed dolores vero diam justo stet nonumy',
       canBeNull: true,
       builders: _cardBuildersAll,
     ),
@@ -137,9 +133,7 @@ class _CustomCardStorybookState extends Storybook<CustomCardStorybook>
     AttributeModel(
       name: 'textPositive',
       type: 'String?',
-      variableOptions: [
-        VariableOption(value: 'Continuar'),
-      ],
+      variableOptions: [VariableOption(value: 'Continuar')],
       builders: _cardBuildersAll,
     ),
     AttributeModel(
@@ -188,9 +182,7 @@ class _CustomCardStorybookState extends Storybook<CustomCardStorybook>
     AttributeModel(
       name: 'textNegative',
       type: 'String?',
-      variableOptions: [
-        VariableOption(value: 'Fechar'),
-      ],
+      variableOptions: [VariableOption(value: 'Fechar')],
       builders: _cardBuildersAll,
     ),
     AttributeModel.rangeDoubleInterval(

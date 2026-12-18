@@ -18,10 +18,7 @@ enum TrSkeletonPresentationContext {
     label: 'Perfil',
     caption: 'Avatar e linhas de texto em estado de carregamento.',
   ),
-  standalone(
-    label: 'Isolado',
-    caption: 'Bloco único com shimmer ativo.',
-  );
+  standalone(label: 'Isolado', caption: 'Bloco único com shimmer ativo.');
 
   const TrSkeletonPresentationContext({
     required this.label,
@@ -74,8 +71,8 @@ class _TrSkeletonStorybookState extends Storybook<TrSkeletonStorybook>
     with ShowroomStorybookThemeMixin<TrSkeletonStorybook> {
   final ValueNotifier<TrSkeletonPresentationContext> _presentationContext =
       ValueNotifier<TrSkeletonPresentationContext>(
-    TrSkeletonPresentationContext.listRow,
-  );
+        TrSkeletonPresentationContext.listRow,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -107,20 +104,20 @@ class _TrSkeletonStorybookState extends Storybook<TrSkeletonStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Alterna entre carregamento ativo e conteúdo revelado.',
-            presets: [
-              for (final preset in _skeletonQuickPresets)
-                (
-                  title: preset.title,
-                  onApply: () => _applyQuickPreset(preset),
-                ),
-            ],
-          );
+        context: context,
+        subtitle: 'Alterna entre carregamento ativo e conteúdo revelado.',
+        presets: [
+          for (final preset in _skeletonQuickPresets)
+            (title: preset.title, onApply: () => _applyQuickPreset(preset)),
+        ],
+      );
 
   void _applyQuickPreset(_SkeletonQuickPreset preset) {
-    showroomSetStoryAttribute(attributes,
-        name: 'enabled', value: preset.enabled);
+    showroomSetStoryAttribute(
+      attributes,
+      name: 'enabled',
+      value: preset.enabled,
+    );
     _presentationContext.value = preset.context;
     onUpdateAttributes(attributes);
     setState(() {});
@@ -179,10 +176,7 @@ class _TrSkeletonStorybookState extends Storybook<TrSkeletonStorybook>
 
   TrSkeleton _buildSkeleton(TrSkeletonPresentationContext scenario) {
     final enabled = _knob<bool>('enabled') ?? true;
-    return TrSkeleton(
-      enabled: enabled,
-      child: _skeletonChild(scenario),
-    );
+    return TrSkeleton(enabled: enabled, child: _skeletonChild(scenario));
   }
 
   Widget _buildStage(

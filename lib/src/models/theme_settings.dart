@@ -7,16 +7,16 @@ class ThemeSettings {
   final dynamic _data;
   bool _isDarkMode;
   ThemeSettings({
-    required final String title,
-    required final ThemeData light,
-    final ThemeData? dark,
-    final dynamic data,
-    final bool isDarkMode = false,
-  })  : _title = title,
-        _light = light,
-        _dark = dark,
-        _data = data,
-        _isDarkMode = isDarkMode;
+    required String title,
+    required ThemeData light,
+    ThemeData? dark,
+    dynamic data,
+    bool isDarkMode = false,
+  }) : _title = title,
+       _light = light,
+       _dark = dark,
+       _data = data,
+       _isDarkMode = isDarkMode;
 
   bool get switchThemeMode => _dark != null;
 

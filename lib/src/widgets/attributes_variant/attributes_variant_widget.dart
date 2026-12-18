@@ -20,10 +20,8 @@ class AttributesVariantWidget extends StatefulWidget {
   final List<AttributeModel> attributes;
   final bool enabledBorder;
   final String? title;
-  final Function(
-    List<AttributeModel> attributes,
-    AttributeModel attribute,
-  )? onAttributes;
+  final Function(List<AttributeModel> attributes, AttributeModel attribute)?
+  onAttributes;
   final String? constructor;
 
   /// Barramento de mudanças da `Storybook` dona deste widget, propagado
@@ -124,10 +122,7 @@ class _AttributesVariantWidgetState extends State<AttributesVariantWidget> {
   Widget _buildTitle(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 16),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
+      child: Text(title, style: Theme.of(context).textTheme.titleLarge),
     );
   }
 }
@@ -147,10 +142,8 @@ class AttributesVariantSliverList extends StatefulWidget {
   final List<AttributeModel> attributes;
   final bool enabledBorder;
   final String? title;
-  final Function(
-    List<AttributeModel> attributes,
-    AttributeModel attribute,
-  )? onAttributes;
+  final Function(List<AttributeModel> attributes, AttributeModel attribute)?
+  onAttributes;
   final String? constructor;
   final AttributeChangeBus changeBus;
 
@@ -228,10 +221,8 @@ class _AttributesVariantSliverListState
 
     final attributeSliver = SliverList(
       delegate: SliverChildBuilderDelegate(
-        (context, index) => _buildAttributeTile(
-          _filteredAttributes[index],
-          borderDecoration,
-        ),
+        (context, index) =>
+            _buildAttributeTile(_filteredAttributes[index], borderDecoration),
         childCount: count,
       ),
     );

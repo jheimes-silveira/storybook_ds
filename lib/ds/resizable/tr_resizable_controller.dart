@@ -18,13 +18,12 @@ class TrResizableController extends ChangeNotifier {
     List<double>? maxExtents,
     this.minExtent = 0.0,
     this.minRatio = 0.0,
-  })  : assert(minExtent >= 0.0, 'minExtent must not be negative'),
-        assert(
-          minRatio >= 0.0 && minRatio < 0.5,
-          'minRatio must be in [0.0, 0.5)',
-        ),
-        _minExtents =
-            minExtents != null ? List<double>.from(minExtents) : null {
+  }) : assert(minExtent >= 0.0, 'minExtent must not be negative'),
+       assert(
+         minRatio >= 0.0 && minRatio < 0.5,
+         'minRatio must be in [0.0, 0.5)',
+       ),
+       _minExtents = minExtents != null ? List<double>.from(minExtents) : null {
     if (initialRatios.length < 2) {
       throw ArgumentError.value(
         initialRatios,
@@ -229,8 +228,9 @@ class TrResizableController extends ChangeNotifier {
     );
 
     final maxFromRightMin = math.max(minLeft, pairSum - minRight);
-    final maxFromLeftMax =
-        maxLeftRatio != null ? math.min(pairSum, maxLeftRatio) : pairSum;
+    final maxFromLeftMax = maxLeftRatio != null
+        ? math.min(pairSum, maxLeftRatio)
+        : pairSum;
     var maxLeft = math.min(maxFromRightMin, maxFromLeftMax);
     if (maxLeft < minLeft) {
       maxLeft = minLeft;
@@ -375,7 +375,8 @@ class TrResizableController extends ChangeNotifier {
     final rawWidgetPixelMax = (maxExtents != null && index < maxExtents.length)
         ? maxExtents[index]
         : null;
-    final widgetPixelMax = (rawWidgetPixelMax != null &&
+    final widgetPixelMax =
+        (rawWidgetPixelMax != null &&
             rawWidgetPixelMax.isFinite &&
             rawWidgetPixelMax >= 0.0)
         ? rawWidgetPixelMax
@@ -407,8 +408,8 @@ class TrResizableController extends ChangeNotifier {
       final minForIndex = i < _ratios.length
           ? minExtentFor(i)
           : (_minExtents != null && i < _minExtents!.length
-              ? _minExtents![i]
-              : minExtent);
+                ? _minExtents![i]
+                : minExtent);
       if (value < minForIndex) {
         throw ArgumentError.value(
           value,

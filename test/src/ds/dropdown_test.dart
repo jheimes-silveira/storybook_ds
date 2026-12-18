@@ -112,9 +112,7 @@ void main() {
 
   group('DSDropdownMenuItem', () {
     test('creates instance with required label', () {
-      const item = DSDropdownMenuItem<String>(
-        label: 'Test Item',
-      );
+      const item = DSDropdownMenuItem<String>(label: 'Test Item');
 
       expect(item.label, 'Test Item');
       expect(item.value, isNull);
@@ -244,9 +242,7 @@ void main() {
         expect(find.text('Alpha'), findsOneWidget);
 
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(body: SizedBox.shrink()),
-          ),
+          const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
         );
         await tester.pumpAndSettle();
 
@@ -278,9 +274,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
 
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(body: SizedBox.shrink()),
-          ),
+          const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
         );
         await tester.pumpAndSettle();
 

@@ -156,7 +156,9 @@ void main() {
 
         final attrNames = state.attributes.map((a) => a.name).toSet();
         expect(
-            attrNames, containsAll(<String>['title', 'subtitle', 'variant']));
+          attrNames,
+          containsAll(<String>['title', 'subtitle', 'variant']),
+        );
         expect(find.byType(TrAlert), findsOneWidget);
 
         for (final factory in const ['success', 'warning', 'destructive']) {
@@ -230,21 +232,20 @@ void main() {
       },
     );
 
-    testWidgets(
-      'CT-006: com rótulo vazio renderiza sem exceções ou overflow',
-      (tester) async {
-        final errors = await _pumpStory(tester, const TrBadgeStorybook());
-        final state = tester.state<Storybook<TrBadgeStorybook>>(
-          find.byType(TrBadgeStorybook),
-        );
+    testWidgets('CT-006: com rótulo vazio renderiza sem exceções ou overflow', (
+      tester,
+    ) async {
+      final errors = await _pumpStory(tester, const TrBadgeStorybook());
+      final state = tester.state<Storybook<TrBadgeStorybook>>(
+        find.byType(TrBadgeStorybook),
+      );
 
-        _setAttributeValue(state, 'label', '');
-        await tester.pumpAndSettle();
+      _setAttributeValue(state, 'label', '');
+      await tester.pumpAndSettle();
 
-        expect(find.byType(TrBadge), findsOneWidget);
-        expect(errors, isEmpty);
-      },
-    );
+      expect(find.byType(TrBadge), findsOneWidget);
+      expect(errors, isEmpty);
+    });
 
     testWidgets(
       'CT-007: aplica opções reais de edição (leading, trailing, stylePreset, semanticsLabel) e alterna contextos',

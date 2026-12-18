@@ -90,9 +90,7 @@ class AccessibilitySection extends StatelessWidget {
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
-              state.data = state.data.copyWith(
-                invertColors: !invertColors,
-              );
+              state.data = state.data.copyWith(invertColors: !invertColors);
             },
           ),
         if (this.boldText)
@@ -110,9 +108,7 @@ class AccessibilitySection extends StatelessWidget {
             ),
             onTap: () {
               final state = context.read<DevicePreviewStore>();
-              state.data = state.data.copyWith(
-                boldText: !boldText,
-              );
+              state.data = state.data.copyWith(boldText: !boldText);
             },
           ),
         if (this.textScalingFactor) ...[
@@ -128,10 +124,7 @@ class AccessibilitySection extends StatelessWidget {
                       ? 1.0
                       : (textScalingFactor < 1 ? 0.25 : 0.6),
                 ),
-              child: Icon(
-                RightPanelIcons.textScaling,
-                color: rail.iconColor,
-              ),
+              child: Icon(RightPanelIcons.textScaling, color: rail.iconColor),
             ),
           ),
           ListTile(

@@ -12,8 +12,9 @@ import 'package:storybook_ds/src/widgets/storybook/storybook_generated_code_view
 import 'package:trama_json_view/trama_json_view.dart';
 
 void main() {
-  testWidgets('DevicePreview split listenable mounts TrJsonView',
-      (tester) async {
+  testWidgets('DevicePreview split listenable mounts TrJsonView', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
@@ -43,8 +44,7 @@ void main() {
       required String selectedConstructor,
       String? newNameClass,
       int level = 0,
-    }) =>
-        'Test';
+    }) => 'Test';
 
     await tester.pumpWidget(
       MaterialApp(

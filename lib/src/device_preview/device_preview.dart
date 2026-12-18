@@ -174,9 +174,7 @@ class DevicePreview extends StatefulWidget {
 
   /// The currently selected device.
   static DeviceInfo selectedDevice(BuildContext context) {
-    return context.select(
-      (DevicePreviewStore store) => store.deviceInfo,
-    );
+    return context.select((DevicePreviewStore store) => store.deviceInfo);
   }
 
   /// The simulated target platform for the currently selected device.
@@ -276,10 +274,7 @@ class DevicePreview extends StatefulWidget {
   ///
   /// If [enablePreview] is set to `true`, then the device preview is also enabled
   /// when appearing.
-  static void showToolbar(
-    BuildContext context, {
-    bool enablePreview = true,
-  }) {
+  static void showToolbar(BuildContext context, {bool enablePreview = true}) {
     final store = Provider.of<DevicePreviewStore>(context, listen: false);
     store.data = store.data.copyWith(
       isToolbarVisibleRight: true,
@@ -291,10 +286,7 @@ class DevicePreview extends StatefulWidget {
   ///
   /// If [disablePreview] is set to `false`, then the device preview stays active even
   /// if the toolbar is not visible anymore.
-  static void hideToolbar(
-    BuildContext context, {
-    bool disablePreview = true,
-  }) {
+  static void hideToolbar(BuildContext context, {bool disablePreview = true}) {
     final store = Provider.of<DevicePreviewStore>(context, listen: false);
     store.data = store.data.copyWith(
       isToolbarVisibleRight: false,
@@ -343,10 +335,7 @@ class DevicePreview extends StatefulWidget {
     return state!.screenshot(store);
   }
 
-  static MediaQueryData _mediaQuery(
-    BuildContext context,
-    _PreviewModel model,
-  ) {
+  static MediaQueryData _mediaQuery(BuildContext context, _PreviewModel model) {
     var mediaQuery = DeviceFrame.mediaQuery(
       context: context,
       info: model.deviceInfo,
@@ -415,18 +404,18 @@ class _PreviewModel {
 
   @override
   int get hashCode => Object.hash(
-        deviceInfo,
-        isFrameVisible,
-        orientation,
-        isVirtualKeyboardVisible,
-        isDarkMode,
-        isEnabled,
-        textScaleFactor,
-        boldText,
-        disableAnimations,
-        accessibleNavigation,
-        invertColors,
-      );
+    deviceInfo,
+    isFrameVisible,
+    orientation,
+    isVirtualKeyboardVisible,
+    isDarkMode,
+    isEnabled,
+    textScaleFactor,
+    boldText,
+    disableAnimations,
+    accessibleNavigation,
+    invertColors,
+  );
 }
 
 /// Model class to hold layout state for Selector
@@ -461,13 +450,13 @@ class _LayoutModel {
 
   @override
   int get hashCode => Object.hash(
-        isInitialized,
-        isEnabled,
-        toolbarTheme,
-        backgroundTheme,
-        isToolbarVisibleRight,
-        isToolbarVisibleLeft,
-      );
+    isInitialized,
+    isEnabled,
+    toolbarTheme,
+    backgroundTheme,
+    isToolbarVisibleRight,
+    isToolbarVisibleLeft,
+  );
 }
 
 class _DevicePreviewState extends State<DevicePreview> {
@@ -518,9 +507,7 @@ class _DevicePreviewState extends State<DevicePreview> {
       pixelRatio: store.deviceInfo.pixelRatio,
     );
     try {
-      final byteData = await image.toByteData(
-        format: format,
-      );
+      final byteData = await image.toByteData(format: format);
       final bytes = byteData!.buffer.asUint8List();
       final screenshot = DeviceScreenshot(
         device: store.deviceInfo,
@@ -623,8 +610,9 @@ class _DevicePreviewState extends State<DevicePreview> {
                   child: Theme(
                     data: Theme.of(context).copyWith(
                       platform: model.deviceInfo.identifier.platform,
-                      brightness:
-                          model.isDarkMode ? Brightness.dark : Brightness.light,
+                      brightness: model.isDarkMode
+                          ? Brightness.dark
+                          : Brightness.light,
                     ),
                     child: MediaQuery(
                       data: DevicePreview._mediaQuery(context, model),
@@ -653,10 +641,7 @@ class _DevicePreviewState extends State<DevicePreview> {
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) {
-      return Builder(
-        key: _appKeyPreview,
-        builder: widget.builder,
-      );
+      return Builder(key: _appKeyPreview, builder: widget.builder);
     }
 
     return ChangeNotifierProvider(
@@ -704,10 +689,7 @@ class _DevicePreviewState extends State<DevicePreview> {
             shouldRebuild: (prev, next) => prev != next,
             builder: (context, layoutModel, _) {
               if (!layoutModel.isInitialized) {
-                return Builder(
-                  key: _appKeyPreview,
-                  builder: widget.builder,
-                );
+                return Builder(key: _appKeyPreview, builder: widget.builder);
               }
 
               final toolbar = layoutModel.toolbarTheme.asThemeData();
@@ -725,7 +707,8 @@ class _DevicePreviewState extends State<DevicePreview> {
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           final mediaQuery = MediaQuery.of(context);
-                          final isSmall = constraints.maxWidth <
+                          final isSmall =
+                              constraints.maxWidth <
                               StorybookBreakpoints.compact;
 
                           if (!isSmall) {
@@ -737,7 +720,7 @@ class _DevicePreviewState extends State<DevicePreview> {
 
                           final bottomPanelOffset = isSmall
                               ? mediaQuery.padding.bottom +
-                                  DevicePreviewLayout.bottomToolbarHeight
+                                    DevicePreviewLayout.bottomToolbarHeight
                               : 0.0;
                           final previewChild = _buildPreviewContainer(
                             context,
@@ -767,8 +750,8 @@ class _DevicePreviewState extends State<DevicePreview> {
                                     isRight: true,
                                     onMenuVisibleChanged: (isVisible) =>
                                         setState(() {
-                                      _isToolPanelPopOverOpen = isVisible;
-                                    }),
+                                          _isToolPanelPopOverOpen = isVisible;
+                                        }),
                                   ),
                                 ),
                               ] else
@@ -799,16 +782,17 @@ class _DevicePreviewState extends State<DevicePreview> {
                                       child: Navigator(
                                         onGenerateInitialRoutes:
                                             (navigator, name) {
-                                          return [
-                                            MaterialPageRoute(
-                                              builder: (context) => Scaffold(
-                                                key: scaffoldKey,
-                                                backgroundColor:
-                                                    Colors.transparent,
-                                              ),
-                                            ),
-                                          ];
-                                        },
+                                              return [
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      Scaffold(
+                                                        key: scaffoldKey,
+                                                        backgroundColor:
+                                                            Colors.transparent,
+                                                      ),
+                                                ),
+                                              ];
+                                            },
                                       ),
                                     ),
                                   ),
@@ -859,10 +843,7 @@ class _DevicePreviewState extends State<DevicePreview> {
       child: ClipRect(
         child: isEnabled
             ? _buildPreview(context)
-            : Builder(
-                key: _appKeyDisabled,
-                builder: widget.builder,
-              ),
+            : Builder(key: _appKeyDisabled, builder: widget.builder),
       ),
     );
   }
@@ -1075,10 +1056,12 @@ class _DevicePreviewState extends State<DevicePreview> {
     final excess =
         leftWidth + rightWidth - (total - config.centerPreviewMinWidth);
     if (excess > 0) {
-      final leftSlack =
-          topology.left ? leftWidth - config.leftPanelMinWidth : 0.0;
-      final rightSlack =
-          topology.right ? rightWidth - config.rightPanelMinWidth : 0.0;
+      final leftSlack = topology.left
+          ? leftWidth - config.leftPanelMinWidth
+          : 0.0;
+      final rightSlack = topology.right
+          ? rightWidth - config.rightPanelMinWidth
+          : 0.0;
       final slack = leftSlack + rightSlack;
       if (slack > 0) {
         final factor = excess >= slack ? 1.0 : excess / slack;
@@ -1147,17 +1130,19 @@ class _CollapsedRailHost extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isRight) {
       context.select(
-          (DevicePreviewStore store) => store.data.isToolbarVisibleRight);
+        (DevicePreviewStore store) => store.data.isToolbarVisibleRight,
+      );
     } else {
       context.select(
-          (DevicePreviewStore store) => store.data.isToolbarVisibleLeft);
+        (DevicePreviewStore store) => store.data.isToolbarVisibleLeft,
+      );
     }
 
     ThemeData panelTheme(BuildContext hostContext) {
       var theme = Theme.of(hostContext);
       if (!isRight) {
-        theme =
-            StorybookToolPanelThemeScope.maybeOf(hostContext).applyTo(theme);
+        theme = StorybookToolPanelThemeScope.maybeOf(hostContext)
+            .applyTo(theme);
       }
       return theme;
     }
@@ -1175,9 +1160,7 @@ class _CollapsedRailHost extends StatelessWidget {
     Widget themed(ThemeData data) {
       return Theme(
         data: data,
-        child: Builder(
-          builder: (railContext) => buildRail(railContext),
-        ),
+        child: Builder(builder: (railContext) => buildRail(railContext)),
       );
     }
 

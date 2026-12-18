@@ -20,10 +20,7 @@ enum TrButtonPresentationContext {
     label: 'Estado vazio',
     caption: 'CTA principal quando não há conteúdo na tela.',
   ),
-  standalone(
-    label: 'Isolado',
-    caption: 'Visualização focada do botão.',
-  );
+  standalone(label: 'Isolado', caption: 'Visualização focada do botão.');
 
   const TrButtonPresentationContext({
     required this.label,
@@ -99,8 +96,8 @@ class _TrButtonStorybookState extends Storybook<TrButtonStorybook>
     with ShowroomStorybookThemeMixin<TrButtonStorybook> {
   final ValueNotifier<TrButtonPresentationContext> _presentationContext =
       ValueNotifier<TrButtonPresentationContext>(
-    TrButtonPresentationContext.formActions,
-  );
+        TrButtonPresentationContext.formActions,
+      );
 
   T? _knob<T>(String name) => getWhereAttribut(name) as T?;
 
@@ -152,26 +149,32 @@ class _TrButtonStorybookState extends Storybook<TrButtonStorybook>
   @override
   OnBuildExtraAttributesConfigCustom? get extraAttributesConfigCustom =>
       (context) => showroomBuildQuickPresetsPanel(
-            context: context,
-            subtitle: 'Estados comuns em formulários, diálogos e telas vazias.',
-            presets: [
-              for (final preset in _buttonQuickPresets)
-                (
-                  title: preset.title,
-                  onApply: () => _applyQuickPreset(preset),
-                ),
-            ],
-          );
+        context: context,
+        subtitle: 'Estados comuns em formulários, diálogos e telas vazias.',
+        presets: [
+          for (final preset in _buttonQuickPresets)
+            (title: preset.title, onApply: () => _applyQuickPreset(preset)),
+        ],
+      );
 
   void _applyQuickPreset(_ButtonQuickPreset preset) {
     selectedConstructor = '';
-    showroomSetStoryAttribute(attributes,
-        name: 'variant', value: preset.variant);
+    showroomSetStoryAttribute(
+      attributes,
+      name: 'variant',
+      value: preset.variant,
+    );
     showroomSetStoryAttribute(attributes, name: 'label', value: preset.label);
-    showroomSetStoryAttribute(attributes,
-        name: 'isLoading', value: preset.isLoading);
-    showroomSetStoryAttribute(attributes,
-        name: 'enabled', value: preset.enabled);
+    showroomSetStoryAttribute(
+      attributes,
+      name: 'isLoading',
+      value: preset.isLoading,
+    );
+    showroomSetStoryAttribute(
+      attributes,
+      name: 'enabled',
+      value: preset.enabled,
+    );
     _presentationContext.value = preset.context;
     onUpdateAttributes(attributes);
     setState(() {});
@@ -194,10 +197,7 @@ class _TrButtonStorybookState extends Storybook<TrButtonStorybook>
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.check),
-            if (label.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              Text(label),
-            ],
+            if (label.isNotEmpty) ...[const SizedBox(width: 8), Text(label)],
           ],
         ),
       );
@@ -249,8 +249,11 @@ class _TrButtonStorybookState extends Storybook<TrButtonStorybook>
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.inbox_outlined,
-                size: 40, color: colors.onSurfaceVariant),
+            Icon(
+              Icons.inbox_outlined,
+              size: 40,
+              color: colors.onSurfaceVariant,
+            ),
             const SizedBox(height: 8),
             Text(
               'Nenhum projeto cadastrado',
@@ -278,11 +281,8 @@ class _TrButtonStorybookState extends Storybook<TrButtonStorybook>
       ],
       captionFor: (scenario) =>
           (scenario as TrButtonPresentationContext).caption,
-      stageBuilder: (ctx, scenario) => _buildStage(
-        ctx,
-        scenario as TrButtonPresentationContext,
-        button,
-      ),
+      stageBuilder: (ctx, scenario) =>
+          _buildStage(ctx, scenario as TrButtonPresentationContext, button),
     );
   }
 }

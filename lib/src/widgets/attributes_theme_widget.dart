@@ -17,9 +17,8 @@ class _AttributesThemeWidgetConstants {
 
 class AttributesThemeWidget extends StatefulWidget {
   final MultipleThemeSettings themeSettings;
-  final void Function(
-    MultipleThemeSettings multipleThemeSettings,
-  ) onUpdateTheme;
+  final void Function(MultipleThemeSettings multipleThemeSettings)
+  onUpdateTheme;
 
   const AttributesThemeWidget({
     super.key,
@@ -113,9 +112,7 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
   Widget _buildNameTheme(String title, BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context)
-          .textTheme
-          .bodyLarge
+      style: Theme.of(context).textTheme.bodyLarge
           ?.copyWith(fontWeight: FontWeight.w600),
     );
   }
@@ -175,21 +172,15 @@ class _AttributesThemeWidgetState extends State<AttributesThemeWidget> {
           key: const ValueKey('theme-mode-light'),
           label: StorybookStrings.themeModeLight(context),
           selected: !themeSettings.selectedThemes.isDarkMode,
-          onTap: () => _handleThemeModeChange(
-            false,
-            themeSettings,
-            onUpdateTheme,
-          ),
+          onTap: () =>
+              _handleThemeModeChange(false, themeSettings, onUpdateTheme),
         ),
         CustomChipSelected(
           key: const ValueKey('theme-mode-dark'),
           label: StorybookStrings.themeModeDark(context),
           selected: themeSettings.selectedThemes.isDarkMode,
-          onTap: () => _handleThemeModeChange(
-            true,
-            themeSettings,
-            onUpdateTheme,
-          ),
+          onTap: () =>
+              _handleThemeModeChange(true, themeSettings, onUpdateTheme),
         ),
       ],
     );

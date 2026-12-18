@@ -13,10 +13,7 @@ void main() {
 
   group('FunctionAttributeEditor (handles)', () {
     test('handles returns true for FunctionType', () {
-      final attr = AttributeModel.function(
-        name: 'onTap',
-        function: () {},
-      );
+      final attr = AttributeModel.function(name: 'onTap', function: () {});
       expect(attr.variableOptionType, isA<FunctionType>());
       expect(const FunctionAttributeEditor().handles(attr), isTrue);
     });
@@ -30,14 +27,9 @@ void main() {
       expect(const FunctionAttributeEditor().handles(attr), isFalse);
     });
 
-    test(
-        'handles returns false for Function* type-string with wrong variableOptionType',
-        () {
+    test('handles returns false for Function* type-string with wrong variableOptionType', () {
       // Cria um DTO "malformado" com type="Function" mas variableOptionType=DefaultType.
-      final attr = AttributeModel(
-        type: 'Function',
-        name: 'broken',
-      );
+      final attr = AttributeModel(type: 'Function', name: 'broken');
       expect(attr.variableOptionType, isA<DefaultType>());
       expect(const FunctionAttributeEditor().handles(attr), isFalse);
     });
@@ -45,10 +37,7 @@ void main() {
 
   group('AttributeModel.function factory', () {
     test('creates instance with FunctionType', () {
-      final attr = AttributeModel.function(
-        name: 'onTap',
-        function: () {},
-      );
+      final attr = AttributeModel.function(name: 'onTap', function: () {});
       expect(attr.type, 'Function');
       expect(attr.name, 'onTap');
       expect(attr.variableOptionType, isA<FunctionType>());
@@ -60,10 +49,7 @@ void main() {
         function: () {},
         scenarios: const [
           FunctionCallbackScenario(label: 'Tap rápido'),
-          FunctionCallbackScenario(
-            label: 'Tap duplo',
-            args: [42],
-          ),
+          FunctionCallbackScenario(label: 'Tap duplo', args: [42]),
         ],
       );
       final type = attr.variableOptionType as FunctionType;
@@ -89,12 +75,10 @@ void main() {
   });
 
   group('ItemAttributeFunction widget', () {
-    testWidgets('renders header with name and type for VoidCallback',
-        (tester) async {
-      final attr = AttributeModel.function(
-        name: 'onTap',
-        function: () {},
-      );
+    testWidgets('renders header with name and type for VoidCallback', (
+      tester,
+    ) async {
+      final attr = AttributeModel.function(name: 'onTap', function: () {});
       await pumpTestStorybookInTheme(tester, attributes: [attr]);
 
       // "onTap" aparece duas vezes: no título do AttributeVariant e
@@ -118,10 +102,7 @@ void main() {
         function: () {},
         scenarios: const [
           FunctionCallbackScenario(label: 'Tap rápido'),
-          FunctionCallbackScenario(
-            label: 'Submit texto',
-            args: ['hello'],
-          ),
+          FunctionCallbackScenario(label: 'Submit texto', args: ['hello']),
         ],
       );
       await pumpTestStorybookInTheme(tester, attributes: [attr]);
@@ -131,14 +112,13 @@ void main() {
       expect(find.text('Submit texto'), findsOneWidget);
     });
 
-    testWidgets('selecting a scenario enables the dispatch button',
-        (tester) async {
+    testWidgets('selecting a scenario enables the dispatch button', (
+      tester,
+    ) async {
       final attr = AttributeModel.function(
         name: 'onTap',
         function: () {},
-        scenarios: const [
-          FunctionCallbackScenario(label: 'Tap rápido'),
-        ],
+        scenarios: const [FunctionCallbackScenario(label: 'Tap rápido')],
       );
       await pumpTestStorybookInTheme(tester, attributes: [attr]);
 
@@ -146,8 +126,9 @@ void main() {
       // → botão desabilitado.
       const buttonFinder = ValueKey('function-dispatch-onTap');
       expect(find.byKey(buttonFinder), findsOneWidget);
-      final buttonWidget =
-          tester.widget<ElevatedButton>(find.byKey(buttonFinder));
+      final buttonWidget = tester.widget<ElevatedButton>(
+        find.byKey(buttonFinder),
+      );
       expect(buttonWidget.onPressed, isNull);
 
       // Seleciona "Tap rápido".
@@ -158,15 +139,14 @@ void main() {
       expect(updated.onPressed, isNotNull);
     });
 
-    testWidgets('dispatching a VoidCallback scenario invokes the function',
-        (tester) async {
+    testWidgets('dispatching a VoidCallback scenario invokes the function', (
+      tester,
+    ) async {
       var invoked = 0;
       final attr = AttributeModel.function(
         name: 'onTap',
         function: () => invoked++,
-        scenarios: const [
-          FunctionCallbackScenario(label: 'Tap rápido'),
-        ],
+        scenarios: const [FunctionCallbackScenario(label: 'Tap rápido')],
       );
       await pumpTestStorybookInTheme(tester, attributes: [attr]);
 
@@ -180,8 +160,9 @@ void main() {
       expect(find.text('Histórico'), findsOneWidget);
     });
 
-    testWidgets('dispatching a Function(int) scenario passes the int arg',
-        (tester) async {
+    testWidgets('dispatching a Function(int) scenario passes the int arg', (
+      tester,
+    ) async {
       int? captured;
       final attr = AttributeModel.function(
         name: 'onChange',
@@ -194,15 +175,17 @@ void main() {
 
       await tester.tap(find.text('Set to 42'));
       await tester.pumpAndSettle();
-      await tester
-          .tap(find.byKey(const ValueKey('function-dispatch-onChange')));
+      await tester.tap(
+        find.byKey(const ValueKey('function-dispatch-onChange')),
+      );
       await tester.pumpAndSettle();
 
       expect(captured, 42);
     });
 
-    testWidgets('dispatching with wrong args records an error in history',
-        (tester) async {
+    testWidgets('dispatching with wrong args records an error in history', (
+      tester,
+    ) async {
       final attr = AttributeModel.function(
         name: 'onChange',
         function: (int v) {},
@@ -215,16 +198,18 @@ void main() {
 
       await tester.tap(find.text('Bad'));
       await tester.pumpAndSettle();
-      await tester
-          .tap(find.byKey(const ValueKey('function-dispatch-onChange')));
+      await tester.tap(
+        find.byKey(const ValueKey('function-dispatch-onChange')),
+      );
       await tester.pumpAndSettle();
 
       // O histórico mostra "ERR ..." para o erro capturado.
       expect(find.textContaining('ERR'), findsOneWidget);
     });
 
-    testWidgets('Function with no scenarios allows direct dispatch (nullary)',
-        (tester) async {
+    testWidgets('Function with no scenarios allows direct dispatch (nullary)', (
+      tester,
+    ) async {
       var invoked = 0;
       final attr = AttributeModel.function(
         name: 'onReady',
@@ -243,8 +228,9 @@ void main() {
       expect(invoked, 1);
     });
 
-    testWidgets('Function with scenarios but none selected disables button',
-        (tester) async {
+    testWidgets('Function with scenarios but none selected disables button', (
+      tester,
+    ) async {
       final attr = AttributeModel.function(
         name: 'onSubmit',
         function: (String s) {},

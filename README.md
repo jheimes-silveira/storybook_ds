@@ -35,7 +35,7 @@ In `pubspec.yaml`:
 dependencies:
   flutter:
     sdk: flutter
-  storybook_ds: ^1.5.0
+  storybook_ds: ^1.5.1
 ```
 
 Single import you'll use everywhere:

@@ -27,9 +27,11 @@ class TrResizable extends StatefulWidget {
     this.onHandleDoubleTap,
     this.onResizeEnd,
     super.key,
-  })  : assert(
-            children.length >= 2, 'TrResizable requires at least 2 children.'),
-        assert(minExtent >= 0.0, 'minExtent must not be negative.');
+  }) : assert(
+         children.length >= 2,
+         'TrResizable requires at least 2 children.',
+       ),
+       assert(minExtent >= 0.0, 'minExtent must not be negative.');
 
   /// Widgets rendered inside each resizable panel.
   final List<Widget> children;
@@ -85,9 +87,12 @@ class _TrResizableState extends State<TrResizable> {
       (_internalController ??= _createInternalController());
 
   TrResizableController _createInternalController() {
-    final ratios = widget.initialRatios ??
+    final ratios =
+        widget.initialRatios ??
         List<double>.filled(
-            widget.children.length, 1.0 / widget.children.length);
+          widget.children.length,
+          1.0 / widget.children.length,
+        );
     return TrResizableController(
       initialRatios: ratios,
       minExtents: widget.minExtents,
@@ -183,9 +188,7 @@ class _TrResizableState extends State<TrResizable> {
                       ? panelSizes[i]
                       : crossExtent,
                   child: ClipRect(
-                    child: RepaintBoundary(
-                      child: widget.children[i],
-                    ),
+                    child: RepaintBoundary(child: widget.children[i]),
                   ),
                 ),
             ];
@@ -229,10 +232,7 @@ class _TrResizableState extends State<TrResizable> {
               height: widget.axis == Axis.vertical ? totalExtent : crossExtent,
               child: Stack(
                 clipBehavior: Clip.none,
-                children: <Widget>[
-                  mainFlex,
-                  ...handles,
-                ],
+                children: <Widget>[mainFlex, ...handles],
               ),
             );
           },
@@ -267,15 +267,18 @@ class _TrResizableState extends State<TrResizable> {
     final isRtl = isHorizontal && textDirection == TextDirection.rtl;
     final hitExtent = math.min(style.handleHitExtent, totalExtent);
     final rawStart = boundaryOffset - (hitExtent / 2);
-    final clampedStart =
-        rawStart.clamp(0.0, math.max(0.0, totalExtent - hitExtent)).toDouble();
+    final clampedStart = rawStart
+        .clamp(0.0, math.max(0.0, totalExtent - hitExtent))
+        .toDouble();
 
-    final isActive = _hoveredHandleIndex == index ||
+    final isActive =
+        _hoveredHandleIndex == index ||
         _draggingHandleIndex == index ||
         _focusedHandleIndex == index;
     final lineColor = isActive ? style.activeDividerColor : style.dividerColor;
 
-    final semanticLabel = widget.handleSemanticsLabelBuilder?.call(index) ??
+    final semanticLabel =
+        widget.handleSemanticsLabelBuilder?.call(index) ??
         'Divisor redimensionável ${index + 1}';
     final leftPercent = (ratios[index] * 100).round();
     final stepPercent = totalExtent > 0
@@ -321,13 +324,16 @@ class _TrResizableState extends State<TrResizable> {
             ),
             child: Center(
               child: Container(
-                width:
-                    isHorizontal ? style.handleWidth : style.handleLength - 8,
-                height:
-                    isHorizontal ? style.handleLength - 8 : style.handleWidth,
+                width: isHorizontal
+                    ? style.handleWidth
+                    : style.handleLength - 8,
+                height: isHorizontal
+                    ? style.handleLength - 8
+                    : style.handleWidth,
                 decoration: BoxDecoration(
-                  color:
-                      isActive ? style.activeDividerColor : style.handleColor,
+                  color: isActive
+                      ? style.activeDividerColor
+                      : style.handleColor,
                   borderRadius: style.borderRadius,
                 ),
               ),

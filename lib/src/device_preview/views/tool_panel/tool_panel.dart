@@ -94,8 +94,9 @@ class _ToolPanelState extends State<_ToolPanel> {
   void initState() {
     super.initState();
     widget.coordinator?.addListener(_onCoordinatorChanged);
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _onCoordinatorChanged());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _onCoordinatorChanged(),
+    );
   }
 
   @override
@@ -161,10 +162,12 @@ class _ToolPanelState extends State<_ToolPanel> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final key = switch (target) {
-        PanelRailEditorTargets.textScalingFactor =>
-          const Key('text-scaling-slider'),
-        PanelRailEditorTargets.constructors =>
-          const Key('content-constructors'),
+        PanelRailEditorTargets.textScalingFactor => const Key(
+          'text-scaling-slider',
+        ),
+        PanelRailEditorTargets.constructors => const Key(
+          'content-constructors',
+        ),
         PanelRailEditorTargets.themes => const Key('content-themes'),
         PanelRailEditorTargets.extra => const Key('content-extra'),
         _ => Key('attribute-variant-$target'),
@@ -211,8 +214,9 @@ class _ToolPanelState extends State<_ToolPanel> {
             (DevicePreviewStore store) => store.data.isToolbarVisibleLeft,
           );
 
-    final toggleKey =
-        Key(widget.isRight ? 'panel-toggle-right' : 'panel-toggle-left');
+    final toggleKey = Key(
+      widget.isRight ? 'panel-toggle-right' : 'panel-toggle-left',
+    );
 
     return PanelRailEditorScope(
       child: Scaffold(
@@ -223,29 +227,30 @@ class _ToolPanelState extends State<_ToolPanel> {
           elevation: 0,
           scrolledUnderElevation: 0,
           iconTheme: theme.iconTheme,
-          leadingWidth:
-              !widget.isRight ? 68.0 : (widget.isModal ? kToolbarHeight : 68.0),
+          leadingWidth: !widget.isRight
+              ? 68.0
+              : (widget.isModal ? kToolbarHeight : 68.0),
           titleSpacing: widget.isRight && !widget.isModal ? 12.0 : 8.0,
           title: Text(
             widget.appBarTitle ??
                 toolPanelTheme.appBarTitle ??
                 storybookTheme.appBarTitle,
-            style: (toolPanelTheme.titleStyle ??
-                    theme.textTheme.titleMedium ??
-                    storybookTheme.appBarTitleStyle)
-                .copyWith(
-              color: toolPanelTheme.textColor ?? theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
+            style:
+                (toolPanelTheme.titleStyle ??
+                        theme.textTheme.titleMedium ??
+                        storybookTheme.appBarTitleStyle)
+                    .copyWith(
+                      color:
+                          toolPanelTheme.textColor ??
+                          theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
             overflow: TextOverflow.ellipsis,
             softWrap: false,
             maxLines: 1,
           ),
           leading: (!widget.isRight || widget.isModal)
-              ? _leading(
-                  toggleKey: toggleKey,
-                  isPanelVisible: isPanelVisible,
-                )
+              ? _leading(toggleKey: toggleKey, isPanelVisible: isPanelVisible)
               : null,
           actions: [
             if (!widget.isModal && widget.isRight)
@@ -274,10 +279,7 @@ class _ToolPanelState extends State<_ToolPanel> {
     );
   }
 
-  Widget _leading({
-    required Key toggleKey,
-    required bool isPanelVisible,
-  }) {
+  Widget _leading({required Key toggleKey, required bool isPanelVisible}) {
     if (widget.isModal) {
       return IconButton(
         icon: const Icon(Icons.close),

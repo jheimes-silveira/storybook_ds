@@ -8,9 +8,7 @@ import '../../../../state/store.dart';
 /// A page for picking a simulated locale.
 class LocalePicker extends StatefulWidget {
   /// Create a new page for picking a simulated locale.
-  const LocalePicker({
-    super.key,
-  });
+  const LocalePicker({super.key});
 
   @override
   LocalePickerState createState() => LocalePickerState();
@@ -24,9 +22,7 @@ class LocalePickerState extends State<LocalePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final locales = context.select(
-      (DevicePreviewStore store) => store.locales,
-    );
+    final locales = context.select((DevicePreviewStore store) => store.locales);
     final selectedLocale = context.select(
       (DevicePreviewStore store) => store.data.locale,
     );
@@ -39,12 +35,12 @@ class LocalePickerState extends State<LocalePicker> {
       _filteredLocales = normalizedFilter.isEmpty
           ? locales
           : locales
-              .where(
-                (locale) =>
-                    locale.name.toLowerCase().contains(normalizedFilter) ||
-                    locale.code.toLowerCase().contains(normalizedFilter),
-              )
-              .toList(growable: false);
+                .where(
+                  (locale) =>
+                      locale.name.toLowerCase().contains(normalizedFilter) ||
+                      locale.code.toLowerCase().contains(normalizedFilter),
+                )
+                .toList(growable: false);
     }
 
     return Scaffold(
@@ -77,17 +73,14 @@ class LocalePickerState extends State<LocalePicker> {
                     onTap: !isSelected
                         ? () {
                             final store = context.read<DevicePreviewStore>();
-                            store.data =
-                                store.data.copyWith(locale: locale.code);
+                            store.data = store.data.copyWith(
+                              locale: locale.code,
+                            );
                             Navigator.pop(context);
                           }
                         : null,
-                    title: Text(
-                      locale.name,
-                    ),
-                    subtitle: Text(
-                      locale.code,
-                    ),
+                    title: Text(locale.name),
+                    subtitle: Text(locale.code),
                   );
                 },
               ),
